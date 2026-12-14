@@ -1,13 +1,18 @@
-# stack
+![lovell: Out of contact, never off course.](assets/cover.png)
 
-A research engineer stack for coding agents. It aims at fast, autonomous agents whose
-code and research a human can trust without reviewing every line.
+# lovell
+
+A research engineer stack for agents that ship fast. It aims at autonomous agents whose
+code and research a human can trust without reviewing every line: out of contact, never
+off course.
 
 **Contracts, not choreography**: strict, executable gates on what lands; freedom in how the
-agent gets there. Every part of the stack has to win its place in a benchmark.
+agent gets there. Every part of lovell has to win its place in a benchmark, and lovell is
+built under its own rules.
 
+- [`MANIFESTO.md`](MANIFESTO.md): why this exists.
 - [`PRINCIPLES.md`](PRINCIPLES.md): the rules, and the layer each one lives at.
-- [`AGENTS.md`](AGENTS.md): how an agent, in any harness, adopts the stack.
+- [`AGENTS.md`](AGENTS.md): how an agent, in any harness, adopts lovell.
 - [`bench/PLAN.md`](bench/PLAN.md): the preregistered engineering benchmark.
 - [`docs/research.md`](docs/research.md): the research track, next.
 
@@ -22,3 +27,5 @@ agent gets there. Every part of the stack has to win its place in a benchmark.
   [AI Scientist](https://github.com/SakanaAI/AI-Scientist-v3) and
   [AI co-scientist](https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/):
   automated research loops.
+
+Cover: *Earthrise*, Apollo 8, NASA.

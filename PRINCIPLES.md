@@ -33,7 +33,7 @@ Rules live at the highest layer that can hold them:
    the gates decide what lands.
 10. **Small and scoped.** Do exactly what was asked, in the smallest diff that delivers it.
     List follow-ups instead of doing them.
-11. **The stack earns its tokens.** Every rule, check and role stays only while the
+11. **lovell earns its tokens.** Every rule, check and role stays only while the
     benchmark in [`bench/`](bench/PLAN.md) shows it pays for itself.
 
 ## Research

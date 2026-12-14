@@ -1,4 +1,4 @@
-# Stack — agent context
+# lovell — agent context
 
 A research engineer stack for coding agents: principles, executable gates and a red-team
 review, measured against a benchmark. It is agent-agnostic. Everything here works from
@@ -10,7 +10,7 @@ plain files and shell commands, in any harness that reads `AGENTS.md`.
 | The research track (next) | [`docs/research.md`](docs/research.md) |
 | The benchmark that decides what stays | [`bench/PLAN.md`](bench/PLAN.md) |
 
-## Adopting the stack in a repository
+## Adopting lovell in a repository
 
 Use it when agents write most of the code and a human wants to review less without
 trusting blindly. Do not use it to replace a project's own conventions: where the project
@@ -29,3 +29,5 @@ already has a rule, the project wins.
 2. A change to the principles, a gate or a role cites the benchmark result that justifies
    it, or is marked `unmeasured`.
 3. Prefer deleting a rule to adding one.
+4. lovell is built under its own principles: a correction to an agent working here becomes a
+   check in this repository first.
