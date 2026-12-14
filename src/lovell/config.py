@@ -1,0 +1,44 @@
+import tomllib
+from dataclasses import dataclass, fields
+from pathlib import Path
+
+FILENAME = "lovell.toml"
+
+
+class ConfigError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Config:
+    base: str | None = None
+    check: str | None = None
+    budget: int | None = None
+    scope: tuple[str, ...] = ()
+    comments: bool = False
+
+
+EXPECTED_TYPES = {"base": str, "check": str, "budget": int, "scope": list, "comments": bool}
+
+
+def load(root: Path) -> Config:
+    path = root / FILENAME
+    if not path.exists():
+        return Config()
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except tomllib.TOMLDecodeError as error:
+        raise ConfigError(f"{FILENAME}: {error}") from error
+    known = {field.name for field in fields(Config)}
+    for key, value in data.items():
+        if key not in known:
+            raise ConfigError(f"{FILENAME}: unknown key '{key}', expected one of {sorted(known)}")
+        expected = EXPECTED_TYPES[key]
+        if type(value) is not expected:
+            raise ConfigError(f"{FILENAME}: '{key}' must be a {expected.__name__}")
+    if not all(isinstance(item, str) for item in data.get("scope", [])):
+        raise ConfigError(f"{FILENAME}: 'scope' must be a list of paths")
+    if data.get("budget", 1) < 1:
+        raise ConfigError(f"{FILENAME}: 'budget' must be a positive number of lines")
+    data["scope"] = tuple(data.get("scope", ()))
+    return Config(**data)
