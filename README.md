@@ -1,4 +1,4 @@
-![lovell: Out of contact, never off course.](assets/cover.png)
+![lovell: Out of contact, never off course.](https://raw.githubusercontent.com/DilermandoQueiroz/lovell/main/assets/cover.png)
 
 # lovell
 
@@ -42,7 +42,7 @@ comments = true
 Then run it before opening a pull request:
 
 ```
-uvx --from git+https://github.com/DilermandoQueiroz/stack lovell check
+uvx lovell check
 ```
 
 It compares the working tree with the merge base, prints one line per failure as

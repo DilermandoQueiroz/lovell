@@ -4,8 +4,21 @@ version = "0.1.0"
 description = "A research engineer stack for agents that ship fast."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
+keywords = ["agents", "ai", "code-review", "ci", "llm"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Repository = "https://github.com/DilermandoQueiroz/lovell"
+Issues = "https://github.com/DilermandoQueiroz/lovell/issues"
 
 [project.scripts]
 lovell = "lovell.cli:main"
