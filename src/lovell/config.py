@@ -16,9 +16,22 @@ class Config:
     budget: int | None = None
     scope: tuple[str, ...] = ()
     comments: bool = False
+    prereg: bool = False
+    claims: bool = False
+    reviewer: str | None = None
+    review_max_lines: int = 1000
 
 
-EXPECTED_TYPES = {"check": str, "budget": int, "scope": list, "comments": bool}
+EXPECTED_TYPES = {
+    "check": str,
+    "budget": int,
+    "scope": list,
+    "comments": bool,
+    "prereg": bool,
+    "claims": bool,
+    "reviewer": str,
+    "review_max_lines": int,
+}
 
 
 def read_policy(root: Path, base: str) -> bytes | None:
@@ -59,5 +72,7 @@ def parse(raw: bytes) -> Config:
         raise ConfigError(f"{FILENAME}: 'scope' must be a list of paths")
     if data.get("budget", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'budget' must be a positive number of lines")
+    if data.get("review_max_lines", 1) < 1:
+        raise ConfigError(f"{FILENAME}: 'review_max_lines' must be a positive number of lines")
     data["scope"] = tuple(data.get("scope", ()))
     return Config(**data)

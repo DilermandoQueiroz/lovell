@@ -22,9 +22,9 @@ def location(finding: Finding) -> str:
     return f"{finding.path}:{finding.line} "
 
 
-def as_text(findings: list[Finding]) -> str:
+def as_text(findings: list[Finding], command: str = "check") -> str:
     if not findings:
-        return "lovell check: ok"
+        return f"lovell {command}: ok"
     lines = []
     for finding in findings:
         lines.append(f"{location(finding)}{finding.gate}: {finding.cause} → {finding.fix}")

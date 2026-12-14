@@ -38,6 +38,10 @@ comments = true
 | `budget` | Added plus removed lines stay within the budget; lockfiles do not count. |
 | `scope` | Every changed path sits under a listed directory (`src/`) or matches a pattern (`docs/*.md`). |
 | `comments` | Added Python lines carry no comments or docstrings; tool directives such as `noqa` are allowed. |
+| `prereg` | Every experiment's prediction was committed before its first run and has not moved since. |
+| `claims` | Every claim the paper cites traces to at least 3 clean, successful recorded runs with distinct seeds. |
+| `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
+| `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
 
 Then run it before opening a pull request:
 
@@ -50,6 +54,21 @@ It compares the working tree with the merge base, prints one line per failure as
 gate and 2 on a configuration or git error. `--json` prints the same result for machines,
 with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
 pull request's target branch.
+
+`uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
+`AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
+`--research` also enables `prereg` and `claims` and scaffolds `experiments/` and `paper/`.
+
+`uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
+run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
+reaches the command as `LOVELL_SEED`; the exit code is the command's.
+
+`uvx lovell review` sends the diff, and `paper/claims.toml` when present, to the `reviewer`
+command, a model other than the author, and prints its findings in the same format as
+`check`. lovell holds no API key.
+
+The research formats are in [`docs/formats.md`](docs/formats.md). Agents that read
+[`llms.txt`](llms.txt) or load [`SKILL.md`](SKILL.md) get the same block as `AGENTS.md`.
 
 ## Influences
 
