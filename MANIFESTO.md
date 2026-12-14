@@ -6,7 +6,7 @@ On 24 December 1968, Apollo 8 fired its engine behind the Moon. No radio reached
 side, so Houston could not watch the burn that would put three people into lunar orbit or
 leave them lost. The crew went anyway, because the numbers had been checked before. Jim
 Lovell, the navigator, had sighted stars through the sextant for days to confirm the
-computer’s position. When the spacecraft came back around the Moon, it was on course.
+computer’s position. When the spacecraft came back around the Moon, it was on course.<sup>[1](#references),[2](#references)</sup>
 
 This stack is named after him. Its promise is his: **out of contact, never off course.**
 
@@ -19,17 +19,17 @@ them go. I will not let them go on numbers nobody checked.
 I used a process-heavy stack for months: a skill for every step, a persona for every
 review, a router to pick between them. It worked, and it was slow and expensive. Then
 results like Microsoft’s FreeHand showed that capable models do better, and spend fewer
-tokens, when we stop prescribing how they work. I tried it in my own libraries. The agents
-got faster. The one part of the old stack I missed was the adversarial review: a second
+tokens, when we stop prescribing how they work.<sup>[3](#references)</sup> I tried it in my own libraries. The agents
+got faster. The one part of the old stack<sup>[4](#references)</sup> I missed was the adversarial review: a second
 model attacking the work, finding the bug before it shipped.
 
-Lauren Tan’s talk *All Code Is Slop (Except Mine)* gave me the missing piece. Trust does
+Lauren Tan’s talk *All Code Is Slop (Except Mine)*<sup>[5](#references)</sup> gave me the missing piece. Trust does
 not come from instructions. It comes from the environment: an API that makes the wrong
 thing impossible, a lint rule that names the fix, a test that fails first, a proof in
-Lean. Every correction to an agent should become a check, not another line of prose.
+Lean.<sup>[6](#references)</sup> Every correction to an agent should become a check, not another line of prose.
 
-Research taught me the same lesson from the other side. Systems such as AI co-scientist,
-autoresearch and the AI Scientist now run research loops on their own, and agents
+Research taught me the same lesson from the other side. Systems such as AI co-scientist,<sup>[7](#references)</sup>
+autoresearch<sup>[8](#references)</sup> and the AI Scientist<sup>[9](#references)</sup> now run research loops on their own, and agents
 coordinate pull requests better than I do. What they lack is not speed. It is the
 discipline that makes a result believable: a prediction written before the run, a number
 traced to a clean run, a reviewer who did not write the result.
@@ -64,4 +64,17 @@ A research engineer stack: the principles, the gates and the review that let age
 code and knowledge at their own speed while I check the numbers, not every line. It is
 open so that other people, and other agents, can adopt it, measure it and make it better.
 
-<sub>Cover: *Earthrise*, Apollo 8, NASA.</sub>
+## References
+
+1. NASA. *Apollo 8*. https://www.nasa.gov/mission/apollo-8/
+2. NASA History Office. *Apollo 8 Flight Journal*. https://www.nasa.gov/history/afj/ap08fj/index.html
+3. Microsoft. *FreeHand*. https://microsoft.github.io/FreeHand/
+4. Garry Tan. *gstack*. https://github.com/garrytan/gstack
+5. Lauren Tan. *All Code Is Slop (Except Mine)*. AI Engineer. https://www.youtube.com/watch?v=O_zcc6Xl12g
+6. *Lean*. https://lean-lang.org/
+7. Google DeepMind. *AI co-scientist: a multi-agent AI partner to accelerate research*. https://deepmind.google/blog/co-scientist-a-multi-agent-ai-partner-to-accelerate-research/
+8. Andrej Karpathy. *autoresearch*. https://github.com/karpathy/autoresearch
+9. Sakana AI. *AI Scientist v3*. https://github.com/SakanaAI/AI-Scientist-v3
+10. NASA. *Earthrise*, photograph AS08-14-2383, Apollo 8, 24 December 1968. https://images.nasa.gov/details/as08-14-2383
+
+<sub>Cover: *Earthrise*, Apollo 8, NASA.<sup>[10](#references)</sup></sub>
