@@ -2,10 +2,11 @@ import ast
 import io
 import re
 import tokenize
+from collections import Counter
 from collections.abc import Iterator
 
 from lovell.config import Config
-from lovell.diff import Diff
+from lovell.diff import Diff, FileChange, GitError, git
 from lovell.report import Finding
 
 DIRECTIVES = ("noqa", "type:", "pragma", "fmt:", "pyright:", "mypy:", "ruff:", "pylint:")
@@ -37,15 +38,26 @@ def added_docstrings(tree: ast.Module, added: set[int]) -> Iterator[tuple[int, s
                 yield line, "added docstring"
 
 
+def base_comments(diff: Diff, change: FileChange) -> Counter[str]:
+    source = change.old_path or change.path
+    try:
+        text = git(diff.root, "cat-file", "blob", f"{diff.base}:{source}")
+        tokens = tokenize.generate_tokens(io.StringIO(text).readline)
+        return Counter(token.string for token in tokens if token.type == tokenize.COMMENT)
+    except (GitError, SyntaxError, tokenize.TokenError):
+        return Counter()
+
+
 def run(diff: Diff, config: Config) -> list[Finding]:
     if not config.comments:
         return []
     findings = []
     for change in diff.files:
-        if not change.path.endswith(".py") or not change.added:
+        path = diff.root / change.path
+        if not change.path.endswith(".py") or not change.added or path.is_symlink():
             continue
         try:
-            with tokenize.open(diff.root / change.path) as source:
+            with tokenize.open(path) as source:
                 text = source.read()
             tree = ast.parse(text)
             tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
@@ -54,13 +66,17 @@ def run(diff: Diff, config: Config) -> list[Finding]:
         added = {line for line, _ in change.added}
         first_line = text.partition("\n")[0].lstrip(" \t\f")
         encoding_limit = 2 if not first_line or first_line.startswith("#") else 1
-        matches = [
-            (token.start[0], "added comment")
-            for token in tokens
-            if token.type == tokenize.COMMENT
-            and token.start[0] in added
-            and not exempt_comment(token, encoding_limit)
-        ]
+        existing = base_comments(diff, change)
+        comment_tokens = [token for token in tokens if token.type == tokenize.COMMENT]
+        existing.subtract(token.string for token in comment_tokens if token.start[0] not in added)
+        matches = []
+        for token in comment_tokens:
+            if token.start[0] not in added:
+                continue
+            if existing[token.string] > 0:
+                existing[token.string] -= 1
+            elif not exempt_comment(token, encoding_limit):
+                matches.append((token.start[0], "added comment"))
         matches.extend(added_docstrings(tree, added))
         findings.extend(
             Finding("comments", cause, FIX, change.path, line) for line, cause in sorted(matches)

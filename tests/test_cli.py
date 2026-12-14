@@ -1,5 +1,7 @@
 import json
 
+from conftest import commit, git, write
+
 from lovell.cli import main
 
 
@@ -42,3 +44,26 @@ def test_it_works_from_a_subdirectory(repo, capsys, monkeypatch):
     monkeypatch.chdir(repo / "sub")
 
     assert main(["check"]) == 0
+
+
+def test_a_json_error_is_structured(repo, capsys):
+    assert main(["check", "--json", "--base", "nope"]) == 2
+
+    result = json.loads(capsys.readouterr().out)
+    assert result["ok"] is False
+    assert "no merge base" in result["error"]
+
+
+def test_emptying_the_scope_in_the_change_does_not_lift_it(repo, capsys):
+    git(repo, "switch", "--quiet", "main")
+    commit(repo, {"lovell.toml": 'scope = ["src/"]\n'})
+    git(repo, "switch", "--quiet", "work")
+    git(repo, "merge", "--quiet", "main")
+    write(repo, {"lovell.toml": "", "outside.py": "x = 1\n"})
+
+    assert main(["check"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split(" → ")[0] for line in lines] == [
+        "lovell.toml scope: changed outside the scope",
+        "outside.py scope: changed outside the scope",
+    ]

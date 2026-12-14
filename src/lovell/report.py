@@ -40,3 +40,7 @@ def as_json(findings: list[Finding]) -> str:
             "findings": [asdict(finding) for finding in findings],
         }
     )
+
+
+def error_json(message: str) -> str:
+    return json.dumps({"version": SCHEMA_VERSION, "ok": False, "error": message, "findings": []})

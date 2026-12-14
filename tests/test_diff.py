@@ -113,3 +113,50 @@ def test_non_utf8_content_is_read_without_failing(repo):
     write(repo, {"latin.txt": "café\n".encode("latin-1")})
 
     assert by_path(read(repo))["latin.txt"].added == ((1, "caf�"),)
+
+
+def test_paths_with_spaces_tabs_and_quotes_keep_their_exact_names(repo):
+    commit(repo, {"sp ace.py": "a\n", 't\tab"q.py': "b\n"})
+    git(repo, "switch", "--quiet", "--create", "edit")
+    write(repo, {"sp ace.py": "a2\n"})
+    (repo / 't\tab"q.py').chmod(0o755)
+
+    files = by_path(read(repo, "work"))
+
+    assert set(files) == {"sp ace.py", 't\tab"q.py'}
+    assert files["sp ace.py"].added == ((1, "a2"),)
+
+
+def test_user_diff_settings_do_not_change_what_is_read(repo):
+    for key, value in [("diff.noprefix", "true"), ("diff.renames", "copies")]:
+        git(repo, "config", key, value)
+    write(repo, {"app.py": "a = 1\nb = 2\nc = 3\nd = 4\n", "copy.py": "a = 1\nb = 2\nc = 3\n"})
+    git(repo, "add", "copy.py")
+
+    files = by_path(read(repo))
+
+    assert files["app.py"].added == ((4, "d = 4"),)
+    assert (files["copy.py"].old_path, len(files["copy.py"].added)) == (None, 3)
+
+
+def test_untracked_symlinks_are_changes_without_lines(repo):
+    (repo / "folder").mkdir()
+    (repo / "folder" / "inner.txt").write_text("x\n", encoding="utf-8")
+    (repo / "dangling.py").symlink_to("missing.py")
+    (repo / "to_dir").symlink_to("folder")
+
+    files = by_path(read(repo))
+
+    assert files["dangling.py"].added == ()
+    assert files["to_dir"].added == ()
+
+
+def test_only_line_feeds_end_lines(repo):
+    text = "a = ' '\nb = '\x0c'\n# c\n"
+    commit(repo, {"tracked.py": "z = 0\n"})
+    write(repo, {"untracked.py": text, "tracked.py": text})
+
+    files = by_path(read(repo, "HEAD"))
+
+    assert files["untracked.py"].added[2] == (3, "# c")
+    assert files["tracked.py"].added[2] == (3, "# c")

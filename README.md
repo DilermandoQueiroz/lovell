@@ -21,7 +21,9 @@ built under its own rules.
 
 ## Use
 
-Add a `lovell.toml` at the root of the repository. Every key is optional.
+Add a `lovell.toml` at the root of the repository. Every key is optional. lovell reads it
+from the base branch, so a change cannot loosen its own policy: a new policy takes effect
+once it is merged. A repository without one on the base uses the working tree's to start.
 
 ```toml
 check = "uv run pytest && uv run ruff check"
@@ -36,7 +38,6 @@ comments = true
 | `budget` | Added plus removed lines stay within the budget; lockfiles do not count. |
 | `scope` | Every changed path sits under a listed directory (`src/`) or matches a pattern (`docs/*.md`). |
 | `comments` | Added Python lines carry no comments or docstrings; tool directives such as `noqa` are allowed. |
-| `base` | The ref to compare against; by default the main branch. |
 
 Then run it before opening a pull request:
 
@@ -46,7 +47,9 @@ uvx --from git+https://github.com/DilermandoQueiroz/stack lovell check
 
 It compares the working tree with the merge base, prints one line per failure as
 `path:line gate: cause → fix`, or `lovell check: ok`, and exits 0 on success, 1 on a failed
-gate and 2 on a configuration error. `--json` prints the same result for machines.
+gate and 2 on a configuration or git error. `--json` prints the same result for machines,
+with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
+pull request's target branch.
 
 ## Influences
 

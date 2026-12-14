@@ -1,3 +1,4 @@
+import subprocess
 import tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -11,22 +12,40 @@ class ConfigError(Exception):
 
 @dataclass(frozen=True)
 class Config:
-    base: str | None = None
     check: str | None = None
     budget: int | None = None
     scope: tuple[str, ...] = ()
     comments: bool = False
 
 
-EXPECTED_TYPES = {"base": str, "check": str, "budget": int, "scope": list, "comments": bool}
+EXPECTED_TYPES = {"check": str, "budget": int, "scope": list, "comments": bool}
 
 
-def load(root: Path) -> Config:
+def read_policy(root: Path, base: str) -> bytes | None:
+    committed = subprocess.run(
+        ["git", "cat-file", "blob", f"{base}:{FILENAME}"], cwd=root, capture_output=True
+    )
+    if committed.returncode == 0:
+        return committed.stdout
     path = root / FILENAME
     if not path.exists():
-        return Config()
+        return None
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        return path.read_bytes()
+    except OSError as error:
+        raise ConfigError(f"{FILENAME}: {error.strerror}") from error
+
+
+def load(root: Path, base: str) -> Config:
+    data = read_policy(root, base)
+    return Config() if data is None else parse(data)
+
+
+def parse(raw: bytes) -> Config:
+    try:
+        data = tomllib.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError as error:
+        raise ConfigError(f"{FILENAME}: not valid UTF-8") from error
     except tomllib.TOMLDecodeError as error:
         raise ConfigError(f"{FILENAME}: {error}") from error
     known = {field.name for field in fields(Config)}

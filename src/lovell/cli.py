@@ -19,10 +19,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
         root = Path(diff.git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
-        settings = config.load(root)
-        changes = diff.read(root, args.base or settings.base)
+        base = diff.resolve_base(root, args.base)
+        settings = config.load(root, base)
+        changes = diff.read(root, base)
     except (config.ConfigError, diff.GitError) as error:
-        print(f"lovell: {error}", file=sys.stderr)
+        if args.json:
+            print(report.error_json(str(error)))
+        else:
+            print(f"lovell: {error}", file=sys.stderr)
         return 2
     findings = [finding for run in GATES for finding in run(changes, settings)]
     print(report.as_json(findings) if args.json else report.as_text(findings))

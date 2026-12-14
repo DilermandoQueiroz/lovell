@@ -1,4 +1,4 @@
-from conftest import git, write
+from conftest import commit, git, write
 
 from lovell.config import Config
 from lovell.diff import read
@@ -81,3 +81,35 @@ def test_skips_directives_and_unusable_files(repo):
     [finding] = comments.run(diff, Config(comments=True))
     assert (finding.path, finding.line) == ("encoded.py", 12)
     assert len(comments.run(read(repo), Config(comments=True))) == 1
+
+
+def test_unchanged_inline_comments_survive_code_edits(repo):
+    commit(repo, {"app.py": "x = 1  # why\n"})
+    write(repo, {"app.py": "x = 2  # why\ny = 3  # new\n"})
+
+    [finding] = comments.run(read(repo, "HEAD"), Config(comments=True))
+
+    assert finding.line == 2
+
+
+def test_comments_in_a_renamed_file_are_not_new(repo):
+    commit(repo, {"old.py": "# kept\nx = 1\n"})
+    git(repo, "mv", "old.py", "new.py")
+
+    assert comments.run(read(repo, "HEAD"), Config(comments=True)) == []
+
+
+def test_python_symlinks_are_not_followed(repo):
+    commit(repo, {"target.txt": "# prose\n"})
+    (repo / "link.py").symlink_to("target.txt")
+
+    assert comments.run(read(repo, "HEAD"), Config(comments=True)) == []
+
+
+def test_a_copy_of_an_unchanged_comment_is_still_new(repo):
+    commit(repo, {"app.py": "x = 1  # why\n"})
+    write(repo, {"app.py": "x = 1  # why\ny = 2  # why\n"})
+
+    [finding] = comments.run(read(repo, "HEAD"), Config(comments=True))
+
+    assert finding.line == 2
