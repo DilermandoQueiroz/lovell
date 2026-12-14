@@ -1,0 +1,68 @@
+import pytest
+from conftest import commit, git, write
+
+from lovell.config import Config, ConfigError, load, parse
+
+
+def test_no_policy_anywhere_gives_the_defaults(repo):
+    assert load(repo, "main") == Config()
+
+
+def test_every_key_is_read():
+    text = 'check = "make test"\nbudget = 400\nscope = ["src/", "tests/"]\ncomments = true\n'
+
+    assert parse(text.encode()) == Config(
+        check="make test", budget=400, scope=("src/", "tests/"), comments=True
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (b"budjet = 10\n", "unknown key 'budjet'"),
+        (b'base = "develop"\n', "unknown key 'base'"),
+        (b'budget = "400"\n', "'budget' must be a int"),
+        (b"budget = true\n", "'budget' must be a int"),
+        (b"budget = 0\n", "'budget' must be a positive"),
+        (b"scope = [1]\n", "'scope' must be a list of paths"),
+        (b"comments = 1\n", "'comments' must be a bool"),
+        (b"check = \n", "lovell.toml:"),
+        (b'check = "caf\xe9"\n', "lovell.toml: not valid UTF-8"),
+    ],
+)
+def test_invalid_config_names_the_problem(text, message):
+    with pytest.raises(ConfigError, match=message):
+        parse(text)
+
+
+def test_the_base_policy_wins_over_the_working_tree(repo):
+    git(repo, "switch", "--quiet", "main")
+    commit(repo, {"lovell.toml": "budget = 10\n"})
+    git(repo, "switch", "--quiet", "work")
+    git(repo, "merge", "--quiet", "main")
+    write(repo, {"lovell.toml": "budget = 9999\n"})
+
+    assert load(repo, "main") == Config(budget=10)
+
+
+def test_deleting_the_policy_does_not_disable_it(repo):
+    git(repo, "switch", "--quiet", "main")
+    commit(repo, {"lovell.toml": "comments = true\n"})
+    git(repo, "switch", "--quiet", "work")
+    git(repo, "merge", "--quiet", "main")
+    (repo / "lovell.toml").unlink()
+
+    assert load(repo, "main") == Config(comments=True)
+
+
+def test_without_a_base_policy_the_working_tree_bootstraps_it(repo):
+    write(repo, {"lovell.toml": "budget = 50\n"})
+
+    assert load(repo, "main") == Config(budget=50)
+
+
+def test_an_unreadable_working_tree_policy_is_a_config_error(repo):
+    (repo / "lovell.toml").mkdir()
+
+    with pytest.raises(ConfigError, match="lovell.toml"):
+        load(repo, "main")
