@@ -12,6 +12,9 @@ built under its own rules.
 
 - [`MANIFESTO.md`](MANIFESTO.md): why this exists.
 - [`PRINCIPLES.md`](PRINCIPLES.md): the rules, and the layer each one lives at.
+- [`docs/design.md`](docs/design.md): what lovell ships, and why it stays light.
+- [`ROADMAP.md`](ROADMAP.md): the milestones, in order.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute, as a person or an agent.
 - [`AGENTS.md`](AGENTS.md): how an agent, in any harness, adopts lovell.
 - [`bench/PLAN.md`](bench/PLAN.md): the preregistered engineering benchmark.
 - [`docs/research.md`](docs/research.md): the research track, next.

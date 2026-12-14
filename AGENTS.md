@@ -7,6 +7,8 @@ plain files and shell commands, in any harness that reads `AGENTS.md`.
 | What | Where |
 |------|-------|
 | The principles | [`PRINCIPLES.md`](PRINCIPLES.md) |
+| The design: parts, loop, constraints | [`docs/design.md`](docs/design.md) |
+| What comes next; work items are GitHub issues | [`ROADMAP.md`](ROADMAP.md) |
 | The research track (next) | [`docs/research.md`](docs/research.md) |
 | The benchmark that decides what stays | [`bench/PLAN.md`](bench/PLAN.md) |
 
