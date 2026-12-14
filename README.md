@@ -29,3 +29,7 @@ built under its own rules.
   automated research loops.
 
 Cover: *Earthrise*, Apollo 8, NASA.
+
+## License
+
+[Apache License 2.0](LICENSE).
