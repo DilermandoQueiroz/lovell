@@ -83,3 +83,33 @@ def test_an_explicit_base_is_used(repo):
 def test_an_unknown_base_is_an_error(repo):
     with pytest.raises(GitError, match="no merge base"):
         read(repo, "does-not-exist")
+
+
+def test_a_pure_rename_keeps_both_paths(repo):
+    git(repo, "mv", "app.py", "moved.py")
+
+    change = by_path(read(repo))["moved.py"]
+
+    assert (change.old_path, change.added, change.removed) == ("app.py", (), 0)
+
+
+def test_a_rename_with_edits_keeps_both_paths_and_the_edit(repo):
+    git(repo, "mv", "app.py", "moved.py")
+    write(repo, {"moved.py": "a = 1\nb = 2\nc = 30\n"})
+
+    change = by_path(read(repo))["moved.py"]
+
+    assert (change.old_path, change.added, change.removed) == ("app.py", ((3, "c = 30"),), 1)
+
+
+def test_a_mode_change_is_a_change(repo):
+    (repo / "app.py").chmod(0o755)
+
+    assert "app.py" in by_path(read(repo))
+
+
+def test_non_utf8_content_is_read_without_failing(repo):
+    commit(repo, {"latin.txt": "a\n".encode("latin-1")})
+    write(repo, {"latin.txt": "café\n".encode("latin-1")})
+
+    assert by_path(read(repo))["latin.txt"].added == ((1, "caf�"),)

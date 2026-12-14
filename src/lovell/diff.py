@@ -16,6 +16,7 @@ class FileChange:
     path: str
     added: tuple[tuple[int, str], ...] = ()
     removed: int = 0
+    old_path: str | None = None
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,8 @@ def git(root: Path, *args: str) -> str:
         ["git", "-c", "core.quotePath=false", *args],
         cwd=root,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if result.returncode != 0:
         raise GitError(result.stderr.strip() or f"git {' '.join(args)} failed")
@@ -63,6 +65,13 @@ def read_untracked(root: Path, path: str) -> FileChange:
     return FileChange(path=path, added=tuple(enumerate(lines, start=1)))
 
 
+def header_path(line: str) -> str | None:
+    paths = line.removeprefix("diff --git ")
+    length = (len(paths) - 5) // 2
+    path = paths[2 : 2 + length]
+    return path if paths == f"a/{path} b/{path}" else None
+
+
 def parse(text: str) -> list[FileChange]:
     changes: list[FileChange] = []
     old_path = new_path = None
@@ -73,14 +82,21 @@ def parse(text: str) -> list[FileChange]:
 
     def flush() -> None:
         path = new_path or old_path
+        moved_from = old_path if new_path and old_path != new_path else None
         if path:
-            changes.append(FileChange(path=path, added=tuple(added), removed=removed))
+            changes.append(
+                FileChange(path=path, added=tuple(added), removed=removed, old_path=moved_from)
+            )
 
     for line in text.splitlines():
         if line.startswith("diff --git "):
             flush()
-            old_path = new_path = None
+            old_path = new_path = header_path(line)
             added, removed, in_hunk = [], 0, False
+        elif not in_hunk and line.startswith("rename from "):
+            old_path = line.removeprefix("rename from ")
+        elif not in_hunk and line.startswith("rename to "):
+            new_path = line.removeprefix("rename to ")
         elif not in_hunk and line.startswith("--- "):
             old_path = line[6:] if line.startswith("--- a/") else None
         elif not in_hunk and line.startswith("+++ "):

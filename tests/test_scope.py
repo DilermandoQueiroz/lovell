@@ -49,3 +49,11 @@ def test_a_finding_names_the_file_and_how_to_fix_it(repo):
     assert (finding.gate, finding.path, finding.line) == ("scope", "other.py", None)
     assert finding.cause == "changed outside the scope"
     assert finding.fix == "revert it, or add it to scope in lovell.toml"
+
+
+def test_moving_a_file_in_from_outside_the_scope_is_reported(repo):
+    git(repo, "mv", "app.py", "src_app.py")
+
+    [finding] = scope.run(read(repo), Config(scope=("src_*",)))
+
+    assert finding.path == "app.py"
