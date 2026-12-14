@@ -1,0 +1,18 @@
+# lovell
+
+> A research engineer stack for coding agents: principles, executable gates and a red-team review, measured against a benchmark. Agent-agnostic: plain files and shell commands, configured in `lovell.toml`.
+
+## Commands
+
+- `uvx lovell init [--research]`: write `lovell.toml`, the lovell block in `AGENTS.md` and `CLAUDE.md`; `--research` also enables the research gates and scaffolds `experiments/` and `paper/`.
+- `uvx lovell check [--base REF] [--json]`: run the gates on the changes since the base. Run it before a pull request; each failure line names the cause and the fix.
+- `uvx lovell run [--experiment NAME] [--seed N] -- <command>`: run a command and commit its record in `runs/`.
+- `uvx lovell review [--base REF] [--json]`: ask a second agent to attack the change.
+
+## Docs
+
+- [Principles](https://github.com/DilermandoQueiroz/lovell/blob/main/PRINCIPLES.md)
+- [Agent context](https://github.com/DilermandoQueiroz/lovell/blob/main/AGENTS.md)
+- [Skill](https://github.com/DilermandoQueiroz/lovell/blob/main/SKILL.md)
+- [Research formats](https://github.com/DilermandoQueiroz/lovell/blob/main/docs/formats.md)
+- [Design](https://github.com/DilermandoQueiroz/lovell/blob/main/docs/design.md)

@@ -1,3 +1,4 @@
+import os
 import re
 import subprocess
 from dataclasses import dataclass
@@ -58,7 +59,19 @@ def git(root: Path, *args: str) -> str:
     return result.stdout
 
 
+def has_commits(root: Path) -> bool:
+    try:
+        git(root, "rev-parse", "--verify", "--quiet", "HEAD")
+    except GitError:
+        return False
+    return True
+
+
 def resolve_base(root: Path, base: str | None) -> str:
+    if not has_commits(root):
+        empty_tree = git(root, "hash-object", "-t", "tree", os.devnull).strip()
+        if base in (None, empty_tree):
+            return empty_tree
     candidates = (base,) if base else DEFAULT_BASES
     for candidate in candidates:
         try:
