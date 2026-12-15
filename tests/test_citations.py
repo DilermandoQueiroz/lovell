@@ -90,3 +90,11 @@ def test_a_cited_entry_needs_a_doi_or_eprint(repo, fields, flagged):
         [finding] = findings
         assert (finding.path, finding.line) == (BIBLIOGRAPHY, 5)
         assert "DOI" in finding.fix
+
+
+def test_commented_out_citations_are_ignored(repo):
+    text = "% \\cite{gone}\nKept % old \\cite{gone}\n50\\% faster \\cite{missing}\n"
+    write(repo, {BIBLIOGRAPHY: ENTRY, PAPER: text})
+
+    [finding] = check(repo)
+    assert (finding.line, "'missing'" in finding.cause) == (3, True)

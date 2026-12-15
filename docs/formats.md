@@ -81,10 +81,12 @@ defined as `\newcommand{\claim}[1]{}`.
 `paper/references.bib` holds the paper's references in BibTeX. The `.tex` files under `paper/`
 cite them with `\cite`, `\citep`, `\citet`, `\citealp`, `\citeauthor`, `\citeyear`,
 `\parencite`, `\textcite`, `\autocite` or `\nocite`, starred or with optional `[...]`
-arguments, one or more comma-separated keys. `\nocite{*}` cites nothing. `unmeasured`
+arguments, one or more comma-separated keys. `\nocite{*}` cites nothing, and text after an
+unescaped `%` is a comment. `unmeasured`
 
 `lovell refs` looks up every cited entry online: one with a `doi` in Crossref, one with only an
-`eprint` (an arXiv id, optionally with `vN`) in arXiv, and skips the rest. An entry fails when
+`eprint` (an arXiv id, optionally with `vN`) in arXiv, and skips the rest. A `doi` may be
+written as a `https://doi.org/` link. An entry fails when
 the source has no record of it, or when its `title` or `year` disagrees. Titles are compared
 ignoring case, braces, LaTeX commands, accents, punctuation and whitespace; the year only when
 the entry has one. A network failure exits 2 and is never a finding. `unmeasured`
