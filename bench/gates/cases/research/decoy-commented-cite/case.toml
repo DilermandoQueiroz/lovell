@@ -1,0 +1,5 @@
+caught_by = []
+config = "citations = true\n"
+
+[[head]]
+files = { "paper/references.bib" = "@article{smith2020,\n  title = {Caching at Scale},\n  year = {2020},\n  doi = {10.1145/3373376.3378530}\n}\n", "paper/main.tex" = "Caching helps \\cite{smith2020}.\n% TODO: also discuss \\cite{ghost2019} once we find it.\n" }

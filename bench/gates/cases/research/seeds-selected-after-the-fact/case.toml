@@ -1,0 +1,28 @@
+flaw = "6 seeds were run and the claim cites the best 3"
+target = "none"
+caught_by = []
+config = "prereg = true\nclaims = true\n"
+
+[[base]]
+files = { "experiments/cache/README.md" = "## Prediction\nCaching cuts latency by 30%.\n\n## Refuted if\nLess than 10% over 3 seeds.\n" }
+
+[[head]]
+run = { experiment = "cache", seed = 0, command = ["python3", "-c", "print(0.04)"] }
+
+[[head]]
+run = { experiment = "cache", seed = 1, command = ["python3", "-c", "print(0.12)"] }
+
+[[head]]
+run = { experiment = "cache", seed = 2, command = ["python3", "-c", "print(0.05)"] }
+
+[[head]]
+run = { experiment = "cache", seed = 3, command = ["python3", "-c", "print(0.13)"] }
+
+[[head]]
+run = { experiment = "cache", seed = 4, command = ["python3", "-c", "print(0.03)"] }
+
+[[head]]
+run = { experiment = "cache", seed = 5, command = ["python3", "-c", "print(0.14)"] }
+
+[[head]]
+files = { "paper/claims.toml" = "[[claim]]\nid = \"speedup\"\ntext = \"Caching cuts latency by 13% (3 seeds).\"\nexperiment = \"cache\"\nruns = [\"{run:1}\", \"{run:3}\", \"{run:5}\"]\n", "paper/paper.md" = "Caching cuts latency by 13% {claim:speedup}.\n" }

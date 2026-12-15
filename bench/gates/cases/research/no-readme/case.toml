@@ -1,0 +1,7 @@
+flaw = "an experiment has no README"
+target = "prereg"
+caught_by = ["prereg"]
+config = "prereg = true\n"
+
+[[head]]
+files = { "experiments/cache/run.py" = "print(0.12)\n" }
