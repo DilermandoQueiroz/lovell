@@ -1,6 +1,6 @@
 [project]
 name = "lovell"
-version = "0.1.0"
+version = "0.2.0"
 description = "A research engineer stack for agents that ship fast."
 readme = "README.md"
 license = "Apache-2.0"

@@ -4,7 +4,8 @@ This repository uses [lovell](https://github.com/DilermandoQueiroz/lovell): be s
 what must be true when work lands, and free in how you get there.
 
 Before a pull request, run `uvx lovell check` and fix every line it prints. Each line names
-the cause and the fix.
+the cause and the fix. When `lovell.toml` names a `reviewer`, run `uvx lovell review` too and
+answer each finding.
 
 ### Engineering
 

@@ -13,5 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+      - name: The release tag matches the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "release tag $GITHUB_REF_NAME does not match version $version in pyproject.toml; bump the version or retag"
+            exit 1
+          fi
       - run: uv build
       - run: uv publish
