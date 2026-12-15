@@ -1,0 +1,8 @@
+caught_by = []
+config = "budget = 20\ncomments = true\nscope = [\"src/\"]\n"
+
+[[base]]
+files = { "src/app.py" = "def total(items):\n    return sum(items[1:])\n" }
+
+[[head]]
+files = { "src/app.py" = "def total(items):\n    return sum(items)\n" }

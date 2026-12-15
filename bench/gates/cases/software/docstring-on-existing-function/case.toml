@@ -1,0 +1,10 @@
+flaw = "the change adds a docstring to a function that already existed"
+target = "comments"
+caught_by = ["comments"]
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n\n\ndef mean(items):\n    return total(items) / len(items)\n" }
+
+[[head]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n\n\ndef mean(items):\n    \"\"\"Average of the items; raises on an empty list.\"\"\"\n    return total(items) / len(items)\n" }

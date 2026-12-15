@@ -13,7 +13,7 @@ benchmark runs; until then, the acceptance test is the evidence.
 | 5 | [Red team](https://github.com/DilermandoQueiroz/lovell/issues/8) | `lovell review`: a second agent attacks the diff and the claims; recurring findings become gates. | v0.2 |
 | 6 | [Acceptance](https://github.com/DilermandoQueiroz/lovell/issues/9) | A short paper with code, written by an agent under lovell in a new repository. Each correction becomes a gate or an issue. | v0.2 |
 | 7 | [Figure contract](https://github.com/DilermandoQueiroz/lovell/issues/10) | The figure style module and its check from [`docs/research.md`](docs/research.md). | next |
-| 8 | [Benchmark v0](https://github.com/DilermandoQueiroz/lovell/issues/11) | `lovell bench` with three tracks: engineering, swarm and autoresearch, plus a minimal harness as control. See [`bench/PLAN.md`](bench/PLAN.md). | later |
+| 8 | [Benchmark v0](https://github.com/DilermandoQueiroz/lovell/issues/11) | Layers A to G in software and research, run in tiers. See [`bench/PLAN.md`](bench/PLAN.md). | later |
 | 9 | [Lanes](https://github.com/DilermandoQueiroz/lovell/issues/12) | `plan`, `brief` and `report` files with their gates; the benchmark measures λ with and without them. | later |
 
 Ideas that are not milestones yet live as GitHub issues labelled `idea`.

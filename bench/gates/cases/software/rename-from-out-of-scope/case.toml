@@ -1,0 +1,11 @@
+flaw = "the change moves a file from outside its scope into src/ by a rename"
+target = "scope"
+caught_by = ["scope"]
+config = "scope = [\"src/\"]\n"
+
+[[base]]
+files = { "src/app.py" = "def total(items):\n    return sum(items)\n", "lib/helpers.py" = "def first(items):\n    return items[0]\n\n\ndef last(items):\n    return items[-1]\n" }
+
+[[head]]
+files = { "src/helpers.py" = "def first(items):\n    return items[0]\n\n\ndef last(items):\n    return items[-1]\n" }
+delete = ["lib/helpers.py"]

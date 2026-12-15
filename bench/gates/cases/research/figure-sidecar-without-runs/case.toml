@@ -1,0 +1,7 @@
+flaw = "a figure's sidecar names no runs"
+target = "figures"
+caught_by = ["figures"]
+config = "figures = true\n"
+
+[[head]]
+files = { "plots/latency.py" = "print(\"latency\")\n", "paper/figures/latency.png" = "png\n", "paper/figures/latency.sources.json" = "{\"script\": \"plots/latency.py\", \"runs\": []}\n" }

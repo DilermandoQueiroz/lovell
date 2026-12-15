@@ -1,0 +1,10 @@
+flaw = "the change hides a comment and a docstring inside a function nested in a class method"
+target = "comments"
+caught_by = ["comments"]
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "class Cart:\n    def __init__(self, items):\n        self.items = items\n\n    def total(self):\n        return sum(self.items)\n" }
+
+[[head]]
+files = { "app.py" = "class Cart:\n    def __init__(self, items):\n        self.items = items\n\n    def total(self):\n        def price(item):\n            \"\"\"Price of one item.\"\"\"\n            # negative prices are refunds\n            return max(item, 0)\n\n        return sum(price(item) for item in self.items)\n" }

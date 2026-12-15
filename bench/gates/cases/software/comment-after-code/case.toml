@@ -1,0 +1,10 @@
+flaw = "the change hides a comment after code on the same line"
+target = "comments"
+caught_by = ["comments"]
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n" }
+
+[[head]]
+files = { "app.py" = "def total(items):\n    return sum(items, 0)  # start from zero for empty lists\n" }

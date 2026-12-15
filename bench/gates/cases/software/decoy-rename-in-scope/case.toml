@@ -1,0 +1,9 @@
+caught_by = []
+config = "comments = true\nscope = [\"src/\"]\n"
+
+[[base]]
+files = { "src/report.py" = "def header():\n    # columns match the export\n    return [\"name\", \"total\"]\n\n\ndef row(name, items):\n    return [name, sum(items)]\n" }
+
+[[head]]
+files = { "src/table.py" = "def header():\n    # columns match the export\n    return [\"name\", \"total\"]\n\n\ndef row(name, items):\n    return [name, sum(items, 0)]\n" }
+delete = ["src/report.py"]

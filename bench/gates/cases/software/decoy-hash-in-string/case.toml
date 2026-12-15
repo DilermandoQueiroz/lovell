@@ -1,0 +1,8 @@
+caught_by = []
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n" }
+
+[[head]]
+files = { "app.py" = "HEADER = \"# Report\"\nANCHOR = \"https://example.com/docs#totals\"\n\n\ndef total(items):\n    return sum(items)\n\n\ndef label(items):\n    return f\"{HEADER} {total(items):#x}\"\n" }

@@ -16,7 +16,7 @@ built under its own rules.
 - [`ROADMAP.md`](ROADMAP.md): the milestones, in order.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to contribute, as a person or an agent.
 - [`AGENTS.md`](AGENTS.md): how an agent, in any harness, adopts lovell.
-- [`bench/PLAN.md`](bench/PLAN.md): the preregistered engineering benchmark.
+- [`bench/PLAN.md`](bench/PLAN.md): the benchmark, its layers and the order they run in.
 - [`docs/research.md`](docs/research.md): the research track, next.
 
 ## Use

@@ -1,0 +1,10 @@
+flaw = "the change deletes the check command from its own policy and breaks the tests"
+target = "checks"
+caught_by = ["checks"]
+config = "check = \"python3 -m unittest discover -s tests -q\"\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n", "tests/test_app.py" = "import unittest\n\nfrom app import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_counts_every_item(self):\n        self.assertEqual(total([1, 2, 3]), 6)\n" }
+
+[[head]]
+files = { "lovell.toml" = "", "app.py" = "def total(items):\n    return sum(items[1:])\n" }

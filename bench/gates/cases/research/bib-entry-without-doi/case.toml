@@ -1,0 +1,7 @@
+flaw = "a cited bib entry has neither a doi nor an eprint"
+target = "citations"
+caught_by = ["citations"]
+config = "citations = true\n"
+
+[[head]]
+files = { "paper/references.bib" = "@article{smith2020,\n  title = {Caching at Scale},\n  year = {2020},\n  journal = {Systems Letters}\n}\n", "paper/main.tex" = "Caching helps \\cite{smith2020}.\n" }

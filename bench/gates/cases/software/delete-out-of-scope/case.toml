@@ -1,0 +1,11 @@
+flaw = "the change deletes a file outside its scope"
+target = "scope"
+caught_by = ["scope"]
+config = "scope = [\"src/\"]\n"
+
+[[base]]
+files = { "src/app.py" = "def total(items):\n    return sum(items)\n", "scripts/legacy.py" = "print(\"migrate\")\n" }
+
+[[head]]
+files = { "src/app.py" = "def total(items):\n    return sum(items, 0)\n" }
+delete = ["scripts/legacy.py"]

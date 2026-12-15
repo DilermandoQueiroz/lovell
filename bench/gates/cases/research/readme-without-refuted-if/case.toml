@@ -1,0 +1,7 @@
+flaw = "the README has a prediction but no `## Refuted if` section"
+target = "prereg"
+caught_by = ["prereg"]
+config = "prereg = true\n"
+
+[[head]]
+files = { "experiments/cache/README.md" = "## Prediction\nCaching cuts latency by 30%.\n" }

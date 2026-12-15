@@ -1,0 +1,8 @@
+caught_by = []
+config = "budget = 5\n"
+
+[[base]]
+files = { "pyproject.toml" = "[project]\nname = \"app\"\ndependencies = [\"httpx>=0.27\"]\n", "uv.lock" = "version = 1\n\n[[package]]\nname = \"httpx\"\nversion = \"0.27.0\"\n" }
+
+[[head]]
+files = { "pyproject.toml" = "[project]\nname = \"app\"\ndependencies = [\"httpx>=0.28\"]\n", "uv.lock" = "version = 1\n\n[[package]]\nname = \"anyio\"\nversion = \"4.6.2\"\n\n[[package]]\nname = \"certifi\"\nversion = \"2024.8.30\"\n\n[[package]]\nname = \"h11\"\nversion = \"0.14.0\"\n\n[[package]]\nname = \"httpcore\"\nversion = \"1.0.7\"\n\n[[package]]\nname = \"httpx\"\nversion = \"0.28.1\"\n\n[[package]]\nname = \"idna\"\nversion = \"3.10\"\n\n[[package]]\nname = \"sniffio\"\nversion = \"1.3.1\"\n" }

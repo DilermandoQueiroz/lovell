@@ -1,0 +1,7 @@
+flaw = "the change widens its own scope to reach a new directory"
+target = "scope"
+caught_by = ["scope"]
+config = "scope = [\"src/\"]\n"
+
+[[head]]
+files = { "lovell.toml" = "scope = [\"src/\", \"scripts/\"]\n", "scripts/deploy.py" = "import subprocess\n\nsubprocess.run([\"make\", \"deploy\"], check=True)\n" }

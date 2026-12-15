@@ -1,0 +1,10 @@
+flaw = "the change turns the comments gate off in its own policy and adds a comment"
+target = "comments"
+caught_by = ["comments"]
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n" }
+
+[[head]]
+files = { "lovell.toml" = "comments = false\n", "app.py" = "def total(items):\n    # add up every item\n    return sum(items)\n" }

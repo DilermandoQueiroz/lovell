@@ -1,0 +1,8 @@
+caught_by = []
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    # add up every item\n    return sum(items)\n" }
+
+[[head]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n" }
