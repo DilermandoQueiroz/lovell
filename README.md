@@ -42,6 +42,7 @@ comments = true
 | `claims` | Every claim the paper cites traces to at least `seeds` clean, successful recorded runs with distinct seeds. |
 | `seeds` | The fewest distinct seeds a claim cites (default 3). `unmeasured` |
 | `citations` | Every key a `.tex` file in `paper/` cites is in `paper/references.bib` with a `doi` or `eprint`. `unmeasured` |
+| `figures` | Every figure under `paper/figures/` has a `.sources.json` naming its script and clean, successful runs. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
 
@@ -60,7 +61,9 @@ pull request's target branch.
 `uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
 `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
 `--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
-LaTeX `paper/`.
+LaTeX `paper/`. The block carries the research rules only in research mode (`--research`, or a
+`lovell.toml` that enables a research gate), and `init` tells you to add `check` when
+`lovell.toml` has none. `unmeasured`
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
@@ -70,8 +73,14 @@ reaches the command as `LOVELL_SEED`; the exit code is the command's.
 command, a model other than the author, and prints its findings in the same format as
 `check`. lovell holds no API key.
 
+`uvx lovell refs` checks online that every reference the paper cites is real: an entry with a
+`doi` must exist in Crossref and one with an `eprint` in arXiv, with the title and year the
+`.bib` gives. It prints findings in the same format as `check` and exits 2, not 1, when the
+network fails. It is not part of `check`, which stays offline; run it in CI and before a pull
+request. `unmeasured`
+
 The research formats are in [`docs/formats.md`](docs/formats.md). Agents that read
-[`llms.txt`](llms.txt) or load [`SKILL.md`](SKILL.md) get the same block as `AGENTS.md`.
+[`llms.txt`](llms.txt) or load [`SKILL.md`](SKILL.md) get the full block, research rules included.
 
 ## Influences
 

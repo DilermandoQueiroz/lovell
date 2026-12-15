@@ -22,6 +22,8 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     review = commands.add_parser("review", help="ask a second agent to attack the change")
     review.add_argument("--base", help="ref to compare against (default: the main branch)")
     review.add_argument("--json", action="store_true", help="print the result as JSON")
+    refs = commands.add_parser("refs", help="check online that the cited references exist")
+    refs.add_argument("--json", action="store_true", help="print the result as JSON")
     return parser.parse_args(argv)
 
 

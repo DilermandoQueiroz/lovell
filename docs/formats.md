@@ -1,7 +1,8 @@
 # Research formats
 
-The files that `lovell run` and the `prereg`, `claims` and `citations` gates read and write. They are
-plain files, committed with the code, so any agent can produce them by hand. `unmeasured`
+The files that `lovell run` and the `prereg`, `claims`, `citations` and `figures` gates read
+and write. They are plain files, committed with the code, so any agent can produce them by
+hand. `unmeasured`
 
 ## Run records
 
@@ -82,6 +83,27 @@ cite them with `\cite`, `\citep`, `\citet`, `\citealp`, `\citeauthor`, `\citeyea
 `\parencite`, `\textcite`, `\autocite` or `\nocite`, starred or with optional `[...]`
 arguments, one or more comma-separated keys. `\nocite{*}` cites nothing. `unmeasured`
 
+`lovell refs` looks up every cited entry online: one with a `doi` in Crossref, one with only an
+`eprint` (an arXiv id, optionally with `vN`) in arXiv, and skips the rest. An entry fails when
+the source has no record of it, or when its `title` or `year` disagrees. Titles are compared
+ignoring case, braces, LaTeX commands, accents, punctuation and whitespace; the year only when
+the entry has one. A network failure exits 2 and is never a finding. `unmeasured`
+
+## Figures
+
+Every figure under `paper/figures/` (`.pdf`, `.png`, `.svg`, `.jpg`, `.jpeg`, `.eps`, at any
+depth) has a sidecar next to it with the same stem, `<stem>.sources.json`:
+
+```json
+{
+  "script": "plots/latency.py",
+  "runs": ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07"]
+}
+```
+
+`script` is the repository-relative path of the script that draws the figure. `runs` lists
+the run ids the figure plots. `unmeasured`
+
 ## Gates
 
 All three are off by default and enabled in `lovell.toml` with `prereg = true`,
@@ -111,5 +133,13 @@ passes them.
 - When a key is cited, `paper/references.bib` exists and parses, with unique keys.
 - Every cited key has an entry.
 - Every cited entry has a non-empty `doi` or `eprint`.
+
+`figures`, every figure traces to its script and runs, enabled with `figures = true`; a
+repository without `paper/figures/` passes:
+
+- Every figure has a sidecar, and every sidecar has a figure.
+- Every sidecar is valid JSON with exactly `script` and `runs`.
+- `script` exists in the working tree.
+- `runs` is not empty, and every run has a record with `clean` true and `exit_code` 0.
 
 Failures use the usual line, `path:line gate: cause → fix`.

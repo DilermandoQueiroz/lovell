@@ -30,5 +30,6 @@ the cause and the fix.
   committed tree. Its record in `runs/` is committed and never edited.
 - Every claim in `paper/claims.toml` cites at least 3 clean recorded runs with distinct
   seeds, and the paper cites each number as `\claim{<id>}` or `{claim:<id>}`.
-- Every cited reference is in `paper/references.bib` with a DOI or arXiv id.
+- Every cited reference is in `paper/references.bib` with a DOI or arXiv id, and
+  `uvx lovell refs` finds it online.
 - A refuted prediction is reported, not rewritten.

@@ -20,6 +20,7 @@ class Config:
     claims: bool = False
     citations: bool = False
     seeds: int = 3
+    figures: bool = False
     reviewer: str | None = None
     review_max_lines: int = 1000
 
@@ -33,6 +34,7 @@ EXPECTED_TYPES = {
     "claims": bool,
     "citations": bool,
     "seeds": int,
+    "figures": bool,
     "reviewer": str,
     "review_max_lines": int,
 }
