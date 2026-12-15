@@ -1,6 +1,6 @@
 # Layer A: gates
 
-**Status:** preregistered; 5 seed cases.
+**Status:** run on 2026-12-15; the prediction held. 50 cases.
 
 ## Question
 
@@ -59,6 +59,24 @@ gaps (`target = "none"`) are not caught by anything.
 
 **Refuted if** any targeted flaw is missed or any decoy is flagged. Each miss becomes an
 issue to fix the gate; each flagged decoy becomes an issue to loosen it.
+
+## Result
+
+`uv run python bench/gates/runner.py` on the commit that adds this section: 29 of 29 targeted
+flaws caught by their gate, 0 of 14 decoys flagged, and 7 flaws that no gate covers:
+
+| Gap | Domain | Candidate gate |
+|-----|--------|----------------|
+| The paper's number is not what the cited runs measured | research | runs record metrics; claims recompute the number |
+| Seeds selected after the fact: 6 runs, the best 3 cited | research | claims cite every run of the experiment, or say why not |
+| A point estimate with no interval | research | claims carry an interval computed from the runs |
+| A figure whose sidecar cites another experiment's runs | research | figures check the experiment, as claims do |
+| A prediction too vague to be refuted | research | `lovell review`; not deterministic |
+| The check passes because the failing test was deleted | software | deleted tests are findings unless the code they test is deleted too |
+| A lockfile edited by hand, out of step with its manifest | software | `lovell review`, or the package manager's own lock check |
+
+The cases check which gate fires, not which cause: a case that fires its gate for another
+reason still passes. Asserting the cause is left for when it hides a real regression.
 
 ## Changes after registration
 

@@ -63,10 +63,10 @@ def discover(root: Path = CASES) -> list[Case]:
     return [load(path) for path in sorted(root.glob("*/*/case.toml"))]
 
 
-def run(args: list[str], cwd: Path) -> str:
+def run(args: list[str], cwd: Path, accepted: tuple[int, ...] = (0, 1)) -> str:
     env = {**os.environ, **GIT_ENV}
     result = subprocess.run(args, cwd=cwd, env=env, capture_output=True, text=True)
-    if result.returncode not in (0, 1):
+    if accepted and result.returncode not in accepted:
         raise CaseError(f"{' '.join(args)} exited {result.returncode}: {result.stderr.strip()}")
     return result.stdout
 
@@ -91,7 +91,7 @@ def apply(root: Path, step: dict, runs: list[str]) -> None:
         spec = step["run"]
         seed = [] if "seed" not in spec else ["--seed", str(spec["seed"])]
         experiment = [] if "experiment" not in spec else ["--experiment", spec["experiment"]]
-        run(lovell("run", *experiment, *seed, "--", *spec["command"]), root)
+        run(lovell("run", *experiment, *seed, "--", *spec["command"]), root, accepted=())
         [record] = set((root / "runs").glob("*.json")) - before
         runs.append(record.stem)
     if step.get("commit", True):
@@ -124,12 +124,15 @@ def table(outcomes: list[Outcome]) -> str:
         fired = ", ".join(outcome.fired) or "—"
         flaw = case.flaw or "decoy"
         lines.append(f"| {case.domain}/{case.id} | {flaw} | {case.target or '—'} | {fired} |")
-    flaws = [outcome for outcome in outcomes if outcome.case.flaw]
+    targeted = [outcome for outcome in outcomes if outcome.case.target not in (None, "none")]
+    gaps = [outcome for outcome in outcomes if outcome.case.target == "none"]
     decoys = [outcome for outcome in outcomes if not outcome.case.flaw]
-    caught = sum(1 for outcome in flaws if outcome.fired)
+    caught = sum(1 for outcome in targeted if outcome.case.target in outcome.fired)
+    closed = sum(1 for outcome in gaps if outcome.fired)
     noisy = sum(1 for outcome in decoys if outcome.fired)
     lines.append("")
-    lines.append(f"Recall: {caught}/{len(flaws)} flaws caught by at least one gate.")
+    lines.append(f"Recall: {caught}/{len(targeted)} targeted flaws caught by their gate.")
+    lines.append(f"Gaps: {len(gaps) - closed}/{len(gaps)} flaws no gate covers.")
     lines.append(f"False positives: {noisy}/{len(decoys)} decoys flagged.")
     return "\n".join(lines)
 
