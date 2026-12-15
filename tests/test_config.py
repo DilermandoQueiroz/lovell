@@ -17,10 +17,18 @@ def test_every_key_is_read():
 
 
 def test_research_and_review_keys_are_read():
-    text = 'prereg = true\nclaims = true\nreviewer = "claude -p"\nreview_max_lines = 300\n'
+    text = (
+        'prereg = true\nclaims = true\ncitations = true\nseeds = 5\nreviewer = "claude -p"\n'
+        "review_max_lines = 300\n"
+    )
 
     assert parse(text.encode()) == Config(
-        prereg=True, claims=True, reviewer="claude -p", review_max_lines=300
+        prereg=True,
+        claims=True,
+        citations=True,
+        seeds=5,
+        reviewer="claude -p",
+        review_max_lines=300,
     )
 
 
@@ -35,6 +43,8 @@ def test_research_and_review_keys_are_read():
         (b"scope = [1]\n", "'scope' must be a list of paths"),
         (b"comments = 1\n", "'comments' must be a bool"),
         (b"prereg = 1\n", "'prereg' must be a bool"),
+        (b"citations = 1\n", "'citations' must be a bool"),
+        (b"seeds = 0\n", "'seeds' must be a positive"),
         (b"reviewer = true\n", "'reviewer' must be a str"),
         (b"review_max_lines = 0\n", "'review_max_lines' must be a positive"),
         (b"check = \n", "lovell.toml:"),

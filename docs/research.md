@@ -12,7 +12,13 @@ how the agent explores.
    and what would refute it, before the first real run. A result is never edited; a
    follow-up is a new experiment that cites it.
 2. **Every number traces to a clean run.** A claim in the paper has an id, cites run ids
-   from committed code over at least 3 seeds, and lives in an evidence ledger.
+   from committed code over at least 3 seeds, and lives in an evidence ledger. Three is a floor,
+   not a standard: single runs of the same method vary enough to flip conclusions
+   ([Henderson et al. 2018, "Deep Reinforcement Learning that Matters"](https://arxiv.org/abs/1709.06560)),
+   and few-run point estimates mislead
+   ([Agarwal et al. 2021, "Deep Reinforcement Learning at the Edge of the Statistical Precipice"](https://arxiv.org/abs/2108.13264)).
+   The floor is configurable with `seeds` and `unmeasured`; reporting intervals rather than
+   counting seeds is the stronger target, left for future work.
 3. **Two gates before a claim leaves `open`.** A deterministic one checks that every cited
    run exists, finished and came from clean code. A red-team review by a model other than
    the author looks for leakage, a metric that misses the claim, post-hoc selection and a

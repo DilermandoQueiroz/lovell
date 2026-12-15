@@ -39,7 +39,9 @@ comments = true
 | `scope` | Every changed path sits under a listed directory (`src/`) or matches a pattern (`docs/*.md`). |
 | `comments` | Added Python lines carry no comments or docstrings; tool directives such as `noqa` are allowed. |
 | `prereg` | Every experiment's prediction was committed before its first run and has not moved since. |
-| `claims` | Every claim the paper cites traces to at least 3 clean, successful recorded runs with distinct seeds. |
+| `claims` | Every claim the paper cites traces to at least `seeds` clean, successful recorded runs with distinct seeds. |
+| `seeds` | The fewest distinct seeds a claim cites (default 3). `unmeasured` |
+| `citations` | Every key a `.tex` file in `paper/` cites is in `paper/references.bib` with a `doi` or `eprint`. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
 
@@ -57,7 +59,8 @@ pull request's target branch.
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
 `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
-`--research` also enables `prereg` and `claims` and scaffolds `experiments/` and `paper/`.
+`--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
+LaTeX `paper/`.
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed

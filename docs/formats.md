@@ -1,6 +1,6 @@
 # Research formats
 
-The files that `lovell run`, the `prereg` gate and the `claims` gate read and write. They are
+The files that `lovell run` and the `prereg`, `claims` and `citations` gates read and write. They are
 plain files, committed with the code, so any agent can produce them by hand. `unmeasured`
 
 ## Run records
@@ -72,12 +72,21 @@ runs = ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07", "20261214T211533Z-
 ```
 
 A claim id matches `[A-Za-z0-9._-]+`. The paper is every `.md`, `.tex` and `.typ` file under
-`paper/`; it cites a claim as `{claim:<id>}`.
+`paper/`; it cites a claim as `{claim:<id>}` or, in LaTeX, `\claim{<id>}`, an invisible marker
+defined as `\newcommand{\claim}[1]{}`.
+
+## Citations
+
+`paper/references.bib` holds the paper's references in BibTeX. The `.tex` files under `paper/`
+cite them with `\cite`, `\citep`, `\citet`, `\citealp`, `\citeauthor`, `\citeyear`,
+`\parencite`, `\textcite`, `\autocite` or `\nocite`, starred or with optional `[...]`
+arguments, one or more comma-separated keys. `\nocite{*}` cites nothing. `unmeasured`
 
 ## Gates
 
-Both are off by default and enabled in `lovell.toml` with `prereg = true` and
-`claims = true`. A repository without `experiments/` or `paper/` passes both.
+All three are off by default and enabled in `lovell.toml` with `prereg = true`,
+`claims = true` and `citations = true`. A repository without `experiments/` or `paper/`
+passes them.
 
 `prereg`, the prediction comes first:
 
@@ -91,9 +100,16 @@ Both are off by default and enabled in `lovell.toml` with `prereg = true` and
 `claims`, every number traces to clean runs:
 
 - `paper/claims.toml` parses, and claim ids are unique.
-- Every `{claim:<id>}` in the paper names a claim.
+- Every `{claim:<id>}` and `\claim{<id>}` in the paper names a claim.
 - Every run a claim cites has a record of the claim's experiment, with `clean` true and
   `exit_code` 0.
-- Every claim cites at least 3 runs with distinct, non-null seeds.
+- Every claim cites at least `seeds` runs (default 3) with distinct, non-null seeds.
+  `unmeasured`
+
+`citations`, every reference is in the library and resolvable: `unmeasured`
+
+- When a key is cited, `paper/references.bib` exists and parses, with unique keys.
+- Every cited key has an entry.
+- Every cited entry has a non-empty `doi` or `eprint`.
 
 Failures use the usual line, `path:line gate: cause → fix`.

@@ -4,7 +4,7 @@
 
 ## Commands
 
-- `uvx lovell init [--research]`: write `lovell.toml`, the lovell block in `AGENTS.md` and `CLAUDE.md`; `--research` also enables the research gates and scaffolds `experiments/` and `paper/`.
+- `uvx lovell init [--research]`: write `lovell.toml`, the lovell block in `AGENTS.md` and `CLAUDE.md`; `--research` also enables the research gates and scaffolds `experiments/` and a LaTeX `paper/` with `references.bib`.
 - `uvx lovell check [--base REF] [--json]`: run the gates on the changes since the base. Run it before a pull request; each failure line names the cause and the fix.
 - `uvx lovell run [--experiment NAME] [--seed N] -- <command>`: run a command and commit its record in `runs/`.
 - `uvx lovell review [--base REF] [--json]`: ask a second agent to attack the change.

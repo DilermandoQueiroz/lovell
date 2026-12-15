@@ -9,7 +9,7 @@ from lovell.diff import Diff
 from lovell.report import Finding
 
 MANIFEST = "paper/claims.toml"
-CITATION = re.compile(r"\{claim:([A-Za-z0-9._-]+)\}")
+CITATION = re.compile(r"(?:\{claim:|\\claim\{)([A-Za-z0-9._-]+)\}")
 PAPER_SUFFIXES = {".md", ".tex", ".typ"}
 
 
@@ -48,7 +48,7 @@ def read_claims(root: Path) -> dict[str, Claim]:
     return claims
 
 
-def check_evidence(root: Path, claim: Claim) -> list[Finding]:
+def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
     findings = []
     seeds = set()
     fix = f"cite a clean, successful run of '{claim.experiment}' for claim '{claim.id}'"
@@ -68,16 +68,10 @@ def check_evidence(root: Path, claim: Claim) -> list[Finding]:
         if record.exit_code != 0:
             cause = f"run failed with exit code {record.exit_code}"
             findings.append(Finding("claims", cause, fix, path, 1))
-    if len(seeds) < 3:
-        findings.append(
-            Finding(
-                "claims",
-                f"claim '{claim.id}' has fewer than 3 distinct, non-null seeds",
-                f"cite 3 clean, successful runs of '{claim.experiment}' with distinct seeds",
-                MANIFEST,
-                1,
-            )
-        )
+    if len(seeds) < required:
+        cause = f"claim '{claim.id}' has fewer than {required} distinct, non-null seeds"
+        runs = f"cite {required} clean, successful runs of '{claim.experiment}'"
+        findings.append(Finding("claims", cause, f"{runs} with distinct seeds", MANIFEST, 1))
     return findings
 
 
@@ -130,5 +124,5 @@ def run(diff: Diff, config: Config) -> list[Finding]:
         ]
     findings = check_citations(diff.root, paper, claims)
     for claim in claims.values():
-        findings.extend(check_evidence(diff.root, claim))
+        findings.extend(check_evidence(diff.root, claim, config.seeds))
     return findings
