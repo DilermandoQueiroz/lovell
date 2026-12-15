@@ -46,7 +46,7 @@ One style module and one check, so figures stop being styled script by script.
 | Panels | lowercase bold letters, a, b, c | the same |
 | Colour | colour-blind-safe palette, meaning carried by more than hue | the same |
 | Uncertainty | every estimate shows its interval and says what it is | the same |
-| Provenance | every figure has a `sources.json` naming its runs | the same |
+| Provenance | every figure has a `<stem>.sources.json` naming its script and runs, checked by the `figures` gate (`unmeasured`) | the same |
 
 The check fails a figure whose size, fonts or sources break the contract, with the fix in
 its message.

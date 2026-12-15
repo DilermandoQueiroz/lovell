@@ -8,6 +8,8 @@ from lovell import config, diff, experiments
 START = "<!-- lovell:start -->"
 END = "<!-- lovell:end -->"
 BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
+RESEARCH_BLOCK = files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
+FULL_BLOCK = f"{BLOCK}\n{RESEARCH_BLOCK}"
 POLICY = "comments = true\n"
 RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\n"
 EXPERIMENTS_README = """# Experiments
@@ -43,8 +45,8 @@ class BlockError(Exception):
     pass
 
 
-def with_block(text: str) -> str:
-    wrapped = f"{START}\n{BLOCK}{END}"
+def with_block(text: str, research: bool) -> str:
+    wrapped = f"{START}\n{FULL_BLOCK if research else BLOCK}{END}"
     start = text.find(START)
     if start == -1:
         return f"{text.rstrip()}\n\n{wrapped}\n" if text.strip() else f"{wrapped}\n"
@@ -71,12 +73,29 @@ def write_policy(root: Path, research: bool) -> None:
     create(root, config.FILENAME, POLICY + (RESEARCH_POLICY if research else ""))
 
 
+def existing_policy(root: Path) -> config.Config | None:
+    path = root / config.FILENAME
+    return config.parse(path.read_bytes()) if path.exists() else None
+
+
+def check_example(root: Path) -> str:
+    pyproject = root / "pyproject.toml"
+    if pyproject.exists() and "pytest" in pyproject.read_text(encoding="utf-8"):
+        return "uv run pytest"
+    return "make test"
+
+
 def main(args: argparse.Namespace) -> int:
     try:
         root = Path(diff.git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+        policy = existing_policy(root)
+        research = args.research or (
+            policy is not None and (policy.prereg or policy.claims or policy.citations)
+        )
         agents = root / "AGENTS.md"
-        updated = with_block(agents.read_text(encoding="utf-8") if agents.exists() else "")
-    except (diff.GitError, BlockError) as error:
+        text = agents.read_text(encoding="utf-8") if agents.exists() else ""
+        updated = with_block(text, research)
+    except (diff.GitError, BlockError, config.ConfigError) as error:
         print(f"lovell: {error}", file=sys.stderr)
         return 2
     write_policy(root, args.research)
@@ -86,4 +105,10 @@ def main(args: argparse.Namespace) -> int:
     if args.research:
         for name, content in SCAFFOLD.items():
             create(root, name, content)
+    if policy is None or policy.check is None:
+        example = check_example(root)
+        print(
+            f'{config.FILENAME} has no check; add check = "<the project\'s test command>",'
+            f' for example check = "{example}"'
+        )
     return 0

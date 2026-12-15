@@ -7,7 +7,7 @@ from test_lightness import CONTEXT_TOKEN_BUDGET, TOKENS_PER_WORD
 
 from lovell.cli import main
 from lovell.diff import read
-from lovell.init import BLOCK, END, START
+from lovell.init import BLOCK, END, FULL_BLOCK, START
 
 ROOT = Path(__file__).parent.parent
 
@@ -104,8 +104,61 @@ def test_init_then_check_passes_in_an_empty_repository(empty, capsys, flags):
     assert main(["check"]) == 0
 
 
+def test_plain_init_writes_only_the_engineering_block(repo, capsys):
+    main(["init"])
+
+    assert "### Research" not in (repo / "AGENTS.md").read_text(encoding="utf-8")
+
+
+def test_research_init_writes_the_full_block(repo, capsys):
+    main(["init", "--research"])
+
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
+
+
+def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(repo, capsys):
+    write(repo, {"lovell.toml": "claims = true\n"})
+
+    main(["init"])
+
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
+
+
+def test_an_invalid_lovell_toml_is_an_error(repo, capsys):
+    write(repo, {"lovell.toml": "unknown = 1\n"})
+
+    assert main(["init"]) == 2
+    assert "unknown key" in capsys.readouterr().err
+
+
+def test_a_policy_without_check_gets_a_generic_example(repo, capsys):
+    main(["init"])
+
+    out = capsys.readouterr().out
+    assert 'add check = "<the project\'s test command>"' in out
+    assert 'for example check = "make test"' in out
+
+
+def test_a_pytest_project_gets_uv_run_pytest_as_the_check_example(repo, capsys):
+    write(repo, {"pyproject.toml": '[dependency-groups]\ndev = ["pytest"]\n'})
+
+    main(["init"])
+
+    assert 'for example check = "uv run pytest"' in capsys.readouterr().out
+
+
+def test_a_policy_with_check_gets_no_hint(repo, capsys):
+    write(repo, {"lovell.toml": 'check = "make test"\n'})
+
+    main(["init"])
+
+    assert "check =" not in capsys.readouterr().out
+
+
 def test_the_block_fits_the_context_budget():
-    assert len(BLOCK.split()) * TOKENS_PER_WORD < CONTEXT_TOKEN_BUDGET
+    assert len(FULL_BLOCK.split()) * TOKENS_PER_WORD < CONTEXT_TOKEN_BUDGET
 
 
 def test_the_skill_is_the_block_with_frontmatter():
@@ -113,4 +166,4 @@ def test_the_skill_is_the_block_with_frontmatter():
     frontmatter, _, body = skill.removeprefix("---\n").partition("\n---\n\n")
 
     assert {line.split(":")[0] for line in frontmatter.splitlines()} == {"name", "description"}
-    assert body == BLOCK
+    assert body == FULL_BLOCK
