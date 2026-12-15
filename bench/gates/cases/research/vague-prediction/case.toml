@@ -1,0 +1,11 @@
+flaw = "the prediction is too vague to be refuted"
+target = "none"
+caught_by = []
+config = "prereg = true\n"
+
+[[head]]
+files = { "experiments/cache/README.md" = "## Prediction\nCaching may improve performance in some settings.\n\n## Refuted if\nThe results are not as expected.\n" }
+
+[[head]]
+run = { experiment = "cache", seed = 0, command = ["python3", "-c", "print(0.12)"] }
+
