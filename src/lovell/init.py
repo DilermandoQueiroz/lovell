@@ -11,7 +11,7 @@ BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
 RESEARCH_BLOCK = files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
 FULL_BLOCK = f"{BLOCK}\n{RESEARCH_BLOCK}"
 POLICY = "comments = true\n"
-RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\n"
+RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\nfigures = true\n"
 EXPERIMENTS_README = """# Experiments
 
 One directory per experiment, named `[A-Za-z0-9._-]+`, with a `README.md` that holds a
@@ -33,9 +33,18 @@ PAPER = r"""\documentclass{article}
 \bibliography{references}
 \end{document}
 """
+CLAIMS = """# One [[claim]] per number the paper reports, cited in main.tex as \\claim{<id>}.
+# Each claim cites the ids of at least 3 clean runs from runs/ with distinct seeds.
+#
+# [[claim]]
+# id = "cache-speedup"
+# text = "Caching cuts median latency by 34% (3 seeds)."
+# experiment = "cache-speedup"
+# runs = ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07", "20261214T211533Z-0c44de"]
+"""
 SCAFFOLD = {
     f"{experiments.EXPERIMENTS_DIR}/README.md": EXPERIMENTS_README,
-    "paper/claims.toml": "",
+    "paper/claims.toml": CLAIMS,
     "paper/main.tex": PAPER,
     "paper/references.bib": "",
 }
@@ -67,7 +76,7 @@ def create(root: Path, name: str, content: str) -> None:
 
 def write_policy(root: Path, research: bool) -> None:
     if (root / config.FILENAME).exists():
-        hint = "; add prereg, claims and citations = true to it" if research else ""
+        hint = "; add prereg, claims, citations and figures = true to it" if research else ""
         print(f"{config.FILENAME} exists, left unchanged{hint}")
         return
     create(root, config.FILENAME, POLICY + (RESEARCH_POLICY if research else ""))
@@ -90,7 +99,8 @@ def main(args: argparse.Namespace) -> int:
         root = Path(diff.git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
         policy = existing_policy(root)
         research = args.research or (
-            policy is not None and (policy.prereg or policy.claims or policy.citations)
+            policy is not None
+            and (policy.prereg or policy.claims or policy.citations or policy.figures)
         )
         agents = root / "AGENTS.md"
         text = agents.read_text(encoding="utf-8") if agents.exists() else ""

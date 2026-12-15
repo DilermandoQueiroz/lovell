@@ -75,8 +75,17 @@ def test_research_enables_the_gates_and_scaffolds_experiments_and_paper(repo, ca
     assert main(["init", "--research"]) == 0
 
     settings = tomllib.loads((repo / "lovell.toml").read_text(encoding="utf-8"))
-    assert settings == {"comments": True, "prereg": True, "claims": True, "citations": True}
-    assert tomllib.loads((repo / "paper/claims.toml").read_text(encoding="utf-8")) == {}
+    assert settings == {
+        "comments": True,
+        "prereg": True,
+        "claims": True,
+        "citations": True,
+        "figures": True,
+    }
+    claims = (repo / "paper/claims.toml").read_text(encoding="utf-8")
+    assert tomllib.loads(claims) == {}
+    example = "\n".join(line.removeprefix("# ") for line in claims.splitlines())
+    assert tomllib.loads(example[example.index("\n[[claim]]") :])["claim"][0]["id"]
     assert "\\newcommand{\\claim}[1]{}" in (repo / "paper/main.tex").read_text(encoding="utf-8")
     assert (repo / "paper/references.bib").read_text(encoding="utf-8") == ""
     assert not (repo / "paper/paper.md").exists()
@@ -117,8 +126,11 @@ def test_research_init_writes_the_full_block(repo, capsys):
     assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
 
 
-def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(repo, capsys):
-    write(repo, {"lovell.toml": "claims = true\n"})
+@pytest.mark.parametrize("gate", ["prereg", "claims", "citations", "figures"])
+def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(
+    repo, capsys, gate
+):
+    write(repo, {"lovell.toml": f"{gate} = true\n"})
 
     main(["init"])
 
