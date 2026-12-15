@@ -1,76 +1,43 @@
-# Benchmark v0: engineering
+# Benchmark
 
-**Status:** preregistered, not run.
+Every part of lovell has to win its place here. A part that measures no better than its
+absence is deleted or loosened; a flaw that no part catches becomes the next gate.
 
-## Question
+## Layers and domains
 
-Does lovell make coding agents produce better software per token than a free harness and
-than a heavy, process-driven one?
+The benchmark is a pyramid: many cheap, deterministic measurements at the bottom, a few
+costly end-to-end ones at the top. Each layer runs in both of lovell's domains.
 
-It runs at two levels:
+| Layer | Question | Software | Research | Cost |
+|-------|----------|----------|----------|------|
+| A. Gates | Does each gate catch the flaw it promises, and only that? | Planted violations and evasions of `check`, `budget`, `scope`, `comments` | Planted flaws in predictions, runs, claims, citations and figures | Offline, free |
+| B. Friction | How often would lovell block work that was fine? | `lovell check` over merged pull requests of public repositories | Left to the personal level | Offline, free |
+| C. Red team | Does `lovell review` find what gates cannot, without false alarms? | Planted bugs and decoys ([`engineering.md`](engineering.md)) | Leakage, unfair baselines, cherry-picked seeds, and decoys | One model call per case |
+| D. Overhead | What does lovell cost an agent, and does it get stuck? | Trivial coding tasks with and without lovell | A trivial experiment from prediction to claim | Small agent runs |
+| E. Outcome | Do agents under lovell produce better work per token? | Resolved issues ([`engineering.md`](engineering.md)) | Claims that hold when re-run with new seeds | Full agent runs |
+| F. Scale | Do lanes raise λ? | Swarms on one codebase | Swarms on an autoresearch loop | Many agent runs |
+| G. Personal | All of the above on the adopter's own repository | Tasks mined from its history | Flaws planted in its experiments | Varies |
 
-- **Public**: tasks from public repositories, the same for everyone. It backs any claim
-  lovell makes about itself.
-- **Personal**: the same protocol on the adopter's own repository, built automatically from
-  its history, so each person can measure lovell on their own code in minutes.
+Ablations, each part on and off, are a mode of layers C to E, not a layer of their own. They
+decide what stays.
 
-## Arms
+## Tiers
 
-| Arm | What the agent gets |
-|-----|---------------------|
-| `bare` | The host harness and the task. Nothing else. |
-| `heavy` | A process-driven skill stack (gstack), as its README installs it. |
-| `lovell` | `PRINCIPLES.md`, the project's checks as one command, and the red-team review. |
-| `lovell−review` | `lovell` without the red-team review. |
-| `lovell−principles` | `lovell` without `PRINCIPLES.md`: checks and review only. |
+| Tier | Software | Research | Plan |
+|------|----------|----------|------|
+| 1 | A, B | A | [`gates/PLAN.md`](gates/PLAN.md), [`friction/PLAN.md`](friction/PLAN.md) |
+| 2 | C, D | C, D | not written |
+| 3 | E | E | [`engineering.md`](engineering.md) for software |
+| 4 | F, G | F, G | not written |
 
-Each arm runs on two harnesses (Claude Code and Codex), so a gain that holds on only one
-is reported as harness-specific.
+A tier starts when the one below it has run, so each result shapes the next: a gap found in
+A becomes a gate before E measures lovell, and a gate that only adds friction in B leaves
+before any tokens are spent on it.
 
-## Tasks
+## Rules
 
-1. **Issues.** 10 closed issues from public Python libraries, each reset to the commit
-   before its fix, with the fix's tests held out. The agent sees the issue text and the
-   repository. The personal level mines the adopter's history the same way: commits that
-   add a test failing on their parent become tasks.
-2. **Planted bugs.** 10 merged diffs, each with one bug injected by mutation (off-by-one,
-   swapped argument, dropped condition, leaked state), plus 5 decoys: clean diffs with no
-   bug. The reviewer of each arm reviews all 15.
-
-## Metrics
-
-| Metric | Task |
-|--------|------|
-| Resolved: held-out tests pass and no existing test breaks | Issues |
-| Regressions: a later test or a human reverts the change | Issues |
-| Review recall: planted bugs found, by file and line | Planted bugs |
-| Review precision: findings on decoys count as false positives | Planted bugs |
-| Tokens per resolved task (API dollars as reference) | Both |
-| Wall time and human interventions | Issues |
-
-## Prediction
-
-`lovell` resolves at least as many issues as `bare` at no more than 1.2× its tokens, and
-beats `heavy` on resolved tasks per token. The red-team review raises recall on planted
-bugs over `lovell−review` without more than one false positive per five decoys.
-
-**Refuted if** `lovell` beats `bare` on no quality metric outside the 95% interval, or
-costs more than 1.5× `bare` in tokens per resolved task. Then lovell shrinks to the parts
-that did beat `bare`.
-
-## Protocol
-
-- 3 seeds per arm, task and harness. Report mean and 95% bootstrap interval.
-- Task lists, arms and thresholds are fixed by this file before the first paid run.
-  Changes after it are logged below with their date and reason.
-- Every arm runs headless (`claude -p`, `codex exec`), so the benchmark works on a
-  subscription as well as on an API key. Budgets are in tokens.
-- A pilot of 3 tasks × all arms × 1 seed runs first and must fit in one subscription
-  usage window. Its token table decides the full run.
-- **Stop rules:** stop an arm on a task after 30 minutes or 500k tokens. Stop the full
-  run if the pilot projects more than 20M tokens.
-- Human judgments (regressions, interventions) are made blind to the arm.
-
-## Changes after registration
-
-None.
+1. Each layer is preregistered in its own `PLAN.md`: question, cases, prediction and what
+   refutes it, fixed before the first run. Later changes are logged in that file.
+2. Every paid run has a priced pilot first and stop rules.
+3. Decoys and a `bare` control arm sit in every layer that has them.
+4. Results cite the commit and the command that produced them.
