@@ -186,3 +186,21 @@ def test_fetch_maps_http_errors(monkeypatch, code, expected):
         with pytest.raises(refs.RefsError, match=expected):
             refs.fetch(DOI_URL)
     assert seen == [(refs.USER_AGENT, 10)]
+
+
+@pytest.mark.parametrize(
+    "written",
+    ["https://doi.org/10.1609/aaai.v32i1.11694", "http://dx.doi.org/10.1609/aaai.v32i1.11694"],
+)
+def test_a_doi_written_as_a_link_is_looked_up_by_its_doi(repo, capsys, answers, written):
+    paper(repo, LIBRARY.replace("doi = {10.1609/aaai.v32i1.11694}", f"doi = {{{written}}}"))
+
+    assert main(["refs"]) == 0
+    assert answers[1][0] == DOI_URL
+
+
+def test_markup_in_a_crossref_title_is_ignored(repo, capsys, answers):
+    answers[0][DOI_URL] = work("Deep Reinforcement Learning That <i>Matters</i>", 2018)
+    paper(repo)
+
+    assert main(["refs"]) == 0

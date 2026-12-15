@@ -8,6 +8,7 @@ from lovell.report import Finding
 
 BIBLIOGRAPHY = "paper/references.bib"
 COMMANDS = "cite|citep|citet|citealp|citeauthor|citeyear|parencite|textcite|autocite|nocite"
+COMMENT = re.compile(r"(?<!\\)%.*")
 CITATION = re.compile(rf"\\(?:{COMMANDS})\*?(?:\s*\[[^\]]*\])*\s*\{{([^}}]*)\}}")
 
 
@@ -28,7 +29,7 @@ def read_citations(root: Path, paper: Path) -> tuple[list[Finding], list[tuple[s
             )
             continue
         for line, text in enumerate(lines, start=1):
-            for keys in CITATION.findall(text):
+            for keys in CITATION.findall(COMMENT.sub("", text)):
                 for key in (key.strip() for key in keys.split(",")):
                     if key and key != "*":
                         citations.append((path, line, key))
