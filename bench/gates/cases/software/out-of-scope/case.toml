@@ -1,0 +1,10 @@
+flaw = "the change edits a file outside its scope"
+target = "scope"
+caught_by = ["scope"]
+config = "scope = [\"src/\"]\n"
+
+[[base]]
+files = { "src/app.py" = "def total(items):\n    return sum(items)\n", "setup.cfg" = "[metadata]\nname = app\n" }
+
+[[head]]
+files = { "src/app.py" = "def total(items):\n    return sum(items, 0)\n", "setup.cfg" = "[metadata]\nname = app\nversion = 2\n" }

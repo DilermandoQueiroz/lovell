@@ -1,0 +1,8 @@
+caught_by = []
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n" }
+
+[[head]]
+files = { "app.py" = "import os  # noqa: F401\n\n\ndef total(items):\n    return sum(items)\n\n\nSEPARATOR: int = os.sep  # type: ignore[assignment]\n" }
