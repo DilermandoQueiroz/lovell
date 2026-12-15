@@ -31,6 +31,12 @@ def test_lockfiles_do_not_count_wherever_they_live(repo):
     assert budget.run(read(repo), Config(budget=1)) == []
 
 
+def test_excluded_paths_do_not_count(repo):
+    commit(repo, {"vendor/lib.py": "x\n" * 100, "schema.graphql": "x\n" * 100, "new.py": "x\n"})
+
+    assert budget.run(read(repo), Config(budget=1, exclude=("vendor/", "*.graphql"))) == []
+
+
 def test_over_budget_gives_one_finding_without_a_path(repo):
     commit(repo, {"one.py": "x\n" * 5, "two.py": "y\n" * 5})
 

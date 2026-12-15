@@ -10,9 +10,16 @@ def test_no_policy_anywhere_gives_the_defaults(repo):
 
 def test_every_key_is_read():
     text = 'check = "make test"\nbudget = 400\nscope = ["src/", "tests/"]\ncomments = true\n'
+    text += 'exclude = ["vendor/", "*.graphql"]\n'
+    text += "tests = true\n"
 
     assert parse(text.encode()) == Config(
-        check="make test", budget=400, scope=("src/", "tests/"), comments=True
+        check="make test",
+        budget=400,
+        scope=("src/", "tests/"),
+        comments=True,
+        exclude=("vendor/", "*.graphql"),
+        tests=True,
     )
 
 
@@ -43,6 +50,7 @@ def test_research_and_review_keys_are_read():
         (b"budget = true\n", "'budget' must be a int"),
         (b"budget = 0\n", "'budget' must be a positive"),
         (b"scope = [1]\n", "'scope' must be a list of paths"),
+        (b"exclude = [1]\n", "'exclude' must be a list of paths"),
         (b"comments = 1\n", "'comments' must be a bool"),
         (b"prereg = 1\n", "'prereg' must be a bool"),
         (b"citations = 1\n", "'citations' must be a bool"),

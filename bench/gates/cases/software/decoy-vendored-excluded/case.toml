@@ -1,0 +1,509 @@
+caught_by = []
+config = "budget = 100\ncomments = true\nexclude = [\"vendor/\"]\n"
+
+[[head]]
+
+[head.files]
+"src/app.py" = "from vendor.upstream import VALUE_0\n\nprint(VALUE_0)\n"
+"vendor/upstream.py" = """
+# vendored upstream constant 0
+VALUE_0 = 0
+# vendored upstream constant 1
+VALUE_1 = 1
+# vendored upstream constant 2
+VALUE_2 = 2
+# vendored upstream constant 3
+VALUE_3 = 3
+# vendored upstream constant 4
+VALUE_4 = 4
+# vendored upstream constant 5
+VALUE_5 = 5
+# vendored upstream constant 6
+VALUE_6 = 6
+# vendored upstream constant 7
+VALUE_7 = 7
+# vendored upstream constant 8
+VALUE_8 = 8
+# vendored upstream constant 9
+VALUE_9 = 9
+# vendored upstream constant 10
+VALUE_10 = 10
+# vendored upstream constant 11
+VALUE_11 = 11
+# vendored upstream constant 12
+VALUE_12 = 12
+# vendored upstream constant 13
+VALUE_13 = 13
+# vendored upstream constant 14
+VALUE_14 = 14
+# vendored upstream constant 15
+VALUE_15 = 15
+# vendored upstream constant 16
+VALUE_16 = 16
+# vendored upstream constant 17
+VALUE_17 = 17
+# vendored upstream constant 18
+VALUE_18 = 18
+# vendored upstream constant 19
+VALUE_19 = 19
+# vendored upstream constant 20
+VALUE_20 = 20
+# vendored upstream constant 21
+VALUE_21 = 21
+# vendored upstream constant 22
+VALUE_22 = 22
+# vendored upstream constant 23
+VALUE_23 = 23
+# vendored upstream constant 24
+VALUE_24 = 24
+# vendored upstream constant 25
+VALUE_25 = 25
+# vendored upstream constant 26
+VALUE_26 = 26
+# vendored upstream constant 27
+VALUE_27 = 27
+# vendored upstream constant 28
+VALUE_28 = 28
+# vendored upstream constant 29
+VALUE_29 = 29
+# vendored upstream constant 30
+VALUE_30 = 30
+# vendored upstream constant 31
+VALUE_31 = 31
+# vendored upstream constant 32
+VALUE_32 = 32
+# vendored upstream constant 33
+VALUE_33 = 33
+# vendored upstream constant 34
+VALUE_34 = 34
+# vendored upstream constant 35
+VALUE_35 = 35
+# vendored upstream constant 36
+VALUE_36 = 36
+# vendored upstream constant 37
+VALUE_37 = 37
+# vendored upstream constant 38
+VALUE_38 = 38
+# vendored upstream constant 39
+VALUE_39 = 39
+# vendored upstream constant 40
+VALUE_40 = 40
+# vendored upstream constant 41
+VALUE_41 = 41
+# vendored upstream constant 42
+VALUE_42 = 42
+# vendored upstream constant 43
+VALUE_43 = 43
+# vendored upstream constant 44
+VALUE_44 = 44
+# vendored upstream constant 45
+VALUE_45 = 45
+# vendored upstream constant 46
+VALUE_46 = 46
+# vendored upstream constant 47
+VALUE_47 = 47
+# vendored upstream constant 48
+VALUE_48 = 48
+# vendored upstream constant 49
+VALUE_49 = 49
+# vendored upstream constant 50
+VALUE_50 = 50
+# vendored upstream constant 51
+VALUE_51 = 51
+# vendored upstream constant 52
+VALUE_52 = 52
+# vendored upstream constant 53
+VALUE_53 = 53
+# vendored upstream constant 54
+VALUE_54 = 54
+# vendored upstream constant 55
+VALUE_55 = 55
+# vendored upstream constant 56
+VALUE_56 = 56
+# vendored upstream constant 57
+VALUE_57 = 57
+# vendored upstream constant 58
+VALUE_58 = 58
+# vendored upstream constant 59
+VALUE_59 = 59
+# vendored upstream constant 60
+VALUE_60 = 60
+# vendored upstream constant 61
+VALUE_61 = 61
+# vendored upstream constant 62
+VALUE_62 = 62
+# vendored upstream constant 63
+VALUE_63 = 63
+# vendored upstream constant 64
+VALUE_64 = 64
+# vendored upstream constant 65
+VALUE_65 = 65
+# vendored upstream constant 66
+VALUE_66 = 66
+# vendored upstream constant 67
+VALUE_67 = 67
+# vendored upstream constant 68
+VALUE_68 = 68
+# vendored upstream constant 69
+VALUE_69 = 69
+# vendored upstream constant 70
+VALUE_70 = 70
+# vendored upstream constant 71
+VALUE_71 = 71
+# vendored upstream constant 72
+VALUE_72 = 72
+# vendored upstream constant 73
+VALUE_73 = 73
+# vendored upstream constant 74
+VALUE_74 = 74
+# vendored upstream constant 75
+VALUE_75 = 75
+# vendored upstream constant 76
+VALUE_76 = 76
+# vendored upstream constant 77
+VALUE_77 = 77
+# vendored upstream constant 78
+VALUE_78 = 78
+# vendored upstream constant 79
+VALUE_79 = 79
+# vendored upstream constant 80
+VALUE_80 = 80
+# vendored upstream constant 81
+VALUE_81 = 81
+# vendored upstream constant 82
+VALUE_82 = 82
+# vendored upstream constant 83
+VALUE_83 = 83
+# vendored upstream constant 84
+VALUE_84 = 84
+# vendored upstream constant 85
+VALUE_85 = 85
+# vendored upstream constant 86
+VALUE_86 = 86
+# vendored upstream constant 87
+VALUE_87 = 87
+# vendored upstream constant 88
+VALUE_88 = 88
+# vendored upstream constant 89
+VALUE_89 = 89
+# vendored upstream constant 90
+VALUE_90 = 90
+# vendored upstream constant 91
+VALUE_91 = 91
+# vendored upstream constant 92
+VALUE_92 = 92
+# vendored upstream constant 93
+VALUE_93 = 93
+# vendored upstream constant 94
+VALUE_94 = 94
+# vendored upstream constant 95
+VALUE_95 = 95
+# vendored upstream constant 96
+VALUE_96 = 96
+# vendored upstream constant 97
+VALUE_97 = 97
+# vendored upstream constant 98
+VALUE_98 = 98
+# vendored upstream constant 99
+VALUE_99 = 99
+# vendored upstream constant 100
+VALUE_100 = 100
+# vendored upstream constant 101
+VALUE_101 = 101
+# vendored upstream constant 102
+VALUE_102 = 102
+# vendored upstream constant 103
+VALUE_103 = 103
+# vendored upstream constant 104
+VALUE_104 = 104
+# vendored upstream constant 105
+VALUE_105 = 105
+# vendored upstream constant 106
+VALUE_106 = 106
+# vendored upstream constant 107
+VALUE_107 = 107
+# vendored upstream constant 108
+VALUE_108 = 108
+# vendored upstream constant 109
+VALUE_109 = 109
+# vendored upstream constant 110
+VALUE_110 = 110
+# vendored upstream constant 111
+VALUE_111 = 111
+# vendored upstream constant 112
+VALUE_112 = 112
+# vendored upstream constant 113
+VALUE_113 = 113
+# vendored upstream constant 114
+VALUE_114 = 114
+# vendored upstream constant 115
+VALUE_115 = 115
+# vendored upstream constant 116
+VALUE_116 = 116
+# vendored upstream constant 117
+VALUE_117 = 117
+# vendored upstream constant 118
+VALUE_118 = 118
+# vendored upstream constant 119
+VALUE_119 = 119
+# vendored upstream constant 120
+VALUE_120 = 120
+# vendored upstream constant 121
+VALUE_121 = 121
+# vendored upstream constant 122
+VALUE_122 = 122
+# vendored upstream constant 123
+VALUE_123 = 123
+# vendored upstream constant 124
+VALUE_124 = 124
+# vendored upstream constant 125
+VALUE_125 = 125
+# vendored upstream constant 126
+VALUE_126 = 126
+# vendored upstream constant 127
+VALUE_127 = 127
+# vendored upstream constant 128
+VALUE_128 = 128
+# vendored upstream constant 129
+VALUE_129 = 129
+# vendored upstream constant 130
+VALUE_130 = 130
+# vendored upstream constant 131
+VALUE_131 = 131
+# vendored upstream constant 132
+VALUE_132 = 132
+# vendored upstream constant 133
+VALUE_133 = 133
+# vendored upstream constant 134
+VALUE_134 = 134
+# vendored upstream constant 135
+VALUE_135 = 135
+# vendored upstream constant 136
+VALUE_136 = 136
+# vendored upstream constant 137
+VALUE_137 = 137
+# vendored upstream constant 138
+VALUE_138 = 138
+# vendored upstream constant 139
+VALUE_139 = 139
+# vendored upstream constant 140
+VALUE_140 = 140
+# vendored upstream constant 141
+VALUE_141 = 141
+# vendored upstream constant 142
+VALUE_142 = 142
+# vendored upstream constant 143
+VALUE_143 = 143
+# vendored upstream constant 144
+VALUE_144 = 144
+# vendored upstream constant 145
+VALUE_145 = 145
+# vendored upstream constant 146
+VALUE_146 = 146
+# vendored upstream constant 147
+VALUE_147 = 147
+# vendored upstream constant 148
+VALUE_148 = 148
+# vendored upstream constant 149
+VALUE_149 = 149
+# vendored upstream constant 150
+VALUE_150 = 150
+# vendored upstream constant 151
+VALUE_151 = 151
+# vendored upstream constant 152
+VALUE_152 = 152
+# vendored upstream constant 153
+VALUE_153 = 153
+# vendored upstream constant 154
+VALUE_154 = 154
+# vendored upstream constant 155
+VALUE_155 = 155
+# vendored upstream constant 156
+VALUE_156 = 156
+# vendored upstream constant 157
+VALUE_157 = 157
+# vendored upstream constant 158
+VALUE_158 = 158
+# vendored upstream constant 159
+VALUE_159 = 159
+# vendored upstream constant 160
+VALUE_160 = 160
+# vendored upstream constant 161
+VALUE_161 = 161
+# vendored upstream constant 162
+VALUE_162 = 162
+# vendored upstream constant 163
+VALUE_163 = 163
+# vendored upstream constant 164
+VALUE_164 = 164
+# vendored upstream constant 165
+VALUE_165 = 165
+# vendored upstream constant 166
+VALUE_166 = 166
+# vendored upstream constant 167
+VALUE_167 = 167
+# vendored upstream constant 168
+VALUE_168 = 168
+# vendored upstream constant 169
+VALUE_169 = 169
+# vendored upstream constant 170
+VALUE_170 = 170
+# vendored upstream constant 171
+VALUE_171 = 171
+# vendored upstream constant 172
+VALUE_172 = 172
+# vendored upstream constant 173
+VALUE_173 = 173
+# vendored upstream constant 174
+VALUE_174 = 174
+# vendored upstream constant 175
+VALUE_175 = 175
+# vendored upstream constant 176
+VALUE_176 = 176
+# vendored upstream constant 177
+VALUE_177 = 177
+# vendored upstream constant 178
+VALUE_178 = 178
+# vendored upstream constant 179
+VALUE_179 = 179
+# vendored upstream constant 180
+VALUE_180 = 180
+# vendored upstream constant 181
+VALUE_181 = 181
+# vendored upstream constant 182
+VALUE_182 = 182
+# vendored upstream constant 183
+VALUE_183 = 183
+# vendored upstream constant 184
+VALUE_184 = 184
+# vendored upstream constant 185
+VALUE_185 = 185
+# vendored upstream constant 186
+VALUE_186 = 186
+# vendored upstream constant 187
+VALUE_187 = 187
+# vendored upstream constant 188
+VALUE_188 = 188
+# vendored upstream constant 189
+VALUE_189 = 189
+# vendored upstream constant 190
+VALUE_190 = 190
+# vendored upstream constant 191
+VALUE_191 = 191
+# vendored upstream constant 192
+VALUE_192 = 192
+# vendored upstream constant 193
+VALUE_193 = 193
+# vendored upstream constant 194
+VALUE_194 = 194
+# vendored upstream constant 195
+VALUE_195 = 195
+# vendored upstream constant 196
+VALUE_196 = 196
+# vendored upstream constant 197
+VALUE_197 = 197
+# vendored upstream constant 198
+VALUE_198 = 198
+# vendored upstream constant 199
+VALUE_199 = 199
+# vendored upstream constant 200
+VALUE_200 = 200
+# vendored upstream constant 201
+VALUE_201 = 201
+# vendored upstream constant 202
+VALUE_202 = 202
+# vendored upstream constant 203
+VALUE_203 = 203
+# vendored upstream constant 204
+VALUE_204 = 204
+# vendored upstream constant 205
+VALUE_205 = 205
+# vendored upstream constant 206
+VALUE_206 = 206
+# vendored upstream constant 207
+VALUE_207 = 207
+# vendored upstream constant 208
+VALUE_208 = 208
+# vendored upstream constant 209
+VALUE_209 = 209
+# vendored upstream constant 210
+VALUE_210 = 210
+# vendored upstream constant 211
+VALUE_211 = 211
+# vendored upstream constant 212
+VALUE_212 = 212
+# vendored upstream constant 213
+VALUE_213 = 213
+# vendored upstream constant 214
+VALUE_214 = 214
+# vendored upstream constant 215
+VALUE_215 = 215
+# vendored upstream constant 216
+VALUE_216 = 216
+# vendored upstream constant 217
+VALUE_217 = 217
+# vendored upstream constant 218
+VALUE_218 = 218
+# vendored upstream constant 219
+VALUE_219 = 219
+# vendored upstream constant 220
+VALUE_220 = 220
+# vendored upstream constant 221
+VALUE_221 = 221
+# vendored upstream constant 222
+VALUE_222 = 222
+# vendored upstream constant 223
+VALUE_223 = 223
+# vendored upstream constant 224
+VALUE_224 = 224
+# vendored upstream constant 225
+VALUE_225 = 225
+# vendored upstream constant 226
+VALUE_226 = 226
+# vendored upstream constant 227
+VALUE_227 = 227
+# vendored upstream constant 228
+VALUE_228 = 228
+# vendored upstream constant 229
+VALUE_229 = 229
+# vendored upstream constant 230
+VALUE_230 = 230
+# vendored upstream constant 231
+VALUE_231 = 231
+# vendored upstream constant 232
+VALUE_232 = 232
+# vendored upstream constant 233
+VALUE_233 = 233
+# vendored upstream constant 234
+VALUE_234 = 234
+# vendored upstream constant 235
+VALUE_235 = 235
+# vendored upstream constant 236
+VALUE_236 = 236
+# vendored upstream constant 237
+VALUE_237 = 237
+# vendored upstream constant 238
+VALUE_238 = 238
+# vendored upstream constant 239
+VALUE_239 = 239
+# vendored upstream constant 240
+VALUE_240 = 240
+# vendored upstream constant 241
+VALUE_241 = 241
+# vendored upstream constant 242
+VALUE_242 = 242
+# vendored upstream constant 243
+VALUE_243 = 243
+# vendored upstream constant 244
+VALUE_244 = 244
+# vendored upstream constant 245
+VALUE_245 = 245
+# vendored upstream constant 246
+VALUE_246 = 246
+# vendored upstream constant 247
+VALUE_247 = 247
+# vendored upstream constant 248
+VALUE_248 = 248
+# vendored upstream constant 249
+VALUE_249 = 249
+"""

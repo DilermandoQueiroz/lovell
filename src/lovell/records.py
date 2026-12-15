@@ -1,10 +1,11 @@
 import json
+import math
 import re
-from dataclasses import asdict, dataclass, fields
+from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
 RUNS_DIR = "runs"
-VERSION = 1
+VERSION = 2
 ID_PATTERN = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{6}")
 
 
@@ -24,6 +25,7 @@ class Record:
     exit_code: int
     started: str
     seconds: float
+    metrics: dict[str, float] = field(default_factory=dict)
     version: int = VERSION
 
 
@@ -38,8 +40,24 @@ FIELD_TYPES = {
     "exit_code": (int,),
     "started": (str,),
     "seconds": (float, int),
+    "metrics": (dict,),
     "version": (int,),
 }
+
+
+def is_metric(value: object) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def check_metrics(metrics: dict, name: str) -> None:
+    for key, value in metrics.items():
+        if not is_metric(value):
+            raise RecordError(f"{name}: metric '{key}' is not a finite number")
+
+
+def field_names(version: object) -> set[str]:
+    names = {field.name for field in fields(Record)}
+    return names - {"metrics"} if version == 1 else names
 
 
 def relative_path(record_id: str) -> str:
@@ -60,14 +78,15 @@ def parse(raw: str, name: str) -> Record:
         data = json.loads(raw)
     except json.JSONDecodeError as error:
         raise RecordError(f"{name}: not valid JSON ({error.msg})") from error
-    if not isinstance(data, dict) or set(data) != {field.name for field in fields(Record)}:
-        raise RecordError(f"{name}: expected the fields {sorted(FIELD_TYPES)}")
+    if not isinstance(data, dict) or set(data) != field_names(data.get("version")):
+        raise RecordError(f"{name}: expected the fields {sorted(field_names(VERSION))}")
+    data = {"metrics": {}, **data}
     for key, allowed in FIELD_TYPES.items():
-        value = data[key]
-        if type(value) not in allowed:
+        if type(data[key]) not in allowed:
             raise RecordError(f"{name}: '{key}' has the wrong type")
-    if data["version"] != VERSION:
+    if data["version"] not in (1, VERSION):
         raise RecordError(f"{name}: unsupported version {data['version']}")
+    check_metrics(data["metrics"], name)
     if not ID_PATTERN.fullmatch(data["id"]) or name != relative_path(data["id"]):
         raise RecordError(f"{name}: id does not match the file name")
     return Record(**data)

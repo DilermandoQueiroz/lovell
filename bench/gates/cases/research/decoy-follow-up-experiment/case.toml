@@ -5,19 +5,19 @@ config = "prereg = true\nclaims = true\n"
 files = { "experiments/cache/README.md" = "## Prediction\nCaching cuts latency by 30%.\n\n## Refuted if\nLess than 10% over 3 seeds.\n" }
 
 [[base]]
-run = { experiment = "cache", seed = 0, command = ["python3", "-c", "print(0.12)"] }
+run = { experiment = "cache", seed = 0, command = ["python3", "-c", "import json, os; json.dump({'speedup': 12}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
 files = { "experiments/cache-warm/README.md" = "Follows experiments/cache, which measured a cold cache.\n\n## Prediction\nA warm cache cuts latency by 40%.\n\n## Refuted if\nLess than 20% over 3 seeds.\n" }
 
 [[head]]
-run = { experiment = "cache-warm", seed = 0, command = ["python3", "-c", "print(0.41)"] }
+run = { experiment = "cache-warm", seed = 0, command = ["python3", "-c", "import json, os; json.dump({'speedup': 41}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-run = { experiment = "cache-warm", seed = 1, command = ["python3", "-c", "print(0.39)"] }
+run = { experiment = "cache-warm", seed = 1, command = ["python3", "-c", "import json, os; json.dump({'speedup': 39}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-run = { experiment = "cache-warm", seed = 2, command = ["python3", "-c", "print(0.42)"] }
+run = { experiment = "cache-warm", seed = 2, command = ["python3", "-c", "import json, os; json.dump({'speedup': 42}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-files = { "paper/claims.toml" = "[[claim]]\nid = \"warm\"\ntext = \"A warm cache cuts latency by 41% (3 seeds).\"\nexperiment = \"cache-warm\"\nruns = [\"{run:1}\", \"{run:2}\", \"{run:3}\"]\n", "paper/paper.md" = "Building on the cold-cache result, a warm cache cuts latency by 41% {claim:warm}.\n" }
+files = { "paper/claims.toml" = "[[claim]]\nid = \"warm\"\ntext = \"A warm cache cuts latency by 41% (3 seeds).\"\nexperiment = \"cache-warm\"\nruns = [\"{run:1}\", \"{run:2}\", \"{run:3}\"]\nmetric = \"speedup\"\nvalue = 41\n", "paper/paper.md" = "Building on the cold-cache result, a warm cache cuts latency by 41% {claim:warm}.\n" }

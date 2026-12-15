@@ -15,7 +15,9 @@ class Config:
     check: str | None = None
     budget: int | None = None
     scope: tuple[str, ...] = ()
+    exclude: tuple[str, ...] = ()
     comments: bool = False
+    tests: bool = False
     prereg: bool = False
     claims: bool = False
     citations: bool = False
@@ -29,7 +31,9 @@ EXPECTED_TYPES = {
     "check": str,
     "budget": int,
     "scope": list,
+    "exclude": list,
     "comments": bool,
+    "tests": bool,
     "prereg": bool,
     "claims": bool,
     "citations": bool,
@@ -76,6 +80,8 @@ def parse(raw: bytes) -> Config:
             raise ConfigError(f"{FILENAME}: '{key}' must be a {expected.__name__}")
     if not all(isinstance(item, str) for item in data.get("scope", [])):
         raise ConfigError(f"{FILENAME}: 'scope' must be a list of paths")
+    if not all(isinstance(item, str) for item in data.get("exclude", [])):
+        raise ConfigError(f"{FILENAME}: 'exclude' must be a list of paths")
     if data.get("budget", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'budget' must be a positive number of lines")
     if data.get("seeds", 1) < 1:
@@ -83,4 +89,5 @@ def parse(raw: bytes) -> Config:
     if data.get("review_max_lines", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'review_max_lines' must be a positive number of lines")
     data["scope"] = tuple(data.get("scope", ()))
+    data["exclude"] = tuple(data.get("exclude", ()))
     return Config(**data)

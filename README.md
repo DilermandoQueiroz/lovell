@@ -37,12 +37,14 @@ comments = true
 | `check` | The project's verification command passes. |
 | `budget` | Added plus removed lines stay within the budget; lockfiles do not count. |
 | `scope` | Every changed path sits under a listed directory (`src/`) or matches a pattern (`docs/*.md`). |
-| `comments` | Added Python lines carry no comments or docstrings; tool directives such as `noqa` are allowed. |
+| `exclude` | Paths in the same form as `scope`, such as vendored code (`src/pkg/_vendor/`) or generated files (`*.graphql`), that `budget` and `comments` ignore. |
+| `comments` | Added Python lines carry no comments or docstrings; tool directives such as `noqa` are allowed. A comment that rewords one it replaces line for line, or a docstring of the same definition with no more words, is an edit, not an addition. |
+| `tests` | The change deletes no test file and no `test_` function, unless it renames or moves the test, or deletes the module the test imports. `unmeasured` |
 | `prereg` | Every experiment's prediction was committed before its first run and has not moved since. |
-| `claims` | Every claim the paper cites traces to at least `seeds` clean, successful recorded runs with distinct seeds. |
+| `claims` | Every claim the paper cites traces to at least `seeds` clean, successful recorded runs with distinct seeds, and its `value` is the mean of its `metric` over them. |
 | `seeds` | The fewest distinct seeds a claim cites (default 3). `unmeasured` |
 | `citations` | Every key a `.tex` file in `paper/` cites is in `paper/references.bib` with a `doi` or `eprint`. `unmeasured` |
-| `figures` | Every figure under `paper/figures/` has a `.sources.json` naming its script and clean, successful runs. `unmeasured` |
+| `figures` | Every figure under `paper/figures/` has a `.sources.json` naming its script and clean, successful runs, all from its `experiment` when it names one. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
 
@@ -67,7 +69,8 @@ LaTeX `paper/`. The block carries the research rules only in research mode (`--r
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
-reaches the command as `LOVELL_SEED`; the exit code is the command's.
+reaches the command as `LOVELL_SEED`; the exit code is the command's. The command writes its
+results as a JSON object to the path in `LOVELL_METRICS`, and the record keeps them as `metrics`.
 
 `uvx lovell review` sends the diff, and `paper/claims.toml` when present, to the `reviewer`
 command, a model other than the author, and prints its findings in the same format as

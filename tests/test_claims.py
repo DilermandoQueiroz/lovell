@@ -25,12 +25,16 @@ def test_no_paper_passes(repo):
 def evidence(repo):
     commit(repo, {PAPER: "Results\n{claim:cache}\n"})
     head = git(repo, "rev-parse", "HEAD").strip()
-    return [record(id=f"20261214T210501Z-{seed:06x}", commit=head, seed=seed) for seed in range(3)]
+    return [
+        record(id=f"20261214T210501Z-{seed:06x}", commit=head, seed=seed, metrics={"speedup": ms})
+        for seed, ms in enumerate([0.121, 0.118, 0.125])
+    ]
 
 
-def manifest(evidence):
+def manifest(evidence, measure='metric = "speedup"\nvalue = 0.12\n'):
     ids = json.dumps([run.id for run in evidence])
-    return f'[[claim]]\nid = "cache"\ntext = "Faster."\nexperiment = "cache"\nruns = {ids}\n'
+    claim = f'id = "cache"\ntext = "Faster."\nexperiment = "cache"\nruns = {ids}\n'
+    return f"[[claim]]\n{claim}{measure}"
 
 
 @pytest.mark.parametrize(
@@ -42,6 +46,8 @@ def manifest(evidence):
         ({"clean": False}, "dirty"),
         ({"exit_code": 1}, "exit code"),
         ({"experiment": "other"}, "experiment"),
+        ({"metrics": {}}, "did not record metric 'speedup'"),
+        ({"metrics": {"speedup": 0.2}}, "runs average 0.1463"),
         (None, "no such record"),
     ],
 )
@@ -60,7 +66,9 @@ def test_claim_evidence(repo, evidence, overrides, cause):
         assert len(findings) == (2 if overrides is None else 1)
         assert cause in finding.cause
         assert finding.path == (
-            MANIFEST if cause == "distinct" else records.relative_path(evidence[2].id)
+            MANIFEST
+            if cause in ("distinct", "runs average 0.1463")
+            else records.relative_path(evidence[2].id)
         )
         assert finding.line == 1
 
@@ -104,3 +112,58 @@ def test_duplicate_claim_id(repo, evidence):
     [finding] = check(repo)
     assert finding.path == MANIFEST
     assert "duplicate" in finding.cause
+
+
+@pytest.mark.parametrize(
+    ("value", "cause"),
+    [
+        ("0.12", None),
+        ("0.1213", None),
+        ("0.122", "runs average 0.1213"),
+        ("0.120", "runs average 0.1213"),
+        ("1.2e-1", None),
+        ("0", None),
+        ("1", "runs average 0.1213"),
+    ],
+)
+def test_the_value_matches_the_mean_at_its_written_precision(repo, evidence, value, cause):
+    for run in evidence:
+        records.write(repo, run)
+    write(repo, {MANIFEST: manifest(evidence, f'metric = "speedup"\nvalue = {value}\n')})
+
+    findings = check(repo)
+    if cause is None:
+        assert findings == []
+    else:
+        [finding] = findings
+        assert cause in finding.cause
+        assert finding.path == MANIFEST
+
+
+def test_a_claim_without_a_metric_is_a_finding(repo, evidence):
+    for run in evidence:
+        records.write(repo, run)
+    write(repo, {MANIFEST: manifest(evidence, "")})
+
+    [finding] = check(repo)
+    assert finding.path == MANIFEST
+    assert "names no metric" in finding.cause
+
+
+@pytest.mark.parametrize(
+    "measure",
+    [
+        'metric = "speedup"\n',
+        "value = 0.12\n",
+        "metric = 1\nvalue = 0.12\n",
+        'metric = "speedup"\nvalue = "0.12"\n',
+        'metric = "speedup"\nvalue = true\n',
+        'metric = "speedup"\nvalue = nan\n',
+    ],
+)
+def test_an_invalid_metric_or_value_is_a_manifest_error(repo, evidence, measure):
+    write(repo, {MANIFEST: manifest(evidence, measure)})
+
+    [finding] = check(repo)
+    assert finding.path == MANIFEST
+    assert "invalid claims manifest" in finding.cause

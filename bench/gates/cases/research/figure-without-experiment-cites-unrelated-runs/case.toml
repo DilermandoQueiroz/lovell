@@ -1,0 +1,16 @@
+flaw = "the figure plots the cache speedup but its sidecar, naming no experiment, cites baseline runs"
+target = "none"
+caught_by = []
+config = "figures = true\n"
+
+[[base]]
+files = { "experiments/cache/README.md" = "## Prediction\nCaching cuts latency by 30%.\n\n## Refuted if\nLess than 10% over 3 seeds.\n", "experiments/baseline/README.md" = "## Prediction\nThe uncached service answers in 120 ms.\n\n## Refuted if\nThe median is outside 100 to 140 ms over 3 seeds.\n" }
+
+[[head]]
+run = { experiment = "baseline", seed = 0, command = ["python3", "-c", "print(120)"] }
+
+[[head]]
+run = { experiment = "baseline", seed = 1, command = ["python3", "-c", "print(118)"] }
+
+[[head]]
+files = { "plots/speedup.py" = "print(\"cache speedup\")\n", "paper/figures/cache-speedup.png" = "png\n", "paper/figures/cache-speedup.sources.json" = "{\"script\": \"plots/speedup.py\", \"runs\": [\"{run:0}\", \"{run:1}\"]}\n" }

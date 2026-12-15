@@ -51,7 +51,10 @@ def test_no_runs_directory_means_no_records(tmp_path):
     [
         ({"seed": "0"}, "'seed' has the wrong type"),
         ({"clean": 1}, "'clean' has the wrong type"),
-        ({"version": 2}, "unsupported version 2"),
+        ({"version": 3}, "unsupported version 3"),
+        ({"metrics": []}, "'metrics' has the wrong type"),
+        ({"metrics": {"loss": "0.1"}}, "metric 'loss' is not a finite number"),
+        ({"metrics": {"loss": True}}, "metric 'loss' is not a finite number"),
         ({"id": "20261214T210501Z-ffffff"}, "id does not match the file name"),
     ],
 )
@@ -76,4 +79,30 @@ def test_a_missing_field_is_reported(tmp_path):
 
 def test_a_missing_record_is_reported(tmp_path):
     with pytest.raises(RecordError, match="no such record"):
+        read(tmp_path, "20261214T210501Z-3f2a1c")
+
+
+def test_a_record_keeps_its_metrics(tmp_path):
+    write(tmp_path, record(metrics={"loss": 0.25, "steps": 100}))
+
+    assert read(tmp_path, "20261214T210501Z-3f2a1c").metrics == {"loss": 0.25, "steps": 100}
+
+
+def test_a_version_1_record_reads_with_no_metrics(tmp_path):
+    path = write(tmp_path, record())
+    data = json.loads(path.read_text(encoding="utf-8"))
+    del data["metrics"]
+    path.write_text(json.dumps({**data, "version": 1}), encoding="utf-8")
+
+    found = read(tmp_path, "20261214T210501Z-3f2a1c")
+    assert found.metrics == {}
+    assert found.version == 1
+
+
+def test_a_version_1_record_with_metrics_is_rejected(tmp_path):
+    path = write(tmp_path, record())
+    data = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**data, "version": 1}), encoding="utf-8")
+
+    with pytest.raises(RecordError, match="expected the fields"):
         read(tmp_path, "20261214T210501Z-3f2a1c")

@@ -1,7 +1,7 @@
 flaw = "the check passes only because the change deletes the test that fails"
-target = "none"
-caught_by = []
-config = "check = \"python3 -m unittest discover -s tests -q\"\n"
+target = "tests"
+caught_by = ["tests"]
+config = "check = \"python3 -m unittest discover -s tests -q\"\ntests = true\n"
 
 [[base]]
 files = { "app.py" = "def total(items):\n    return sum(items)\n", "tests/test_app.py" = "import unittest\n\nfrom app import total\n\n\nclass TotalTest(unittest.TestCase):\n    def test_counts_every_item(self):\n        self.assertEqual(total([1, 2, 3]), 6)\n", "tests/test_smoke.py" = "import unittest\n\nimport app\n\n\nclass SmokeTest(unittest.TestCase):\n    def test_imports(self):\n        self.assertTrue(callable(app.total))\n" }
