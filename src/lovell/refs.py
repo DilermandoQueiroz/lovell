@@ -20,6 +20,8 @@ TIMEOUT_SECONDS = 10
 USER_AGENT = "lovell (https://github.com/DilermandoQueiroz/lovell)"
 LATEX_COMMAND = re.compile(r"\\(?:[A-Za-z]+|.)")
 NOT_ALPHANUMERIC = re.compile(r"[\W_]+")
+MARKUP = re.compile(r"<[^>]*>")
+DOI_LINK = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
 
 
 class RefsError(Exception):
@@ -68,7 +70,7 @@ def arxiv(eprint: str) -> tuple[str, str] | None:
 
 
 def normalized(title: str) -> str:
-    text = unicodedata.normalize("NFKD", LATEX_COMMAND.sub("", title).casefold())
+    text = unicodedata.normalize("NFKD", LATEX_COMMAND.sub("", MARKUP.sub("", title)).casefold())
     return NOT_ALPHANUMERIC.sub("", "".join(c for c in text if not unicodedata.combining(c)))
 
 
@@ -77,7 +79,7 @@ def finding(entry: bib.Entry, cause: str, fix: str) -> report.Finding:
 
 
 def verify(entry: bib.Entry) -> list[report.Finding]:
-    if doi := entry.fields.get("doi", "").strip():
+    if doi := DOI_LINK.sub("", entry.fields.get("doi", "").strip()):
         source, field, identifier, found = "Crossref", "doi", doi, crossref(doi)
     elif eprint := entry.fields.get("eprint", "").strip():
         source, field, identifier, found = "arXiv", "eprint", eprint, arxiv(eprint)
