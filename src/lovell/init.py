@@ -9,21 +9,33 @@ START = "<!-- lovell:start -->"
 END = "<!-- lovell:end -->"
 BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
 POLICY = "comments = true\n"
-RESEARCH_POLICY = "prereg = true\nclaims = true\n"
+RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\n"
 EXPERIMENTS_README = """# Experiments
 
 One directory per experiment, named `[A-Za-z0-9._-]+`, with a `README.md` that holds a
 `## Prediction` and a `## Refuted if` section. Commit it before the first run, then run
 with `uvx lovell run --experiment <name> --seed <n> -- <command>`.
 """
-PAPER = """# Paper
+PAPER = r"""\documentclass{article}
+\usepackage[numbers]{natbib}
+\newcommand{\claim}[1]{}
 
-Every number in the paper cites a claim from `claims.toml` by its id.
+% Every number cites its claim from claims.toml as \claim{<id>}.
+% Every reference comes from references.bib, cited with \citep or \citet, and has a doi or eprint.
+
+\title{Title}
+\begin{document}
+\maketitle
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
 """
 SCAFFOLD = {
     f"{experiments.EXPERIMENTS_DIR}/README.md": EXPERIMENTS_README,
     "paper/claims.toml": "",
-    "paper/paper.md": PAPER,
+    "paper/main.tex": PAPER,
+    "paper/references.bib": "",
 }
 
 
@@ -53,7 +65,7 @@ def create(root: Path, name: str, content: str) -> None:
 
 def write_policy(root: Path, research: bool) -> None:
     if (root / config.FILENAME).exists():
-        hint = "; add prereg = true and claims = true to it" if research else ""
+        hint = "; add prereg, claims and citations = true to it" if research else ""
         print(f"{config.FILENAME} exists, left unchanged{hint}")
         return
     create(root, config.FILENAME, POLICY + (RESEARCH_POLICY if research else ""))

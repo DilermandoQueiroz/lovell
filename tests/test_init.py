@@ -75,19 +75,21 @@ def test_research_enables_the_gates_and_scaffolds_experiments_and_paper(repo, ca
     assert main(["init", "--research"]) == 0
 
     settings = tomllib.loads((repo / "lovell.toml").read_text(encoding="utf-8"))
-    assert settings == {"comments": True, "prereg": True, "claims": True}
+    assert settings == {"comments": True, "prereg": True, "claims": True, "citations": True}
     assert tomllib.loads((repo / "paper/claims.toml").read_text(encoding="utf-8")) == {}
-    assert (repo / "paper/paper.md").is_file()
+    assert "\\newcommand{\\claim}[1]{}" in (repo / "paper/main.tex").read_text(encoding="utf-8")
+    assert (repo / "paper/references.bib").read_text(encoding="utf-8") == ""
+    assert not (repo / "paper/paper.md").exists()
     assert (repo / "experiments/README.md").is_file()
     assert [path.name for path in (repo / "experiments").iterdir()] == ["README.md"]
 
 
 def test_research_scaffold_keeps_existing_files(repo, capsys):
-    write(repo, {"paper/paper.md": "my paper\n"})
+    write(repo, {"paper/main.tex": "my paper\n"})
 
     main(["init", "--research"])
 
-    assert (repo / "paper/paper.md").read_text(encoding="utf-8") == "my paper\n"
+    assert (repo / "paper/main.tex").read_text(encoding="utf-8") == "my paper\n"
 
 
 def test_a_repository_without_commits_diffs_against_nothing(empty):

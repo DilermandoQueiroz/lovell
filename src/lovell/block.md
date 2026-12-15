@@ -24,5 +24,6 @@ the cause and the fix.
 - Every run goes through `uvx lovell run --experiment <name> --seed <n> -- <command>` from a
   committed tree. Its record in `runs/` is committed and never edited.
 - Every claim in `paper/claims.toml` cites at least 3 clean recorded runs with distinct
-  seeds, and the paper cites each number as `{claim:<id>}`.
+  seeds, and the paper cites each number as `\claim{<id>}` or `{claim:<id>}`.
+- Every cited reference is in `paper/references.bib` with a DOI or arXiv id.
 - A refuted prediction is reported, not rewritten.

@@ -18,6 +18,8 @@ class Config:
     comments: bool = False
     prereg: bool = False
     claims: bool = False
+    citations: bool = False
+    seeds: int = 3
     reviewer: str | None = None
     review_max_lines: int = 1000
 
@@ -29,6 +31,8 @@ EXPECTED_TYPES = {
     "comments": bool,
     "prereg": bool,
     "claims": bool,
+    "citations": bool,
+    "seeds": int,
     "reviewer": str,
     "review_max_lines": int,
 }
@@ -72,6 +76,8 @@ def parse(raw: bytes) -> Config:
         raise ConfigError(f"{FILENAME}: 'scope' must be a list of paths")
     if data.get("budget", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'budget' must be a positive number of lines")
+    if data.get("seeds", 1) < 1:
+        raise ConfigError(f"{FILENAME}: 'seeds' must be a positive number of seeds")
     if data.get("review_max_lines", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'review_max_lines' must be a positive number of lines")
     data["scope"] = tuple(data.get("scope", ()))

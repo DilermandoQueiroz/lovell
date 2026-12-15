@@ -13,8 +13,8 @@ MANIFEST = "paper/claims.toml"
 PAPER = "paper/chapter/results.typ"
 
 
-def check(repo):
-    return claims.run(diff.read(repo, "main"), Config(claims=True))
+def check(repo, seeds=3):
+    return claims.run(diff.read(repo, "main"), Config(claims=True, seeds=seeds))
 
 
 def test_no_paper_passes(repo):
@@ -65,10 +65,22 @@ def test_claim_evidence(repo, evidence, overrides, cause):
         assert finding.line == 1
 
 
+@pytest.mark.parametrize(("seeds", "count"), [(3, 0), (4, 1), (1, 0)])
+def test_the_seed_floor_is_configurable(repo, evidence, seeds, count):
+    for run in evidence:
+        records.write(repo, run)
+    write(repo, {MANIFEST: manifest(evidence)})
+
+    findings = check(repo, seeds)
+    assert len(findings) == count
+    assert all(f"fewer than {seeds} distinct" in finding.cause for finding in findings)
+
+
 @pytest.mark.parametrize("suffix", [".md", ".tex", ".typ"])
-def test_unknown_claim_points_to_citation(repo, suffix):
+@pytest.mark.parametrize("marker", ["{claim:unknown}", "\\claim{unknown}"])
+def test_unknown_claim_points_to_citation(repo, suffix, marker):
     path = f"paper/chapter/results{suffix}"
-    write(repo, {MANIFEST: "claim = []\n", path: "Results\n{claim:unknown}\n"})
+    write(repo, {MANIFEST: "claim = []\n", path: f"Results\n{marker}\n"})
 
     [finding] = check(repo)
     assert finding.path == path
