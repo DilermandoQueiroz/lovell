@@ -1,0 +1,24 @@
+{
+ "task": "pyproject",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 7.9,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 822,
+  "cache_creation_input_tokens": 4315,
+  "cache_read_input_tokens": 31103
+ },
+ "total_tokens": 36248,
+ "cost_usd": 0.0286063,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I fixed both functions in `src/project.py`. I didn't run the tests or add new ones.\n\n- **`read_settings`:** it now raises `ConfigError(\"tool must be a table\")` when `tool` isn't a table, such as `tool = \"none\"`.\n- **`find_project_root`:** it only looks for `fmt` when `tool` is a table. A directory with a non-table `tool` is no longer treated as configured for fmt, and the walk carries on. The existing `.git` check still applies to that directory.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

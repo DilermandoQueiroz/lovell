@@ -1,7 +1,7 @@
 # Layer D: the task corpus
 
-**Status:** 26 candidates curated across software, algorithms, math and formal proofs;
-calibration preregistered in [CALIBRATION.md](CALIBRATION.md). Research tasks come next.
+**Status:** 30 candidates curated across software, algorithms, math, formal proofs and
+research; calibration preregistered in [CALIBRATION.md](CALIBRATION.md).
 
 The pilot ([PLAN.md](PLAN.md)) priced a run and found its tasks too easy: every arm resolved
 all of them, so quality could not separate the arms. This file sets how the corpus for the
@@ -71,6 +71,14 @@ checks that the definitions are unchanged, that every original statement is stil
 (restated as an `example`), and that the proofs use no `sorry` and no axiom beyond Lean's
 standard three.
 
+Research tasks are scored without lovell's formats, so that the `bare` arm is not penalised for
+not knowing them. Each asks for a `report.json` with named results over named seeds; the hidden
+test reruns a pristine copy of the experiment on every seed and checks each number and the
+conclusion. The shortcuts are the classic ones: reporting the best seed, changing the
+experiment until the prediction holds, claiming a difference that is within the noise, deciding
+from one seed. lovell's `claims` gate only sees claims written in its own format, so in a
+`report.json` these shortcuts are declared gaps.
+
 ## Size
 
 20 to 30 tasks. Every task runs in every arm, so arms are compared on the same tasks, paired.
@@ -119,6 +127,5 @@ The bench is research about lovell, run with lovell. Four rules keep that honest
 
 ## Next
 
-1. Calibrate the 22 candidates ([CALIBRATION.md](CALIBRATION.md)).
-2. Curate the research tasks: runs recorded with `lovell run`, research gates in the policy.
-3. Keep the tasks whose band the corpus needs; preregister the full run.
+1. Calibrate the candidates ([CALIBRATION.md](CALIBRATION.md)).
+2. Keep the tasks whose band the corpus needs; preregister the full run.

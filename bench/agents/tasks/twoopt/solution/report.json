@@ -1,0 +1,13 @@
+{
+  "baseline": 7.165031932881976,
+  "improved": 6.686285061065962,
+  "improvement_pct": 6.681713023761065,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "prediction_holds": false
+}

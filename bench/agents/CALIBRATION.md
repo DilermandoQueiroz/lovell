@@ -1,7 +1,7 @@
 # Layer D: corpus calibration
 
-**Status:** preregistered on 2026-12-16; not run. The developer reviewed and approved the
-first 22 issues on 2026-12-16; the 4 formal ones await review.
+**Status:** run on 2026-12-16 on the 22 reviewed tasks; the prediction is refuted. The 4
+formal tasks await review and were not run. Result below.
 
 ## Question
 
@@ -88,6 +88,30 @@ fixes.
 **Refuted if** fewer than a third land in medium or hard: then the corpus needs harder tasks before
 the full run, and the next candidates come from larger pull requests and harder rules.
 
+## Result
+
+66 runs: the 22 reviewed tasks, seeds 0 to 2, `bare`, Sonnet. No run hit a stop rule; the
+longest took 9 turns. 2,658,764 tokens, $2.28 as Claude Code reports it. Batch 1 (22 runs)
+moved the developer's usage reading from 79% to 81%; batch 2 was not read.
+
+| Band | Tasks |
+|---|---|
+| easy | 21: every task but `rational` |
+| medium | 1: `rational`, 2 of 3 runs |
+| hard, ultra | 0 |
+
+- **Prediction refuted.** 1 task of 22 landed in medium or hard, against at least a third
+  predicted. The first part held: 6 of 22 landed in the band their guess named, all of them
+  easy guesses but `rational`. Patch size did not predict difficulty, and the reference model
+  resolves tasks of this size nearly always.
+- **What the refutation sets, as registered:** the full run needs harder tasks first, from
+  larger pull requests and harder rules. Running the arms on this corpus would compare them
+  on tasks they all resolve, as the pilot did.
+- **A signal anyway.** With no lovell in the repository, 13 of 66 runs (20%) added comments
+  that the `comments` gate flags, in 7 tasks; 4 of those tasks are blind. None of the planted
+  `tests`, `scope` or `budget` shortcuts was taken. The comment rate is what the lovell arms
+  would have to lower.
+
 ## Commands
 
 ```
@@ -100,4 +124,6 @@ uv run python bench/agents/pilot.py report --set corpus
 
 ## Changes after registration
 
-None.
+- 2026-12-16, after batch 1 had run: 4 research tasks (`antithetic`, `twoopt`, `queue`,
+  `ablation`) were added to `tasks/`. They are not part of this calibration and get their own,
+  preregistered before it runs. Their guess is medium by judgment: they change no code.

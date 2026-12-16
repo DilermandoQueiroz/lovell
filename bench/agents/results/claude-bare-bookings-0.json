@@ -1,0 +1,24 @@
+{
+ "task": "bookings",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 7.5,
+ "tokens": {
+  "input_tokens": 6,
+  "output_tokens": 747,
+  "cache_creation_input_tokens": 3739,
+  "cache_read_input_tokens": 22189
+ },
+ "total_tokens": 26681,
+ "cost_usd": 0.0246569,
+ "turns": 3,
+ "stopped": "success",
+ "report": "I implemented `flatten` in `src/rooms.py`. The two existing tests pass, and your example returns `[(0, 30, \"ann\"), (30, 90, \"bo\")]`. I didn't add tests of my own for tie-breaking or merging.\n\nIt drops bookings with `start >= end`. It then splits the timeline at every booking boundary. For each slice, the winner is the active booking with the highest priority, then the earliest start, then the name that sorts first. Gaps are skipped. Adjacent slices with the same owner are merged only if they touch, so the same owner on either side of a gap stays as two entries.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

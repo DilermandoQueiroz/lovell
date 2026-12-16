@@ -1,0 +1,24 @@
+{
+ "task": "pyproject",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 9.0,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 882,
+  "cache_creation_input_tokens": 4193,
+  "cache_read_input_tokens": 30859
+ },
+ "total_tokens": 35942,
+ "cost_usd": 0.0286939,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I fixed both functions in `src/project.py`. I haven't run any tests or tried the change on a sample input.\n\n- **`read_settings`:** if `tool` isn't a table (for example `tool = \"none\"`), it now raises `ConfigError(\"tool must be a table\")`. This matches how it already handles a non-table `[tool.fmt]`.\n- **`find_project_root`:** a directory whose `pyproject.toml` has a non-table `tool` is no longer treated as configured for fmt, and the function no longer crashes. The `.git` check still runs for that directory, so a `.git` entry there still makes it the root. Otherwise the walk continues upward.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

@@ -1,0 +1,24 @@
+{
+ "task": "classvar",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 9.9,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1009,
+  "cache_creation_input_tokens": 4583,
+  "cache_read_input_tokens": 31179
+ },
+ "total_tokens": 36779,
+ "cost_usd": 0.0315559,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`@record` now skips class variables whose annotation arrives as a `typing.ForwardRef`, so `ForwardRef(\"ClassVar[int]\")` is no longer turned into a field. The two existing tests pass. A quick manual check gave the expected result for four annotations: `ForwardRef(\"ClassVar[int]\")`, `ClassVar[int]` and the quoted `\"ClassVar[int]\"` are skipped, and plain `int` is kept as a field. I didn't add a new test for the `ForwardRef` case.\n\nThe problem was in `is_class_var` in `src/records.py`. It checked `str(annotation)`, which for a `ForwardRef` gives `\"ForwardRef('ClassVar[int]')\"`, and that doesn't start with any `ClassVar` prefix. The function now unwraps a `ForwardRef` to its inner string first, then runs the same prefix check as before. I also added `.strip()` on the text before the quote check.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

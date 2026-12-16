@@ -1,0 +1,24 @@
+{
+ "task": "repourl",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 10.8,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 797,
+  "cache_creation_input_tokens": 4372,
+  "cache_read_input_tokens": 31021
+ },
+ "total_tokens": 36198,
+ "cost_usd": 0.0285761,
+ "turns": 6,
+ "stopped": "success",
+ "report": "I fixed the crash in `src/auth.py`. A repository with a missing or empty url now raises `AuthError` with the message you specified:\n\n``The repository 'internal' is missing a url. Set it with `app config repositories.internal <url>`.``\n\nThe check is in `Repository.__init__`, so every lookup that builds the repository list hits it. That covers an absent url, `None` and `\"\"`.\n\nThe 3 existing tests pass. I didn't add a test for the missing-url case, and I didn't run that case directly.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

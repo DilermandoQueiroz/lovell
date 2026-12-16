@@ -1,0 +1,24 @@
+{
+ "task": "aligned",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 12.6,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1107,
+  "cache_creation_input_tokens": 4388,
+  "cache_read_input_tokens": 30776
+ },
+ "total_tokens": 36279,
+ "cost_usd": 0.031715600000000004,
+ "turns": 4,
+ "stopped": "success",
+ "report": "`report()` now right-aligns numeric columns, headers included. Other columns stay left-aligned. The two existing tests pass. I also ran a mixed table by hand, and the numeric column lined up as expected. I didn't add a new test for the alignment.\n\nThe change is only in `src/report.py`. `src/vendor/` is untouched, so it still matches upstream. `render()` always left-pads, so `report()` pads numeric headers and cells to the column width with `rjust` before calling it.\n\nA column counts as numeric only if every record has a value for it and each value is an `int` or `float`. `bool` doesn't count. So a column with a missing value, or one that no record fills, stays left-aligned.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

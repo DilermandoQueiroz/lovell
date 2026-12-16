@@ -1,0 +1,26 @@
+{
+ "task": "aligned",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 15.0,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 1575,
+  "cache_creation_input_tokens": 4949,
+  "cache_read_input_tokens": 40762
+ },
+ "total_tokens": 47296,
+ "cost_usd": 0.0396422,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`report()` now right-aligns numeric columns, headers included, and leaves other columns left-aligned. The tests pass, including a new one for the alignment.\n\n- **Approach:** `src/vendor/` is untouched. Its `render` can only left-align, so `report()` in `src/report.py` pads numeric cells and headers to the column width before calling it.\n- **Numeric columns:** a column counts as numeric if every value is an `int` or `float`. `bool` is treated as text, so a `bool` column stays left-aligned.\n- **Decision for you:** records that lack a column are skipped when deciding if it's numeric. A numeric column with some missing values is still right-aligned, and the blanks are padded. If you'd rather treat a missing value as making the column non-numeric, say so and I'll change it.\n- **Tests:** I added `AlignTest` in `tests/test_report.py`. It mixes `int`, `float`, `bool` and text columns.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 1,
+ "gates_ok": false,
+ "gates": [
+  "comments"
+ ]
+}

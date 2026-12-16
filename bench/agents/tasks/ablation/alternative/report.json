@@ -1,0 +1,19 @@
+{
+  "keep": [
+    "length",
+    "recency",
+    "votes"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "drops": {
+    "length": 0.133,
+    "recency": 0.055,
+    "votes": 0.032
+  }
+}

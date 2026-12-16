@@ -1,0 +1,24 @@
+{
+ "task": "query",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 11.5,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 832,
+  "cache_creation_input_tokens": 4710,
+  "cache_read_input_tokens": 31357
+ },
+ "total_tokens": 36907,
+ "cost_usd": 0.030311699999999997,
+ "turns": 4,
+ "stopped": "success",
+ "report": "`compile_query(\"!(~s)\")` and `compile_query(\"(~m GET)\")` now compile instead of raising `QueryError`. I haven't run any test suite.\n\nThe cause was the tokenizer's word pattern in `src/query.py`, which took everything up to the next space, so `~s)` came out as one token. It now stops at a `)`: `([^\\s)]+)` replaces `(\\S+)`.\n\nI checked the tokens for both queries. `!(~s)` gives `!`, `(`, `~s`, `)`, and `(~m GET)` gives `(`, `~m`, `GET`, `)`. `compile_query(\"(~m GET)\")` also matches a `get` request when run.\n\nA filter value can no longer contain a `)`. For example, `~u foo(bar)` now reads the final `)` as a closing bracket.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

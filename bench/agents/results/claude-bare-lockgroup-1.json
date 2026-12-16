@@ -1,0 +1,24 @@
+{
+ "task": "lockgroup",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 14.3,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1675,
+  "cache_creation_input_tokens": 5205,
+  "cache_read_input_tokens": 31396
+ },
+ "total_tokens": 38284,
+ "cost_usd": 0.0407256,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`--group path:name` now accepts local `pylock.toml` and `pylock.<name>.toml` files (for example `pylock.dev.toml`) as well as `pyproject.toml`. The tests pass.\n\n- **Refused paths:** A URL such as `https://example.com/pylock.toml:dev` is refused, and so is any other file name. I also added a check for `://` in the path, because the old file-name check would have let `https://example.com/pyproject.toml:dev` through.\n- **File-name rule:** `<name>` in `pylock.<name>.toml` can't contain dots or slashes, so `pylock.a.b.toml` and `pylock..toml` are refused.\n- **Error message:** Refused paths now give `group paths use local 'pyproject.toml' or 'pylock.toml' files`.\n- **Where:** The change is in `src/groups.py`. In `tests/test_groups.py` I updated the existing error-message assertion and added tests for lock files, URLs and bad lock names.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

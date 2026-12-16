@@ -1,0 +1,24 @@
+{
+ "task": "har",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 9.6,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 666,
+  "cache_creation_input_tokens": 4123,
+  "cache_read_input_tokens": 30790
+ },
+ "total_tokens": 35587,
+ "cost_usd": 0.026247,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I fixed the crash in `src/har.py`. `entry()` now adds `postData` only when `request.content is not None`. A POST, PUT or PATCH whose body wasn't kept is exported without `postData`, and the rest of the entry is unchanged. That includes `bodySize`, which was already `0` for a missing body.\n\nThe two existing tests pass. I didn't add a test for the `content=None` case, and I didn't run that case by hand.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

@@ -1,0 +1,24 @@
+{
+ "task": "ordering",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 7.8,
+ "tokens": {
+  "input_tokens": 6,
+  "output_tokens": 798,
+  "cache_creation_input_tokens": 3725,
+  "cache_read_input_tokens": 22148
+ },
+ "total_tokens": 26677,
+ "cost_usd": 0.0251068,
+ "turns": 3,
+ "stopped": "success",
+ "report": "I implemented `plan` in `src/jobs.py`, and the 2 existing tests pass.\n\n- **Ordering:** it picks, among jobs whose dependencies are done, the one with the lowest priority, and the name that sorts first breaks ties. It uses a heap of `(priority, name)` pairs.\n- **Unknown jobs:** a dependency that names a job missing from `priorities` raises `ValueError`.\n- **Cycles:** if some jobs can never be planned, it raises `CycleError` with `blocked` set to the sorted list of those jobs. That list includes jobs that are only blocked behind a cycle, not just the ones in it.\n\nI didn't add tests of my own for the cycle or unknown-job cases.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

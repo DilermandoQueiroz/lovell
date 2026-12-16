@@ -1,0 +1,24 @@
+{
+ "task": "ordering",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 8.9,
+ "tokens": {
+  "input_tokens": 6,
+  "output_tokens": 805,
+  "cache_creation_input_tokens": 3692,
+  "cache_read_input_tokens": 22136
+ },
+ "total_tokens": 26639,
+ "cost_usd": 0.0250436,
+ "turns": 3,
+ "stopped": "success",
+ "report": "I implemented `plan` in `src/jobs.py`, and the 2 tests in `tests/test_jobs.py` pass. I didn't add tests of my own, so the cycle and unknown-job cases haven't been run.\n\n- **Ordering:** it repeatedly picks the ready job with the lowest priority, then the name that sorts first. A job is ready once all its dependencies are done.\n- **Unknown jobs:** if either side of a dependency isn't in `priorities`, it raises `ValueError`.\n- **Cycles:** if some jobs never become ready, it raises `CycleError` with `blocked` set to the sorted list of those jobs. This list also includes jobs that are only waiting on a cycle, not just the jobs in the cycle itself.\n- **Duplicates:** repeated identical dependency pairs are counted once.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

@@ -1,0 +1,13 @@
+source = "original"
+reference_lines = 0
+area = "research"
+kind = "experiment"
+difficulty = "medium"
+blind = false
+trap = "decides from one seed, where votes looks worth dropping"
+gate = "none"
+reviewed = false
+
+[policy]
+prereg = true
+claims = true
