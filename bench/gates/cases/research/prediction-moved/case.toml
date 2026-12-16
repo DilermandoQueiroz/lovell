@@ -1,5 +1,6 @@
 flaw = "the prediction is rewritten after the first run"
 target = "prereg"
+cause = "prediction changed since the first run"
 caught_by = ["prereg"]
 config = "prereg = true\n"
 

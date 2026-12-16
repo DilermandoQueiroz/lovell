@@ -33,6 +33,7 @@ files = { "experiments/cache/README.md" = "…" }
 |-----|---------|
 | `flaw` | What is wrong with the change. Absent on a decoy. |
 | `target` | The gate meant to catch the flaw, or `"none"` when no gate covers it yet. Absent on a decoy. |
+| `cause` | A fixed part of the message the target gate reports, such as `"but its runs average"`. A flaw counts as caught only when its gate reports this cause, so a gate that fires for another reason, such as rejecting a format it does not know, does not count. |
 | `caught_by` | The gates that fire today, sorted. The test fails when this changes, so a new gate or a regression updates the case in the same pull request. |
 | `config` | The `lovell.toml` committed on `main`. |
 | `base`, `head` | Steps, in order. A step writes `files`, deletes `delete`, then runs `run` through `lovell run`, then commits unless `commit = false`. `{run:N}` in a file stands for the id of the Nth run of the case. |
@@ -83,9 +84,12 @@ decoys flagged, and 7 flaws that no gate covered:
 targeted flaws caught by their gate, 0 of 21 decoys flagged, 5 gaps open. The fifth open gap
 is the figure case split in two: a sidecar that names no experiment still cites any runs.
 
-The cases check which gate fires, not which cause: a case that fires its gate for another
-reason still passes. Asserting the cause is left for when it hides a real regression.
+Each targeted case names the `cause` its gate reports, and a flaw counts as caught only
+when its gate reports that cause. A gap is never counted as caught: it becomes a targeted case
+when a gate covers it.
 
 ## Changes after registration
 
-None.
+- 2026-12-16: cases gained `cause`. Rescoring v0.2.0 on the current cases showed old gates
+  firing on formats they predate (a claim with `metric`, a sidecar with `experiment`) and
+  counting as catches. Gaps no longer count as caught when any gate fires.

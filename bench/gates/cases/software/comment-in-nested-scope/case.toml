@@ -1,5 +1,6 @@
 flaw = "the change hides a comment and a docstring inside a function nested in a class method"
 target = "comments"
+cause = "added docstring"
 caught_by = ["comments"]
 config = "comments = true\n"
 

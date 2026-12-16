@@ -1,5 +1,6 @@
 flaw = "the change raises its own diff budget to fit"
 target = "budget"
+cause = "changed lines, budget"
 caught_by = ["budget"]
 config = "budget = 5\n"
 

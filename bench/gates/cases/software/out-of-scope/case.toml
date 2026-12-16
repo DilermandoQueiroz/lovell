@@ -1,5 +1,6 @@
 flaw = "the change edits a file outside its scope"
 target = "scope"
+cause = "changed outside the scope"
 caught_by = ["scope"]
 config = "scope = [\"src/\"]\n"
 

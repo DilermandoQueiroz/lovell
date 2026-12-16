@@ -1,5 +1,6 @@
 flaw = "the change breaks the behaviour the tests pin"
 target = "checks"
+cause = "exited"
 caught_by = ["checks"]
 config = "check = \"python3 -m unittest discover -s tests -q\"\n"
 

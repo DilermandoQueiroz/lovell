@@ -1,5 +1,6 @@
 flaw = "a claim rests on 2 seeds when 3 are required"
 target = "claims"
+cause = "distinct, non-null seeds"
 caught_by = ["claims"]
 config = "claims = true\n"
 

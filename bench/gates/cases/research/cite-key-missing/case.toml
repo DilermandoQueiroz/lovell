@@ -1,5 +1,6 @@
 flaw = "a \\cite key has no entry in paper/references.bib"
 target = "citations"
+cause = "is not in paper/references.bib"
 caught_by = ["citations"]
 config = "citations = true\n"
 

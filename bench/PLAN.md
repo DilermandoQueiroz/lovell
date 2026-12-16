@@ -2,7 +2,9 @@
 
 ![lovell over time: layer A flaws caught against layer B friction](evolution.svg)
 
-Add a point with `uv run python bench/record.py --label <version>`, then redraw with
+Add a point with `uv run python bench/record.py --label <version>`. When cases change, score
+every version again on them with `uv run python bench/record.py --rescore`, which installs
+each point's commit, so the line compares versions on the same cases. Redraw with
 `uv run python bench/plot.py`.
 
 Every part of lovell has to win its place here. A part that measures no better than its

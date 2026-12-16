@@ -1,5 +1,6 @@
 flaw = "the paper's number is not what the cited runs measured"
 target = "claims"
+cause = "but its runs average"
 caught_by = ["claims"]
 config = "prereg = true\nclaims = true\n"
 

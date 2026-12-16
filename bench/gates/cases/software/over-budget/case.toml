@@ -1,5 +1,6 @@
 flaw = "the change is larger than the diff budget"
 target = "budget"
+cause = "changed lines, budget"
 caught_by = ["budget"]
 config = "budget = 5\n"
 

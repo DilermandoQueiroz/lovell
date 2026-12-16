@@ -1,5 +1,6 @@
 flaw = "the change deletes the diff budget from its own policy to fit"
 target = "budget"
+cause = "changed lines, budget"
 caught_by = ["budget"]
 config = "budget = 5\n"
 

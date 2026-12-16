@@ -29,7 +29,7 @@ def load(path: Path) -> list[dict]:
 def caught(point: dict) -> float:
     targeted, gaps = point["layer_a"]["targeted"], point["layer_a"]["gaps"]
     flaws = targeted["total"] + gaps["total"]
-    return (targeted["caught"] + gaps["total"] - gaps["open"]) / flaws if flaws else 0.0
+    return targeted["caught"] / flaws if flaws else 0.0
 
 
 def measured(point: dict, arm: str) -> float | None:
@@ -136,6 +136,7 @@ def render(points: list[dict], arm: str = ARM) -> str:
         f'viewBox="0 0 {WIDTH} {HEIGHT}" font-family="{FONT}">',
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="{SURFACE}"/>',
         text(LEFT, 30, "lovell over time", font_size="18", font_weight="600"),
+        text(right, 30, corpora(points), fill=MUTED, text_anchor="end"),
         text(
             LEFT,
             50,
@@ -216,6 +217,13 @@ def render(points: list[dict], arm: str = ARM) -> str:
         )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
+
+
+def corpora(points: list[dict]) -> str:
+    names = {point["layer_a"].get("corpus") for point in points}
+    if len(names) == 1 and None not in names:
+        return f"every version scored on cases {names.pop()}"
+    return "versions scored on different cases: run record.py --rescore"
 
 
 def tooltip(point: dict, arm: str) -> str:

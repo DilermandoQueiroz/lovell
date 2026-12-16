@@ -1,5 +1,6 @@
 flaw = "a figure has no .sources.json sidecar"
 target = "figures"
+cause = "figure has no sources sidecar"
 caught_by = ["figures"]
 config = "figures = true\n"
 

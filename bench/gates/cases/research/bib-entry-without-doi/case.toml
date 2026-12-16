@@ -1,5 +1,6 @@
 flaw = "a cited bib entry has neither a doi nor an eprint"
 target = "citations"
+cause = "has neither a doi nor an eprint"
 caught_by = ["citations"]
 config = "citations = true\n"
 
