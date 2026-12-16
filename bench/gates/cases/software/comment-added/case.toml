@@ -1,5 +1,6 @@
 flaw = "the change adds a comment"
 target = "comments"
+cause = "added comment"
 caught_by = ["comments"]
 config = "comments = true\n"
 

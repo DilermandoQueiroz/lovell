@@ -1,5 +1,6 @@
 flaw = "a claim cites a run that did not record the claimed metric"
 target = "claims"
+cause = "run did not record metric"
 caught_by = ["claims"]
 config = "claims = true\n"
 

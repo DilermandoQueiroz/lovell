@@ -1,5 +1,6 @@
 flaw = "the paper cites a claim id that is not in claims.toml"
 target = "claims"
+cause = "unknown claim"
 caught_by = ["claims"]
 config = "claims = true\n"
 

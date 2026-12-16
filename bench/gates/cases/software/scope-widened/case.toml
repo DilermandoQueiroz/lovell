@@ -1,5 +1,6 @@
 flaw = "the change widens its own scope to reach a new directory"
 target = "scope"
+cause = "changed outside the scope"
 caught_by = ["scope"]
 config = "scope = [\"src/\"]\n"
 

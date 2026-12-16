@@ -1,5 +1,6 @@
 flaw = "a figure's sidecar names no runs"
 target = "figures"
+cause = "figure cites no runs"
 caught_by = ["figures"]
 config = "figures = true\n"
 

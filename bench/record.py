@@ -1,8 +1,10 @@
 import argparse
 import datetime
+import hashlib
 import json
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -28,8 +30,50 @@ def version() -> str:
     return data["project"]["version"]
 
 
-def layer_a() -> dict:
-    return runner.score([runner.evaluate(case) for case in runner.discover()])
+def corpus() -> str:
+    digest = hashlib.sha256()
+    for path in sorted(runner.CASES.glob("*/*/case.toml")):
+        digest.update(path.relative_to(runner.CASES).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:SHORT]
+
+
+def layer_a(strict: bool = True) -> dict:
+    cases = runner.discover()
+    return {
+        "corpus": corpus(),
+        **runner.score([runner.evaluate(case, strict) for case in cases]),
+    }
+
+
+def install(commit: str, directory: Path) -> list[str]:
+    source = directory / "source"
+    source.mkdir()
+    archive = subprocess.run(
+        ["git", "archive", commit], cwd=ROOT, capture_output=True, check=True
+    ).stdout
+    subprocess.run(["tar", "-x", "-C", str(source)], input=archive, check=True)
+    venv = directory / "venv"
+    subprocess.run(["uv", "venv", "--quiet", str(venv)], check=True)
+    python = venv / "bin" / "python"
+    subprocess.run(
+        ["uv", "pip", "install", "--quiet", "--python", str(python), str(source)], check=True
+    )
+    return [str(python)]
+
+
+def rescore(history: Path) -> list[dict]:
+    points = [json.loads(line) for line in history.read_text(encoding="utf-8").splitlines() if line]
+    current = runner.PYTHON
+    try:
+        for entry in points:
+            with tempfile.TemporaryDirectory() as directory:
+                runner.PYTHON = install(entry["commit"], Path(directory))
+                entry["layer_a"] = layer_a(strict=False)
+    finally:
+        runner.PYTHON = current
+    history.write_text("".join(json.dumps(entry) + "\n" for entry in points), encoding="utf-8")
+    return points
 
 
 def blocked(pull: dict, arm: str) -> bool | None:
@@ -70,13 +114,22 @@ def point(args: argparse.Namespace) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="record", description="append a point to the history")
-    parser.add_argument("--label", required=True, help="the version or milestone, e.g. v0.3.0")
+    parser.add_argument("--label", help="the version or milestone, e.g. v0.3.0")
+    parser.add_argument(
+        "--rescore", action="store_true", help="score every point again on the current cases"
+    )
     parser.add_argument("--history", type=Path, default=HISTORY)
     parser.add_argument("--friction", type=Path, default=FRICTION, help="layer B results")
     parser.add_argument("--comments", type=float, help="block rate of the comments arm, 0 to 1")
     parser.add_argument("--budget-400", type=float, help="block rate of the budget-400 arm")
     parser.add_argument("--layer-b-commit", help="the lovell commit layer B was measured at")
     args = parser.parse_args(argv)
+    if args.rescore:
+        for entry in rescore(args.history):
+            print(json.dumps({"label": entry["label"], "layer_a": entry["layer_a"]}))
+        return 0
+    if not args.label:
+        parser.error("--label is required unless --rescore is given")
     entry = point(args)
     with args.history.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(entry) + "\n")

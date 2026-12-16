@@ -1,5 +1,6 @@
 flaw = "a claim about one experiment cites the runs of another"
 target = "claims"
+cause = "run is from another experiment"
 caught_by = ["claims"]
 config = "claims = true\n"
 

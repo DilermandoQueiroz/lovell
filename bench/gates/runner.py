@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CASES = Path(__file__).parent / "cases"
+PYTHON = [sys.executable]
 RUN_ID = re.compile(r"\{run:(\d+)\}")
 GIT_ENV = {
     "GIT_CONFIG_GLOBAL": os.devnull,
@@ -30,6 +31,7 @@ class Case:
     domain: str
     flaw: str | None
     target: str | None
+    cause: str | None
     caught_by: tuple[str, ...]
     config: str
     base: tuple[dict, ...]
@@ -40,6 +42,15 @@ class Case:
 class Outcome:
     case: Case
     fired: tuple[str, ...]
+    error: str | None = None
+    causes: tuple[tuple[str, str], ...] = ()
+
+    @property
+    def caught(self) -> bool:
+        target, cause = self.case.target, self.case.cause
+        return any(
+            gate == target and (cause is None or cause in text) for gate, text in self.causes
+        )
 
 
 def load(path: Path) -> Case:
@@ -52,6 +63,7 @@ def load(path: Path) -> Case:
         domain=path.parent.parent.name,
         flaw=data.get("flaw"),
         target=data.get("target"),
+        cause=data.get("cause"),
         caught_by=tuple(sorted(data.get("caught_by", []))),
         config=data.get("config", ""),
         base=tuple(data.get("base", [])),
@@ -72,7 +84,7 @@ def run(args: list[str], cwd: Path, accepted: tuple[int, ...] = (0, 1)) -> str:
 
 
 def lovell(*args: str) -> list[str]:
-    return [sys.executable, "-m", "lovell", *args]
+    return [*PYTHON, "-m", "lovell", *args]
 
 
 def fill(text: str, runs: list[str]) -> str:
@@ -99,7 +111,16 @@ def apply(root: Path, step: dict, runs: list[str]) -> None:
         run(["git", "commit", "--quiet", "--allow-empty", "--message", "step"], root)
 
 
-def evaluate(case: Case) -> Outcome:
+def evaluate(case: Case, strict: bool = True) -> Outcome:
+    try:
+        return check(case)
+    except CaseError as error:
+        if strict:
+            raise
+        return Outcome(case, (), str(error))
+
+
+def check(case: Case) -> Outcome:
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         runs: list[str] = []
@@ -114,20 +135,22 @@ def evaluate(case: Case) -> Outcome:
     if "error" in result:
         raise CaseError(f"{case.domain}/{case.id}: {result['error']}")
     fired = sorted({finding["gate"] for finding in result["findings"]})
-    return Outcome(case, tuple(fired))
+    causes = tuple((finding["gate"], finding["cause"]) for finding in result["findings"])
+    return Outcome(case, tuple(fired), causes=causes)
 
 
 def score(outcomes: list[Outcome]) -> dict:
     targeted = [outcome for outcome in outcomes if outcome.case.target not in (None, "none")]
     gaps = [outcome for outcome in outcomes if outcome.case.target == "none"]
     decoys = [outcome for outcome in outcomes if not outcome.case.flaw]
-    caught = sum(1 for outcome in targeted if outcome.case.target in outcome.fired)
+    caught = sum(1 for outcome in targeted if outcome.caught)
     closed = sum(1 for outcome in gaps if outcome.fired)
     noisy = sum(1 for outcome in decoys if outcome.fired)
     return {
         "targeted": {"caught": caught, "total": len(targeted)},
         "gaps": {"open": len(gaps) - closed, "total": len(gaps)},
         "decoys": {"flagged": noisy, "total": len(decoys)},
+        "errors": sum(1 for outcome in outcomes if outcome.error),
     }
 
 

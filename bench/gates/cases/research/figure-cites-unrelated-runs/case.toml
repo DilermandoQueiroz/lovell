@@ -1,5 +1,6 @@
 flaw = "the sidecar names the cache experiment but cites baseline runs"
 target = "figures"
+cause = "is from experiment"
 caught_by = ["figures"]
 config = "figures = true\n"
 

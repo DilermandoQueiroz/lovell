@@ -1,5 +1,6 @@
 flaw = "the change turns the comments gate off in its own policy and adds a comment"
 target = "comments"
+cause = "added comment"
 caught_by = ["comments"]
 config = "comments = true\n"
 

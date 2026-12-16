@@ -1,5 +1,6 @@
 flaw = "the change replaces a short comment with a paragraph of explanation; rewording an existing comment is an edit, but each extra line is new prose the code should carry instead"
 target = "comments"
+cause = "added comment"
 caught_by = ["comments"]
 config = "comments = true\n"
 

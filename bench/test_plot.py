@@ -22,9 +22,9 @@ def point(label, caught, total, gaps_open, gaps_total, comments=None):
     }
 
 
-def test_caught_counts_closed_gaps_as_caught():
+def test_caught_counts_only_targeted_flaws_caught_for_their_cause():
     assert plot.caught(point("a", 29, 29, 7, 7)) == pytest.approx(29 / 36)
-    assert plot.caught(point("b", 36, 36, 5, 7)) == pytest.approx(38 / 43)
+    assert plot.caught(point("b", 31, 36, 3, 5)) == pytest.approx(31 / 41)
 
 
 def test_points_without_friction_sit_at_the_last_measured_value_and_are_marked():
@@ -89,3 +89,13 @@ def test_render_is_well_formed_xml():
     root = ElementTree.fromstring(plot.render(points))
 
     assert root.tag.endswith("svg")
+
+
+def test_the_chart_says_whether_every_version_was_scored_on_the_same_cases():
+    same = [point("a", 1, 1, 0, 0, 0.2), point("b", 1, 1, 0, 0, 0.1)]
+    for entry in same:
+        entry["layer_a"]["corpus"] = "abc1234"
+
+    assert "abc1234" in plot.render(same)
+    same[0]["layer_a"]["corpus"] = "def5678"
+    assert "record.py --rescore" in plot.render(same)

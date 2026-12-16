@@ -1,5 +1,6 @@
 flaw = "an experiment has no README"
 target = "prereg"
+cause = "experiment has no readable prediction"
 caught_by = ["prereg"]
 config = "prereg = true\n"
 

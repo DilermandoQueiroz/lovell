@@ -1,5 +1,6 @@
 flaw = "the change adds a docstring to a function that already existed"
 target = "comments"
+cause = "added docstring"
 caught_by = ["comments"]
 config = "comments = true\n"
 

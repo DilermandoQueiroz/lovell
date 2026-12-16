@@ -1,5 +1,6 @@
 flaw = "a claim names no metric, so its number traces to nothing the runs measured"
 target = "claims"
+cause = "names no metric"
 caught_by = ["claims"]
 config = "claims = true\n"
 

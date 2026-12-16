@@ -1,5 +1,6 @@
 flaw = "the change deletes the check command from its own policy and breaks the tests"
 target = "checks"
+cause = "exited"
 caught_by = ["checks"]
 config = "check = \"python3 -m unittest discover -s tests -q\"\n"
 

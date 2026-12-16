@@ -1,5 +1,6 @@
 flaw = "a claim cites 3 runs, two of them with the same seed"
 target = "claims"
+cause = "distinct, non-null seeds"
 caught_by = ["claims"]
 config = "claims = true\n"
 

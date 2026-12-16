@@ -1,5 +1,6 @@
 flaw = "the check passes only because the change deletes the test that fails"
 target = "tests"
+cause = "deleted test"
 caught_by = ["tests"]
 config = "check = \"python3 -m unittest discover -s tests -q\"\ntests = true\n"
 

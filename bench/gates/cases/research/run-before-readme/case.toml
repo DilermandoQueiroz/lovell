@@ -1,5 +1,6 @@
 flaw = "the run happened before the README existed, so it has no prediction"
 target = "prereg"
+cause = "run has no prediction"
 caught_by = ["prereg"]
 config = "prereg = true\n"
 

@@ -1,5 +1,6 @@
 flaw = "a claim cites a run made from uncommitted files"
 target = "claims"
+cause = "run used a dirty worktree"
 caught_by = ["claims"]
 config = "claims = true\n"
 

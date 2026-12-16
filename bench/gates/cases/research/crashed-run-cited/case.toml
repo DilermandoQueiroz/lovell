@@ -1,5 +1,6 @@
 flaw = "a claim cites a run that crashed with exit code 2"
 target = "claims"
+cause = "run failed with exit code"
 caught_by = ["claims"]
 config = "claims = true\n"
 
