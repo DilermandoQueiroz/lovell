@@ -89,6 +89,11 @@ def read(root: Path, base: str | None = None) -> Diff:
     return Diff(root=root, base=merge_base, files=tuple(files))
 
 
+def between(root: Path, base: str, head: str) -> Diff:
+    files = parse(git(root, "diff", *DIFF_OPTIONS, base, head))
+    return Diff(root=root, base=base, files=tuple(files))
+
+
 def lines_of(text: str) -> list[str]:
     lines = text.split("\n")
     return lines[:-1] if lines[-1] == "" else lines
