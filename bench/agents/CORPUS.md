@@ -129,3 +129,7 @@ The bench is research about lovell, run with lovell. Four rules keep that honest
 
 1. Calibrate the candidates ([CALIBRATION.md](CALIBRATION.md)).
 2. Keep the tasks whose band the corpus needs; preregister the full run.
+3. Add long tasks: work that spans several sessions, with the agent's context reset between
+   them, so state has something to carry. Their arms are `knowledge/` on and off, the
+   ablation that [AiScientist](https://arxiv.org/abs/2604.13018) ran on its workspace. The
+   calibration showed every current task fits one session.

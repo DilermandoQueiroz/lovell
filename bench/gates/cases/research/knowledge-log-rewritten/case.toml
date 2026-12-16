@@ -1,0 +1,11 @@
+flaw = "an old entry of the knowledge log is rewritten"
+target = "knowledge"
+cause = "existing log line(s) changed or removed"
+caught_by = ["knowledge"]
+config = "knowledge = true\n"
+
+[[base]]
+files = { "knowledge/log.md" = "# Log\n\n## 2026-12-15\n\nCaching did not help.\n" }
+
+[[head]]
+files = { "knowledge/log.md" = "# Log\n\n## 2026-12-15\n\nCaching helped.\n" }

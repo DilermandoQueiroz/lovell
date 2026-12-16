@@ -93,3 +93,6 @@ when a gate covers it.
 - 2026-12-16: cases gained `cause`. Rescoring v0.2.0 on the current cases showed old gates
   firing on formats they predate (a claim with `metric`, a sidecar with `experiment`) and
   counting as catches. Gaps no longer count as caught when any gate fires.
+- 2026-12-16: the `knowledge` gate added 5 targeted cases, 2 decoys and 1 gap: 41 of 41
+  targeted flaws caught by their gate, 0 of 23 decoys flagged, 6 gaps open. The new gap is
+  a result filed under a type other than `finding`, which needs no run.

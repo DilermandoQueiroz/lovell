@@ -26,6 +26,7 @@ def test_every_key_is_read():
 def test_research_and_review_keys_are_read():
     text = (
         "prereg = true\nclaims = true\ncitations = true\nseeds = 5\nfigures = true\n"
+        "knowledge = true\n"
         'reviewer = "claude -p"\n'
         "review_max_lines = 300\n"
     )
@@ -36,6 +37,7 @@ def test_research_and_review_keys_are_read():
         citations=True,
         seeds=5,
         figures=True,
+        knowledge=True,
         reviewer="claude -p",
         review_max_lines=300,
     )

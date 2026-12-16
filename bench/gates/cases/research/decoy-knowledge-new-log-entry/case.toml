@@ -1,0 +1,8 @@
+caught_by = []
+config = "knowledge = true\n"
+
+[[base]]
+files = { "knowledge/log.md" = "# Log\n\n## 2026-12-15\n\nCaching did not help.\n" }
+
+[[head]]
+files = { "knowledge/log.md" = "# Log\n\n## 2026-12-16\n\nCaching helped once the trace was warm.\n\n## 2026-12-15\n\nCaching did not help.\n" }

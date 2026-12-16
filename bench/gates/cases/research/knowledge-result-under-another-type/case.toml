@@ -1,0 +1,7 @@
+flaw = "a result is filed under a type other than finding, so it needs no run"
+target = "none"
+caught_by = []
+config = "knowledge = true\n"
+
+[[head]]
+files = { "knowledge/cache.md" = "---\ntype: observation\n---\n\nCaching halves median latency.\n" }

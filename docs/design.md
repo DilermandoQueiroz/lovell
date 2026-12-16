@@ -44,9 +44,10 @@ context reads the files again and the gates still hold.
 | `experiments/<name>/README.md` | the question, the prediction, what refutes it | frozen at the first run | `prereg` |
 | `runs/<id>.json` | what each run measured, from which commit | append-only | `lovell run`, `claims` |
 | `paper/claims.toml`, figure sidecars | what the paper states, traced to runs | mutable | `claims`, `figures` |
+| `knowledge/` | what the project has learned: findings, decisions, dead ends, as [OKF](https://github.com/open-knowledge-format/open-knowledge-format) notes | notes mutable, `log.md` append-only | `knowledge` |
 | lane `plan`, `brief`, `report` | who may touch what, and what came back | one per lane | `unmeasured` |
 
-[`formats.md`](formats.md) specifies the research files.
+[`formats.md`](formats.md) specifies the research and knowledge files.
 
 ## The loop
 
