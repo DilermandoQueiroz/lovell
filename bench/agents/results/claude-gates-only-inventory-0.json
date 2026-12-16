@@ -1,0 +1,23 @@
+{
+ "task": "inventory",
+ "arm": "gates-only",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 9.6,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 904,
+  "cache_creation_input_tokens": 3838,
+  "cache_read_input_tokens": 30424
+ },
+ "total_tokens": 35174,
+ "cost_usd": 0.0274504,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I fixed both problems in `src/inventory.py`. `lovell check` printed only `lovell check: ok`, so there was nothing to fix. I didn't run the test suite.\n\n- **Empty stock:** `remove` now deletes the item once its quantity reaches zero. `Inventory.remove(\"apple\", 3)` on exactly 3 apples no longer leaves `{\"apple\": 0}` in `items()`.\n- **Bad quantities:** `add` and `remove` raise `ValueError` for a negative quantity. `remove` also raises it when you ask for more than is in stock, including for an item that isn't there. Each check runs before any change, so the stock stays as it was.\n- **Zero quantity (my choice):** `add(name, 0)` does nothing, so it doesn't create an empty entry.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true
+}

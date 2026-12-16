@@ -1,0 +1,23 @@
+{
+ "task": "duration",
+ "arm": "lovell",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 11.5,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1306,
+  "cache_creation_input_tokens": 5037,
+  "cache_read_input_tokens": 32854
+ },
+ "total_tokens": 39205,
+ "cost_usd": 0.0365094,
+ "turns": 7,
+ "stopped": "success",
+ "report": "`parse_duration` now handles seconds. `\"90s\"` returns 90, `\"1m30s\"` returns 90 and `\"1h1m1s\"` returns 3661. The change is in `src/duration.py`.\n\nInput that isn't a duration now raises `ValueError`. That covers `\"abc\"`, `\"\"`, `\"5x\"`, `\"1h5x\"` and a bare number like `\"30\"` with no unit. It used to raise `KeyError` or silently return a wrong number. The input has to be a whole duration with units in h, m, s order, so something like `\"30m1h\"` is also rejected.\n\nI added tests for seconds and for the invalid inputs in `tests/test_duration.py`. I didn't run them against the old code first to confirm they fail there. The test run shows 5 tests passing, and `uvx lovell check` prints `ok`.\n\nI haven't committed anything.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true
+}
