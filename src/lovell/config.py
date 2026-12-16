@@ -1,6 +1,8 @@
+import re
 import subprocess
 import tomllib
 from dataclasses import dataclass, fields
+from importlib.metadata import version
 from pathlib import Path
 
 FILENAME = "lovell.toml"
@@ -26,6 +28,7 @@ class Config:
     knowledge: bool = False
     reviewer: str | None = None
     review_max_lines: int = 1000
+    lovell: str | None = None
 
 
 EXPECTED_TYPES = {
@@ -43,7 +46,23 @@ EXPECTED_TYPES = {
     "knowledge": bool,
     "reviewer": str,
     "review_max_lines": int,
+    "lovell": str,
 }
+
+
+def running_version() -> str:
+    return version("lovell")
+
+
+def check_pin(pin: object) -> None:
+    if not isinstance(pin, str) or not re.fullmatch(r"\d+(\.\d+)*", pin):
+        raise ConfigError(f"{FILENAME}: 'lovell' must be a version such as \"0.3\"")
+    running = running_version()
+    if running.split(".")[: pin.count(".") + 1] != pin.split("."):
+        raise ConfigError(
+            f"{FILENAME}: pins lovell {pin}, running {running}"
+            f" → run uvx lovell@{pin} check, or raise the pin"
+        )
 
 
 def read_policy(root: Path, base: str) -> bytes | None:
@@ -73,6 +92,8 @@ def parse(raw: bytes) -> Config:
         raise ConfigError(f"{FILENAME}: not valid UTF-8") from error
     except tomllib.TOMLDecodeError as error:
         raise ConfigError(f"{FILENAME}: {error}") from error
+    if "lovell" in data:
+        check_pin(data["lovell"])
     known = {field.name for field in fields(Config)}
     for key, value in data.items():
         if key not in known:
