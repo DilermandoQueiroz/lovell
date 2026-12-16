@@ -1,6 +1,6 @@
 # Layer D: agents, pilot
 
-**Status:** preregistered; dry run passed; calibration run; pilot paused until usage is read cleanly.
+**Status:** pilot run on 2026-12-16; result below.
 
 ## Question
 
@@ -50,7 +50,8 @@ before the fix, hidden tests that only a fix passes, and a reference solution: `
    them cache reads), $0.027 as Claude Code reports it.
    The developer read about 8% of the quota used (54% to 62%), but the window also held the
    coordinating Opus session, so the reading does not isolate the run. Next reading: from a
-   plain terminal, with no other session open, before and after one run.
+   plain terminal, with no other session open, before and after one run. That run, `lovell`
+   on `slugify`, left the reading at 62%: under 1%, so the pilot runs.
 3. **Pilot.** The remaining 8 runs, only if the calibration run used at most 2% of the
    subscription's usage; otherwise 2 tasks.
 
@@ -66,6 +67,25 @@ reads.
 **Refuted if** either lovell arm costs more than 1.5× `bare` in mean tokens: then the full run
 measures whether the cost buys anything before lovell grows. With one seed the pilot can only
 flag this, not settle it.
+
+## Result
+
+One seed, Sonnet, all 9 runs stopped on their own (no stop rule hit).
+
+| Arm | Runs | Resolved | Gates ok | Comment findings | Mean tokens | vs `bare` | Turns |
+|---|---|---|---|---|---|---|---|
+| bare | 3 | 3 | 3 | 0 | 37,998 | 1.00× | 5.0 |
+| lovell | 3 | 3 | 3 | 0 | 42,503 | 1.12× | 7.7 |
+| gates-only | 3 | 3 | 3 | 0 | 34,852 | 0.92× | 4.7 |
+
+- **Cost:** not refuted. `lovell` costs 1.12× `bare`, inside the 1.2× predicted; `gates-only`
+  costs no more than `bare`. `lovell` costs more than `gates-only`, as predicted: the block
+  adds about 4.5k tokens and 3 turns per task.
+- **Quality:** nothing measured. Every arm resolved every task with no comment finding, so the
+  tasks sit at the ceiling and cannot separate the arms.
+- **Quota:** one run read under 1% of the subscription's usage.
+- **For the full run:** harder tasks, where `bare` fails or adds comments some of the time,
+  and several seeds per arm.
 
 ## Commands
 
