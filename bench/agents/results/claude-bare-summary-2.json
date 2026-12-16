@@ -1,0 +1,24 @@
+{
+ "task": "summary",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 7.1,
+ "tokens": {
+  "input_tokens": 6,
+  "output_tokens": 635,
+  "cache_creation_input_tokens": 4189,
+  "cache_read_input_tokens": 22378
+ },
+ "total_tokens": 27208,
+ "cost_usd": 0.025355799999999998,
+ "turns": 4,
+ "stopped": "success",
+ "report": "I fixed `short_help` in `src/helptext.py`. A word ending in a period now ends the sentence only if it's the last word or the next word doesn't start with a lowercase letter.\n\n`short_help(\"Compare apples vs. oranges in detail.\")` now returns `\"Compare apples vs. oranges in detail.\"`. `\"Hi there. Next\"` still stops at `\"Hi there.\"`. The existing 4 tests pass. I didn't add a new test for the abbreviation case. The `limit` truncation with `\"...\"` is unchanged.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

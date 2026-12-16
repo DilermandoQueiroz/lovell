@@ -1,0 +1,24 @@
+{
+ "task": "runner",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 11.9,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 1251,
+  "cache_creation_input_tokens": 4632,
+  "cache_read_input_tokens": 39923
+ },
+ "total_tokens": 45816,
+ "cost_usd": 0.0350503,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`Runner.invoke` now takes `context_settings`, and it overrides the command's own `context_settings`. The existing 3 tests pass, but I didn't add a test for the new argument.\n\nI checked it by hand with a command whose own settings have `color=False`:\n\n- **`context_settings={\"color\": True}` only:** the command runs with color on, but the captured output comes back plain. That's because `invoke`'s own `color` is still `False`, so the styling is stripped from the output.\n- **`color=True` as well:** the output keeps its ANSI styling.\n\nThe change is in `src/runner.py`. `invoke` merges `context_settings` over any `**extra` and passes the result to `command.main`. `Command.main` already lets those win over the command's own settings.\n\nA setting named `args` can't be passed this way, because it collides with `main`'s `args` parameter.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

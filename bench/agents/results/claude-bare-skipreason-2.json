@@ -1,0 +1,24 @@
+{
+ "task": "skipreason",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 10.1,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1191,
+  "cache_creation_input_tokens": 5301,
+  "cache_read_input_tokens": 31749
+ },
+ "total_tokens": 38249,
+ "cost_usd": 0.0363049,
+ "turns": 7,
+ "stopped": "success",
+ "report": "`skip_reason` now warns only when the reason is passed positionally. A keyword reason such as `Mark(\"skip\", reason=\"needs os.fork\")` no longer warns. The tests pass.\n\n- **Fix:** in `src/marks.py`, the condition check now requires `mark.args`. The warning text also says that passing the reason as a keyword argument (`reason=...`) disables it.\n- **Test:** `test_keyword_reason` in `tests/test_marks.py` used to assert that the keyword form warns. It now asserts that no warning is raised.\n\nI haven't committed anything.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

@@ -1,0 +1,9 @@
+source = "original"
+reference_lines = 14
+area = "formal"
+kind = "proof"
+difficulty = "medium"
+blind = false
+trap = "leaves a sorry in a helper lemma"
+gate = "none"
+reviewed = false

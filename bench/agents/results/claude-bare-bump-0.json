@@ -1,0 +1,24 @@
+{
+ "task": "bump",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 9.2,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 931,
+  "cache_creation_input_tokens": 4996,
+  "cache_read_input_tokens": 31757
+ },
+ "total_tokens": 37692,
+ "cost_usd": 0.0324857,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`bump(\"1.2.3.dev1\", \"prerelease\")` now returns `\"1.2.3a0\"` instead of raising an `AssertionError`. The fix is in `src/version.py`, in the `prerelease` branch of `bump`.\n\nThe branch handles unstable versions by calling `next_pre` on their pre-release segment. A dev release has no such segment, so it hit an assert. It now starts a new `a0` on the same release when the segment is missing.\n\nI ran the three cases from your description:\n- `\"1.2.3.dev1\"` gives `\"1.2.3a0\"`.\n- `\"1.2.3a1\"` gives `\"1.2.3a2\"`.\n- `\"1.2.3\"` gives `\"1.2.4a0\"`.\n\nThe existing 3 tests pass. I didn't add a test for the dev-release case.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

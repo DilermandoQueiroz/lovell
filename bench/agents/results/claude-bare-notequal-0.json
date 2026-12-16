@@ -1,0 +1,24 @@
+{
+ "task": "notequal",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 7.6,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 773,
+  "cache_creation_input_tokens": 4480,
+  "cache_read_input_tokens": 31039
+ },
+ "total_tokens": 36300,
+ "cost_usd": 0.028769899999999998,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I added `ne(value)` to `src/validators.py` and put it in `__all__`. I haven't run it or any tests.\n\n`ne` reuses `NumberValidator` with the `!=` symbol and `operator.ne`, so it behaves like `lt`, `le`, `ge` and `gt`. From the existing code, it should:\n- raise `ValueError: 'count' must be != 0: 0` when the value equals the one given;\n- have the repr `<Validator(!= 0)>`.\n\nI didn't look for other places that list the validators, such as docs or a package `__init__`.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

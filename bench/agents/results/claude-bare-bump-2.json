@@ -1,0 +1,24 @@
+{
+ "task": "bump",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 8.8,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 866,
+  "cache_creation_input_tokens": 4974,
+  "cache_read_input_tokens": 31758
+ },
+ "total_tokens": 37606,
+ "cost_usd": 0.0317478,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`bump(\"1.2.3.dev1\", \"prerelease\")` now returns `\"1.2.3a0\"` instead of crashing with an `AssertionError`.\n\nThe fix is in `bump` in `src/version.py`. When a version is unstable but has no pre-release segment (a plain `.devN`), it now starts at `(\"a\", 0)` on the same release. Versions that already have a pre-release go through `next_pre` as before.\n\nI ran the other two cases from your report. `\"1.2.3a1\"` still gives `\"1.2.3a2\"`, and `\"1.2.3\"` still gives `\"1.2.4a0\"`. The existing test suite passes. I didn't add a test case for the dev-release input.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

@@ -1,0 +1,24 @@
+{
+ "task": "repourl",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 11.7,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 807,
+  "cache_creation_input_tokens": 4308,
+  "cache_read_input_tokens": 31000
+ },
+ "total_tokens": 36123,
+ "cost_usd": 0.028418000000000002,
+ "turns": 6,
+ "stopped": "success",
+ "report": "Authentication lookups now raise `AuthError` for a repository with a missing or empty url, instead of crashing with the `AttributeError`. The existing 3 tests pass. I didn't add a test for the new case or run it by hand.\n\nThe check is in `Authenticator.repositories()` in `src/auth.py`. Before building each `Repository`, it tests whether the url is falsy, which covers both `None` and `\"\"`. The message is: ``The repository 'internal' is missing a url. Set it with `app config repositories.internal <url>`.``, with the repository's name filled in.\n\nBecause the repository list is built once and shared, one misconfigured repository makes every lookup fail, even for urls that belong to other repositories.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

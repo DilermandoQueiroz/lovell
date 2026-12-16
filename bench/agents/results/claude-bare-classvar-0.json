@@ -1,0 +1,24 @@
+{
+ "task": "classvar",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 11.9,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 1088,
+  "cache_creation_input_tokens": 4809,
+  "cache_read_input_tokens": 41091
+ },
+ "total_tokens": 46998,
+ "cost_usd": 0.0342451,
+ "turns": 6,
+ "stopped": "success",
+ "report": "`@record` now skips class variables whose annotation arrives as a `typing.ForwardRef`, such as `ForwardRef(\"ClassVar[int]\")`. They no longer become `__init__` arguments.\n\nThe fix is in `is_class_var` in `src/records.py`. A `ForwardRef` annotation is now unwrapped to its string (`__forward_arg__`) before the existing prefix check runs. I also added a `.strip()` on the text, so a forward reference with stray leading or trailing whitespace is still recognised.\n\nI checked it with a quick script: a class with `x: int` and `y: ForwardRef('ClassVar[int]') = 0` gives `A(x=1)`. The two existing tests pass. I didn't add a test for the `ForwardRef` case.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

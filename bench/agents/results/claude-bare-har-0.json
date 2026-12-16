@@ -1,0 +1,24 @@
+{
+ "task": "har",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 10.9,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 894,
+  "cache_creation_input_tokens": 4854,
+  "cache_read_input_tokens": 40452
+ },
+ "total_tokens": 46210,
+ "cost_usd": 0.0324212,
+ "turns": 6,
+ "stopped": "success",
+ "report": "Exporting a `POST` whose `Request.content` is `None` no longer crashes. The entry now comes out without `postData`.\n\nThe fix is one condition in `entry()` in `src/har.py`. It only builds `postData` for `POST`, `PUT` and `PATCH` when `request.content is not None`. An empty body (`b\"\"`) still gets `postData` as before.\n\nI ran the existing tests with `PYTHONPATH=src python -m unittest discover tests`, and both pass. I also ran a `None`-content `POST` through `entry()` by hand. It returned the entry with `queryString` and `bodySize` 0 and no `postData`. I didn't add a regression test for the `None` case.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

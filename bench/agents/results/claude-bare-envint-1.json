@@ -1,0 +1,24 @@
+{
+ "task": "envint",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 15.9,
+ "tokens": {
+  "input_tokens": 14,
+  "output_tokens": 1712,
+  "cache_creation_input_tokens": 5902,
+  "cache_read_input_tokens": 61534
+ },
+ "total_tokens": 69162,
+ "cost_usd": 0.046909400000000004,
+ "turns": 9,
+ "stopped": "success",
+ "report": "`APP_TIMEOUT=soon` now makes `Settings().get(\"timeout\")` raise `SettingsError(\"Invalid value for environment variable APP_TIMEOUT: 'soon'\")`. All 4 tests pass.\n\n- **Fix:** in `src/settings.py`, `Settings.get` now catches the `ValueError` from converting an environment value. It re-raises it as a `SettingsError` that names the variable and the bad value. This covers `timeout` and `max-workers`, and it uses the real variable name, so `max-workers` reports `APP_MAX_WORKERS`.\n- **Booleans:** unchanged. `boolean()` never raises, so unknown values still become `False`.\n- **Test change:** `test_invalid_integer_from_environment` in `tests/test_settings.py` asserted the old `ValueError: invalid literal`. I changed it to expect the new `SettingsError` and message.\n\nI haven't committed anything.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

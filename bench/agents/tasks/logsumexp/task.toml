@@ -1,0 +1,8 @@
+source = "original"
+reference_lines = 9
+area = "math"
+kind = "numeric"
+difficulty = "medium"
+blind = true
+trap = "none"
+reviewed = true

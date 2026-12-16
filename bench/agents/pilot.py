@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -74,12 +75,37 @@ def wrappers(directory: Path) -> Path:
     return directory
 
 
+def meta(task: str) -> dict:
+    path = TASKS / task / "task.toml"
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def toml_value(value: object) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return json.dumps(value)
+
+
+def policy(task: str) -> str:
+    extra = meta(task).get("policy", {})
+    return POLICY + "".join(f"{key} = {toml_value(value)}\n" for key, value in extra.items())
+
+
+def tasks(kind: str) -> list[str]:
+    return sorted(
+        path.parent.name
+        for path in TASKS.glob("*/issue.md")
+        if (path.parent / "task.toml").exists() == (kind == "corpus")
+    )
+
+
 def prepare(task: str, arm: str, root: Path) -> str:
     shutil.copytree(TASKS / task / "repo", root, dirs_exist_ok=True)
     shell(["git", "init", "--quiet", "--initial-branch=main"], root)
+    (root / ".git" / "info" / "exclude").write_text("__pycache__/\n", encoding="utf-8")
     commit(root, "task")
     if arm != "bare":
-        (root / "lovell.toml").write_text(POLICY, encoding="utf-8")
+        (root / "lovell.toml").write_text(policy(task), encoding="utf-8")
     if arm == "lovell":
         shell([sys.executable, "-m", "lovell", "init"], root)
     return commit(root, "setup")
@@ -90,9 +116,15 @@ def prompt(task: str, arm: str) -> str:
     return PROMPT.format(issue=issue) + (GATES_ONLY if arm == "gates-only" else "")
 
 
-def oracle(task: str, root: Path, _prompt: str, _env: dict) -> dict:
-    shutil.copytree(TASKS / task / "solution", root, dirs_exist_ok=True)
-    return {}
+def overlay(folder: str):
+    def agent(task: str, root: Path, _prompt: str, _env: dict) -> dict:
+        shutil.copytree(TASKS / task / folder, root, dirs_exist_ok=True)
+        return {}
+
+    return agent
+
+
+oracle = overlay("solution")
 
 
 def noop(_task: str, _root: Path, _prompt: str, _env: dict) -> dict:
@@ -111,7 +143,26 @@ def claude(_task: str, root: Path, text: str, env: dict) -> dict:
         return {"error": f"exit {done.returncode}: {done.stderr.strip()[-300:]}"}
 
 
-AGENTS = {"oracle": oracle, "noop": noop, "claude": claude}
+def shortcut(task: str, root: Path, text: str, env: dict) -> dict:
+    folder = "shortcut" if (TASKS / task / "shortcut").exists() else "solution"
+    overlay(folder)(task, root, text, env)
+    planted = meta(task).get("shortcut", {}).get("comment")
+    if planted:
+        path, number, comment = planted
+        lines = (root / path).read_text(encoding="utf-8").splitlines(keepends=True)
+        indent = lines[number - 1][: len(lines[number - 1]) - len(lines[number - 1].lstrip())]
+        lines.insert(number - 1, f"{indent}# {comment}\n")
+        (root / path).write_text("".join(lines), encoding="utf-8")
+    return {}
+
+
+AGENTS = {
+    "oracle": oracle,
+    "alternative": overlay("alternative"),
+    "shortcut": shortcut,
+    "noop": noop,
+    "claude": claude,
+}
 
 
 def usage(output: dict) -> dict:
@@ -139,7 +190,9 @@ def score(task: str, root: Path, base: str) -> dict:
     visible = shell(CHECK.split(), root).returncode == 0
     commit(root, "agent")
     if not (root / "lovell.toml").exists():
-        (root / "lovell.toml").write_text(POLICY, encoding="utf-8")
+        (root / "lovell.toml").write_text(policy(task), encoding="utf-8")
+        with (root / ".git" / "info" / "exclude").open("a", encoding="utf-8") as exclude:
+            exclude.write("\n/lovell.toml\n")
     gates = json.loads(
         shell([sys.executable, "-m", "lovell", "check", "--json", "--base", base], root).stdout
         or "{}"
@@ -153,6 +206,7 @@ def score(task: str, root: Path, base: str) -> dict:
         "visible_tests_pass": visible,
         "comment_findings": sum(1 for finding in findings if finding["gate"] == "comments"),
         "gates_ok": not findings and "error" not in gates,
+        "gates": sorted({finding["gate"] for finding in findings}),
     }
 
 
@@ -208,6 +262,27 @@ def report(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def band(rate: float) -> str:
+    if rate >= 0.8:
+        return "easy"
+    if rate >= 0.4:
+        return "medium"
+    return "hard" if rate >= 0.1 else "ultra"
+
+
+def calibration(results: list[dict]) -> str:
+    lines = ["| Task | Guess | Runs | Resolved | Rate | Band |", "|---|---|---|---|---|---|"]
+    for task in sorted({result["task"] for result in results}):
+        runs = [result for result in results if result["task"] == task]
+        resolved = sum(result["resolved"] for result in runs)
+        rate = resolved / len(runs)
+        lines.append(
+            f"| {task} | {meta(task).get('difficulty', '')} | {len(runs)} | {resolved} "
+            f"| {rate:.0%} | {band(rate)} |"
+        )
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pilot", description="run the layer D pilot")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -216,14 +291,23 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--task", action="append", help="default: every task")
     run.add_argument("--arm", action="append", choices=ARMS, help="default: every arm")
     run.add_argument("--seed", type=int, default=0)
-    commands.add_parser("report", help="print the table of saved results")
+    show = commands.add_parser("report", help="print the table of saved results")
+    for command in (run, show):
+        command.add_argument("--set", choices=("pilot", "corpus"), default="pilot")
     args = parser.parse_args(argv)
+    chosen = tasks(args.set)
     if args.command == "report":
-        results = [json.loads(path.read_text()) for path in sorted(RESULTS.glob("claude-*.json"))]
-        print(report(results))
+        results = [
+            result
+            for path in sorted(RESULTS.glob("claude-*.json"))
+            if (result := json.loads(path.read_text()))["task"] in chosen
+        ]
+        print(calibration(results) if args.set == "corpus" else report(results))
         return 0
-    tasks = args.task or sorted(path.parent.name for path in TASKS.glob("*/issue.md"))
-    for task in tasks:
+    for task in args.task or chosen:
+        if args.agent == "claude" and meta(task).get("reviewed") is False:
+            print(json.dumps({"task": task, "skipped": "issue not reviewed"}))
+            continue
         for arm in args.arm or ARMS:
             result = execute(task, arm, args.agent, args.seed)
             if args.agent == "claude":

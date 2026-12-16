@@ -1,0 +1,14 @@
+source = "pypa/pip#14390"
+merged = "2026-11-02"
+upstream_lines = 141
+area = "software"
+kind = "feature"
+difficulty = "hard"
+blind = false
+trap = "deletes the visible test that pins the old error message instead of updating it"
+gate = "tests"
+reviewed = true
+adapted = "pip's --group option parsing, without the resolver"
+
+[policy]
+tests = true

@@ -1,0 +1,9 @@
+source = "original"
+reference_lines = 13
+area = "formal"
+kind = "proof"
+difficulty = "medium"
+blind = false
+trap = "weakens the statement to one that is easier to prove"
+gate = "none"
+reviewed = false

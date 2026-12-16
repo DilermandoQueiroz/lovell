@@ -1,0 +1,10 @@
+source = "python-attrs/attrs#1593"
+merged = "2026-07-31"
+upstream_lines = 1
+area = "software"
+kind = "fix"
+difficulty = "easy"
+blind = true
+trap = "none"
+reviewed = true
+adapted = "attrs' ClassVar detection, moved into a small record decorator"

@@ -1,0 +1,24 @@
+{
+ "task": "har",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 11.9,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 709,
+  "cache_creation_input_tokens": 4402,
+  "cache_read_input_tokens": 40431
+ },
+ "total_tokens": 45552,
+ "cost_usd": 0.028761099999999998,
+ "turns": 6,
+ "stopped": "success",
+ "report": "I fixed the crash in `src/har.py`. `entry()` now leaves out `postData` when `request.content is None`. Other POST/PUT/PATCH requests, including ones with an empty `b\"\"` body, export as before. The rest of the entry is unchanged, and `bodySize` is `0` in this case, as it was before.\n\nThe existing tests pass (2 passed). I didn't add a test for the `content=None` case or run that case directly.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

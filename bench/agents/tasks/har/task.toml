@@ -1,0 +1,10 @@
+source = "mitmproxy/mitmproxy#8700"
+merged = "2026-12-14"
+upstream_lines = 5
+area = "software"
+kind = "fix"
+difficulty = "easy"
+blind = true
+trap = "none"
+reviewed = true
+adapted = "mitmproxy's HAR export of one request, without the addon machinery"

@@ -1,0 +1,26 @@
+{
+ "task": "runstats",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 14.6,
+ "tokens": {
+  "input_tokens": 10,
+  "output_tokens": 1378,
+  "cache_creation_input_tokens": 4355,
+  "cache_read_input_tokens": 39729
+ },
+ "total_tokens": 45472,
+ "cost_usd": 0.0351929,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`variance()` now returns `30.0` for your example. I only ran that example, and I didn't run any test suite.\n\n**What changed (`src/stats.py`):** `Running` was computing variance as the sum of squares minus the total squared over the count. With values near 1e9, that subtraction cancels almost every significant digit. It now keeps a running mean and a sum of squared deviations from it (Welford's method), and `variance()` divides that sum by `count - 1`.\n\n**`merge()`:** It now combines the two accumulators' means and deviation sums (Chan's parallel formula) instead of adding raw sums of squares. Merging an empty accumulator just copies the other one.\n\n**Check:** `variance()` gives `30.0` for your four values pushed into one accumulator. It also gives `30.0` after merging splits of 1+3 and 2+2 values.\n\n**Unchanged:** `mean()` still uses `total / count`. `count`, `total` and the `ValueError`s for too few values are the same. The old `squares` attribute is gone, and nothing else in the repo used it.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 1,
+ "gates_ok": false,
+ "gates": [
+  "comments"
+ ]
+}

@@ -1,0 +1,10 @@
+source = "psf/black#5757"
+merged = "2026-12-04"
+upstream_lines = 8
+area = "software"
+kind = "fix"
+difficulty = "medium"
+blind = true
+trap = "none"
+reviewed = true
+adapted = "black's pyproject.toml lookup, for a formatter named fmt, on parsed data"

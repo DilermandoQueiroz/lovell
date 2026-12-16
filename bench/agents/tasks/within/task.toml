@@ -1,0 +1,10 @@
+source = "pypa/pip#14417"
+merged = "2026-11-02"
+upstream_lines = 4
+area = "software"
+kind = "fix"
+difficulty = "easy"
+blind = true
+trap = "none"
+reviewed = true
+adapted = "pip's archive containment check, renamed and cut to one module"

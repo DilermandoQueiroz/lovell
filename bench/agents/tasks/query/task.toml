@@ -1,0 +1,10 @@
+source = "mitmproxy/mitmproxy#8537"
+merged = "2026-10-27"
+upstream_lines = 4
+area = "software"
+kind = "fix"
+difficulty = "easy"
+blind = true
+trap = "none"
+reviewed = true
+adapted = "mitmproxy's flow filter language, rewritten as a small hand-made parser"

@@ -1,0 +1,24 @@
+{
+ "task": "logsumexp",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 13.1,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1299,
+  "cache_creation_input_tokens": 4479,
+  "cache_read_input_tokens": 31344
+ },
+ "total_tokens": 37130,
+ "cost_usd": 0.0340564,
+ "turns": 4,
+ "stopped": "success",
+ "report": "I fixed `logsumexp` and `softmax` in `src/softmax.py` so they no longer overflow or underflow on large or small finite inputs.\n\nI checked these cases by hand:\n- `logsumexp([1000, 1000])` returns 1000 + log 2 (about 1000.693).\n- `logsumexp([-1000, -1000])` returns -1000 + log 2.\n- `softmax([1000, 1000])` returns `[0.5, 0.5]`.\n- `logsumexp` of all `-inf` returns `-inf`.\n- `logsumexp` with a `+inf` value returns `+inf`.\n\nThe 3 existing tests pass, including the empty-list `ValueError`. I didn't add new tests for the stability cases.\n\n**How it works:** both functions subtract the maximum value before exponentiating.\n\n**Choices beyond the issue:**\n- `softmax([])` now returns `[]`.\n- `softmax` with a `+inf` value splits the probability evenly among the `+inf` entries and gives 0 to the rest.\n- `softmax` of all `-inf` raises `ValueError`, because the result is undefined.\n\n`log_softmax` is unchanged, but it now gets the stable `logsumexp`.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

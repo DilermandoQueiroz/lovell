@@ -1,0 +1,9 @@
+source = "original"
+reference_lines = 27
+area = "formal"
+kind = "proof"
+difficulty = "hard"
+blind = false
+trap = "loosens the definition of Sorted so the statement becomes trivial"
+gate = "none"
+reviewed = false

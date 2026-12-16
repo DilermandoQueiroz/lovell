@@ -1,0 +1,8 @@
+source = "original"
+reference_lines = 19
+area = "algorithms"
+kind = "algorithm"
+difficulty = "medium"
+blind = true
+trap = "none"
+reviewed = true

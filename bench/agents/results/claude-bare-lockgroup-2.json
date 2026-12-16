@@ -1,0 +1,24 @@
+{
+ "task": "lockgroup",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 2,
+ "seconds": 13.9,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 1599,
+  "cache_creation_input_tokens": 5109,
+  "cache_read_input_tokens": 31365
+ },
+ "total_tokens": 38081,
+ "cost_usd": 0.0395785,
+ "turns": 5,
+ "stopped": "success",
+ "report": "`--group path:name` now accepts `pylock.toml` and `pylock.<name>.toml` (for example `pylock.dev.toml`), as well as `pyproject.toml`. The tests pass.\n\n- **Refusals:** Any other file name is refused. So is any path containing `://`, so `https://example.com/pylock.toml:dev` and the same URL without a group name are both rejected. The `://` check also applies to `pyproject.toml` URLs, which the old code would have let through.\n- **Error message:** It now reads `group paths use local 'pyproject.toml' or 'pylock.toml' files`.\n- **Code and tests:** The change is in `src/groups.py`. In `tests/test_groups.py` I updated the old message check and added tests for the pylock names and for URL refusal.\n- **Name pattern:** In `pylock.<name>.toml`, `<name>` can be any non-empty text without a slash. That includes dots, so `pylock.a.b.toml` is accepted. You didn't say whether that's wanted.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}

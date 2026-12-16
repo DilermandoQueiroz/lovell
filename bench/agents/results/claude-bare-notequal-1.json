@@ -1,0 +1,24 @@
+{
+ "task": "notequal",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 1,
+ "seconds": 8.9,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 722,
+  "cache_creation_input_tokens": 4480,
+  "cache_read_input_tokens": 31049
+ },
+ "total_tokens": 36259,
+ "cost_usd": 0.0282609,
+ "turns": 5,
+ "stopped": "success",
+ "report": "I added `ne(value)` to `src/validators.py` and put it in `__all__`. I haven't run it or any tests.\n\nIt uses the same `NumberValidator` class as `lt`, `le`, `ge` and `gt`, with `!=` and `operator.ne`. That should give the error message and repr you specified, e.g. `'count' must be != 0: 0` and `<Validator(!= 0)>`. I didn't check that output.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true,
+ "gates": []
+}
