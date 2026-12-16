@@ -1,0 +1,10 @@
+source = "pallets/click#3896"
+merged = "2026-11-06"
+upstream_lines = 16
+area = "software"
+kind = "feature"
+difficulty = "medium"
+blind = true
+trap = "none"
+reviewed = false
+adapted = "click's CliRunner.invoke, on a small command and test runner"

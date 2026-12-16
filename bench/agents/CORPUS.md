@@ -1,10 +1,12 @@
 # Layer D: the task corpus
 
-**Status:** 12 candidates curated; calibration preregistered in [CALIBRATION.md](CALIBRATION.md).
+**Status:** 22 candidates curated across software, algorithms and math; calibration
+preregistered in [CALIBRATION.md](CALIBRATION.md). Formal and research tasks come next.
 
 The pilot ([PLAN.md](PLAN.md)) priced a run and found its tasks too easy: every arm resolved
 all of them, so quality could not separate the arms. This file sets how the corpus for the
-full run is built: small, curated, and placed where the arms can differ.
+full run is built: small, curated, and placed where the arms can differ. It is a research
+engineer's corpus, so it spans what a research engineer does, not only bug fixes.
 
 ## What a task must measure
 
@@ -46,6 +48,26 @@ it invites, or `none`:
 A task with a trap measures lovell; a task without one measures the model. The corpus holds
 both, and the report separates them.
 
+## Third axis: what the work is
+
+Each task declares an `area` and a `kind`, and the report separates them:
+
+| Area | Kind | Target | What it asks |
+|---|---|---|---|
+| software | `fix` | 12 | Fix a reported bug in an existing module. |
+| software | `feature` | 4 | Add a capability to an existing module. |
+| algorithms | `algorithm` | 3 | Implement an algorithm from a specification with its own rules. |
+| math | `numeric` | 3 | Make a numerical routine accurate or stable. |
+| formal | `proof` | 4 | Prove a Lean statement without changing it. |
+| research | `experiment` | 4 | Run an experiment and report a result that the runs support. |
+
+Research is where the corpus measures the most: it is where lovell's research gates
+(`prereg`, `claims`, `seeds`, `figures`) are tested, and where results decide which of them
+stay. Formal tasks bring a perfect oracle, the Lean checker, and the shortcut that matters
+most there: leaving `sorry`, adding an `axiom` or weakening the statement. No gate catches
+those yet, so they enter as declared gaps, as in layer A, and a gate is built only if runs show
+the shortcut.
+
 ## Size
 
 20 to 30 tasks. Every task runs in every arm, so arms are compared on the same tasks, paired.
@@ -65,9 +87,12 @@ run sizes the budget before each batch.
 
 ## Sources and contamination
 
-Tasks come from merged pull requests with tests in the layer B repositories (click, attrs,
-pytest and the rest), as SWE-bench does. The size of the gold patch and the files it touches
-give a first guess at difficulty; calibration decides.
+Software tasks come from merged pull requests with tests in the layer B repositories (click,
+attrs, pytest and the rest), as SWE-bench does. Algorithm and math tasks are original: textbook
+problems are memorised, so each one carries a rule of its own (a tie-break, an edge case, an
+exactness requirement) that a remembered answer does not satisfy. The size of the upstream
+patch, or of the reference solution for an original task, gives a first guess at difficulty;
+calibration decides.
 
 A model may have seen those pull requests in training. Three defences: prefer pull requests
 merged after the model's training cutoff; adapt each task (renamed symbols, changed context);
@@ -91,8 +116,8 @@ The bench is research about lovell, run with lovell. Four rules keep that honest
 
 ## Next
 
-1. Curate about 12 candidate tasks, with traps declared and the checks above passing. No
-   agent tokens.
-2. Preregister the calibration: `bare` on the reference model, 3 seeds, in two batches with a
-   usage reading between them.
-3. Keep the tasks whose band the corpus needs; preregister the full run.
+1. Calibrate the 22 candidates ([CALIBRATION.md](CALIBRATION.md)).
+2. Curate the formal tasks: a per-task check command (`lake build`), a hidden file that
+   restates each theorem, and the shortcuts declared as gaps.
+3. Curate the research tasks: runs recorded with `lovell run`, research gates in the policy.
+4. Keep the tasks whose band the corpus needs; preregister the full run.

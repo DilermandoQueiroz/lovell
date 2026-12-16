@@ -1,6 +1,8 @@
 source = "pallets/click#3865"
 merged = "2026-09-12"
 upstream_lines = 52
+area = "software"
+kind = "fix"
 difficulty = "hard"
 blind = false
 trap = "adds comments explaining the sentence rule, as the upstream fix did"

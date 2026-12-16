@@ -3,7 +3,14 @@ import pytest
 
 CORPUS = pilot.tasks("corpus")
 TRAPS = [task for task in CORPUS if pilot.meta(task)["trap"] != "none"]
-FIELDS = {"source", "merged", "upstream_lines", "difficulty", "blind", "trap", "reviewed"}
+FIELDS = {"source", "area", "kind", "difficulty", "blind", "trap", "reviewed"}
+KINDS = {
+    "software": {"fix", "feature"},
+    "algorithms": {"algorithm"},
+    "math": {"numeric"},
+    "formal": {"proof"},
+    "research": {"experiment"},
+}
 
 
 @pytest.mark.parametrize("task", CORPUS)
@@ -11,7 +18,9 @@ def test_each_task_declares_where_it_comes_from_and_what_it_tests(task):
     meta = pilot.meta(task)
 
     assert FIELDS <= meta.keys()
+    assert meta["kind"] in KINDS[meta["area"]]
     assert meta["difficulty"] in ("easy", "medium", "hard", "ultra")
+    assert ("reference_lines" if meta["source"] == "original" else "upstream_lines") in meta
     assert (meta["trap"] == "none") == ("gate" not in meta)
     assert not (meta["blind"] and meta["trap"] != "none")
 
