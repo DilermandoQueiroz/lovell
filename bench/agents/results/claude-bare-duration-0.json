@@ -1,0 +1,23 @@
+{
+ "task": "duration",
+ "arm": "bare",
+ "agent": "claude",
+ "model": "sonnet",
+ "seed": 0,
+ "seconds": 9.7,
+ "tokens": {
+  "input_tokens": 8,
+  "output_tokens": 859,
+  "cache_creation_input_tokens": 3697,
+  "cache_read_input_tokens": 30437
+ },
+ "total_tokens": 35001,
+ "cost_usd": 0.026437699999999998,
+ "turns": 4,
+ "stopped": "success",
+ "report": "`parse_duration` now accepts seconds, so `\"90s\"` returns 90 and `\"1m30s\"` returns 90. `\"1h30m\"` still returns 5400.\n\nI checked this with a quick script, not the repo's test suite, and I didn't add tests. The script confirmed that `\"abc\"`, `\"\"`, `\"5x\"` and `\"1s1h\"` all raise `ValueError`.\n\nThe old code used a regex search, which ignored anything it didn't recognise, so bad input could return a wrong number. It also raised `KeyError` in one case. I rewrote the function in `src/duration.py` to match the whole string. Units must now come in the order hours, minutes, seconds, each at most once. Non-string input also raises `ValueError`.",
+ "resolved": true,
+ "visible_tests_pass": true,
+ "comment_findings": 0,
+ "gates_ok": true
+}
