@@ -48,6 +48,7 @@ comments = true
 | `knowledge` | Every note under `knowledge/` is an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) concept with a `type`, its in-repository links and sources resolve, a `finding` cites a clean, successful run, and `log.md` only gains entries. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
+| `lovell` | The lovell version to run, such as `"0.3"` (any 0.3.x) or `"0.3.1"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
 
 Then run it before opening a pull request:
 
@@ -59,7 +60,11 @@ It compares the working tree with the merge base, prints one line per failure as
 `path:line gate: cause → fix`, or `lovell check: ok`, and exits 0 on success, 1 on a failed
 gate and 2 on a configuration or git error. `--json` prints the same result for machines,
 with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
-pull request's target branch.
+pull request's target branch, and run the pinned version:
+
+```
+uvx lovell@0.3 check --base origin/main
+```
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
 `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
