@@ -65,8 +65,9 @@ pull request's target branch.
 `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
 `--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
 LaTeX `paper/`. The block carries the research rules only in research mode (`--research`, or a
-`lovell.toml` that enables a research gate), and `init` tells you to add `check` when
-`lovell.toml` has none. `unmeasured`
+`lovell.toml` that enables a research gate), and the comments rule only when `comments` is on
+(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. `unmeasured`
+`check` reports a block in `AGENTS.md` that no longer matches `lovell.toml`.
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
