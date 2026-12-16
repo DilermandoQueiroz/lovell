@@ -33,7 +33,7 @@ decide what stays.
 | Tier | Software | Research | Plan |
 |------|----------|----------|------|
 | 1 | A, B | A | [`gates/PLAN.md`](gates/PLAN.md), [`friction/PLAN.md`](friction/PLAN.md) |
-| 2 | C, D | C, D | not written |
+| 2 | C, D | C, D | [`agents/PLAN.md`](agents/PLAN.md) for the D pilot |
 | 3 | E | E | [`engineering.md`](engineering.md) for software |
 | 4 | F, G | F, G | not written |
 
