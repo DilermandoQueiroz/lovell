@@ -57,3 +57,15 @@ def test_an_agents_md_without_the_block_passes(repo):
 
 def test_lovells_own_agents_md_has_no_block():
     assert START not in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+
+
+def test_a_block_that_matches_the_policy_the_change_proposes_passes(repo):
+    write(
+        repo,
+        {
+            "lovell.toml": "comments = false\n",
+            "AGENTS.md": f"{START}\n{render_block(Config())}{END}\n",
+        },
+    )
+
+    assert run(repo, Config(comments=True)) == []

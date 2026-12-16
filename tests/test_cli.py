@@ -41,7 +41,8 @@ def test_a_pin_on_another_version_exits_two_with_the_upgrade(repo, capsys, monke
 
     assert main(["check", "--json"]) == 2
     assert json.loads(capsys.readouterr().out)["error"] == (
-        "lovell.toml: pins lovell 0.4, running 0.3.1 → run uvx lovell@0.4 check, or raise the pin"
+        "lovell.toml: pins lovell 0.4, running 0.3.1"
+        " → run uvx --from 'lovell==0.4.*' lovell check, or raise the pin"
     )
 
 

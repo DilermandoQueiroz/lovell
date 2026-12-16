@@ -61,7 +61,7 @@ def check_pin(pin: object) -> None:
     if running.split(".")[: pin.count(".") + 1] != pin.split("."):
         raise ConfigError(
             f"{FILENAME}: pins lovell {pin}, running {running}"
-            f" → run uvx lovell@{pin} check, or raise the pin"
+            f" → run uvx --from 'lovell=={pin}.*' lovell check, or raise the pin"
         )
 
 

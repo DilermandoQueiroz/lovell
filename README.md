@@ -63,7 +63,7 @@ with an `error` field on exit 2. `--base REF` compares against another ref; in C
 pull request's target branch, and run the pinned version:
 
 ```
-uvx lovell@0.3 check --base origin/main
+uvx --from 'lovell==0.3.*' lovell check --base origin/main
 ```
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
@@ -71,8 +71,9 @@ uvx lovell@0.3 check --base origin/main
 `--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
 LaTeX `paper/`. The block carries the research rules only in research mode (`--research`, or a
 `lovell.toml` that enables a research gate), and the comments rule only when `comments` is on
-(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. `unmeasured`
-`check` reports a block in `AGENTS.md` that no longer matches `lovell.toml`.
+(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. Run `init` again
+after an upgrade: `check` reports a block in `AGENTS.md` that matches neither the base's
+`lovell.toml` nor the one the change proposes.
 
 `uvx lovell calibrate [--last N] [--base REF]` replays the policy on the last N (default 30)
 first-parent commits of the base branch, each against its first parent, and prints

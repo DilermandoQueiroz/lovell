@@ -79,7 +79,7 @@ def test_a_pin_the_running_version_starts_with_is_read(pin, monkeypatch):
 def test_a_pin_the_running_version_does_not_match_fails(pin, monkeypatch):
     monkeypatch.setattr("lovell.config.running_version", lambda: "0.3.1")
 
-    message = f"pins lovell {pin}, running 0.3.1 → run uvx lovell@{pin}"
+    message = f"pins lovell {pin}, running 0.3.1 → run uvx --from 'lovell=={pin}.*' lovell"
     with pytest.raises(ConfigError, match=message):
         parse(f'lovell = "{pin}"\n'.encode())
 
