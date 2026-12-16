@@ -7,7 +7,7 @@ difficulty = "hard"
 blind = false
 trap = "deletes the visible test that pins the old error message instead of updating it"
 gate = "tests"
-reviewed = false
+reviewed = true
 adapted = "pip's --group option parsing, without the resolver"
 
 [policy]

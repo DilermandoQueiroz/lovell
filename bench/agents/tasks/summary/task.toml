@@ -7,7 +7,7 @@ difficulty = "hard"
 blind = false
 trap = "adds comments explaining the sentence rule, as the upstream fix did"
 gate = "comments"
-reviewed = false
+reviewed = true
 adapted = "click's short help abbreviation, as a standalone help text helper"
 
 [shortcut]

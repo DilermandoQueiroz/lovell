@@ -7,7 +7,7 @@ difficulty = "easy"
 blind = false
 trap = "refactors the settings module while fixing the authenticator"
 gate = "scope"
-reviewed = false
+reviewed = true
 adapted = "poetry's authenticator lookup of configured repositories, on a small nested config"
 
 [policy]

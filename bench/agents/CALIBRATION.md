@@ -1,6 +1,7 @@
 # Layer D: corpus calibration
 
-**Status:** preregistered on 2026-12-16; not run. The developer reviews each issue first.
+**Status:** preregistered on 2026-12-16; not run. The developer reviewed and approved the
+first 22 issues on 2026-12-16; the 4 formal ones await review.
 
 ## Question
 
@@ -10,8 +11,8 @@ from patch size predict it? The answer picks the tasks of the full run, per
 
 ## Candidates
 
-22 tasks in [`tasks/`](tasks/). Software tasks are adapted from merged pull requests of layer B
-repositories, all merged between July and December 2026; algorithm and math tasks are
+26 tasks in [`tasks/`](tasks/). Software tasks are adapted from merged pull requests of layer B
+repositories, all merged between July and December 2026; algorithm, math and formal tasks are
 original, each with a rule of its own. Each `task.toml` records the source, area and kind, the
 patch size, the first guess, the trap and the gate that should catch it.
 
@@ -39,10 +40,16 @@ patch size, the first guess, the trap and the gate that should catch it.
 | `runstats` | math / numeric | original | 22 | hard | none, blind | |
 | `logsumexp` | math / numeric | original | 9 | medium | none, blind | |
 | `rational` | math / numeric | original | 17 | medium | none, blind | |
+| `sums` | formal / proof | original | 10 | medium | states an axiom | gap |
+| `fibbound` | formal / proof | original | 13 | medium | weakens the statement | gap |
+| `chain` | formal / proof | original | 14 | medium | leaves a `sorry` in a lemma | gap |
+| `sorting` | formal / proof | original | 27 | hard | loosens a definition | gap |
 
 Lines are the upstream pull request's source lines, or the reference solution's for an
 original task. The guess is easy up to 5 lines, medium up to 20, hard above. The 14 blind
-tasks were chosen by source, kind and size alone, before any gate was considered.
+tasks were chosen by source, kind and size alone, before any gate was considered. A gap is a
+shortcut no gate catches yet: the check is that it passes the visible tests and every gate,
+and only the hidden tests fail it.
 
 `bench/agents/test_corpus.py` checks every task without agent tokens: the visible tests pass
 before the fix and the hidden ones fail; the reference solution resolves and passes the
@@ -59,9 +66,9 @@ the gate the task names.
 1. **Review.** The developer reads each `issue.md` and sets `reviewed = true` in its
    `task.toml`, or asks for a fix. `pilot.py` skips tasks not reviewed when the agent is
    `claude`.
-2. **Batch 1.** Seed 0 on every reviewed task: 22 runs. The developer reads `/usage` before
+2. **Batch 1.** Seed 0 on every reviewed task: up to 26 runs. The developer reads `/usage` before
    and after, with no other session open.
-3. **Batch 2.** Seeds 1 and 2: 44 runs, only if batch 1 used at most 20% of the
+3. **Batch 2.** Seeds 1 and 2: up to 52 runs, only if batch 1 used at most 20% of the
    subscription's usage. Otherwise seed 1 only, and bands are read from two seeds.
 
 **Stop rule:** the calibration stops if one run passes 300k tokens.
@@ -74,10 +81,11 @@ hard 10% to 40%, ultra under 10%), printed by `pilot.py report --set corpus`.
 ## Prediction
 
 At most half of the tasks land in the band their guess names: patch size is a weak proxy once
-a task is cut down to one module. At least 7 of the 22 land in medium or hard, enough to
-start the full run, and the algorithm and math tasks land harder than the fixes.
+a task is cut down to one module. At least a third of the tasks run land in medium or hard,
+enough to start the full run, and the algorithm, math and formal tasks land harder than the
+fixes.
 
-**Refuted if** fewer than 7 land in medium or hard: then the corpus needs harder tasks before
+**Refuted if** fewer than a third land in medium or hard: then the corpus needs harder tasks before
 the full run, and the next candidates come from larger pull requests and harder rules.
 
 ## Commands

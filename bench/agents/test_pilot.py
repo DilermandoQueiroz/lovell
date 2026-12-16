@@ -59,6 +59,7 @@ def test_paid_runs_skip_tasks_whose_issue_was_not_reviewed(monkeypatch, capsys):
         raise AssertionError("an unreviewed task reached the agent")
 
     monkeypatch.setitem(pilot.AGENTS, "claude", refuse)
+    monkeypatch.setattr(pilot, "meta", lambda _task: {"reviewed": False})
 
     assert pilot.main(["run", "--agent", "claude", "--set", "corpus", "--task", "within"]) == 0
     assert "not reviewed" in capsys.readouterr().out

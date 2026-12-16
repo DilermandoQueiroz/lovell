@@ -6,5 +6,5 @@ kind = "fix"
 difficulty = "medium"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true
 adapted = "black's pyproject.toml lookup, for a formatter named fmt, on parsed data"

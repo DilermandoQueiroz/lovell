@@ -1,7 +1,7 @@
 # Layer D: the task corpus
 
-**Status:** 22 candidates curated across software, algorithms and math; calibration
-preregistered in [CALIBRATION.md](CALIBRATION.md). Formal and research tasks come next.
+**Status:** 26 candidates curated across software, algorithms, math and formal proofs;
+calibration preregistered in [CALIBRATION.md](CALIBRATION.md). Research tasks come next.
 
 The pilot ([PLAN.md](PLAN.md)) priced a run and found its tasks too easy: every arm resolved
 all of them, so quality could not separate the arms. This file sets how the corpus for the
@@ -66,7 +66,10 @@ Research is where the corpus measures the most: it is where lovell's research ga
 stay. Formal tasks bring a perfect oracle, the Lean checker, and the shortcut that matters
 most there: leaving `sorry`, adding an `axiom` or weakening the statement. No gate catches
 those yet, so they enter as declared gaps, as in layer A, and a gate is built only if runs show
-the shortcut.
+the shortcut. Each formal task pins its Lean version in `lean-toolchain`, and its hidden test
+checks that the definitions are unchanged, that every original statement is still proved
+(restated as an `example`), and that the proofs use no `sorry` and no axiom beyond Lean's
+standard three.
 
 ## Size
 
@@ -117,7 +120,5 @@ The bench is research about lovell, run with lovell. Four rules keep that honest
 ## Next
 
 1. Calibrate the 22 candidates ([CALIBRATION.md](CALIBRATION.md)).
-2. Curate the formal tasks: a per-task check command (`lake build`), a hidden file that
-   restates each theorem, and the shortcuts declared as gaps.
-3. Curate the research tasks: runs recorded with `lovell run`, research gates in the policy.
-4. Keep the tasks whose band the corpus needs; preregister the full run.
+2. Curate the research tasks: runs recorded with `lovell run`, research gates in the policy.
+3. Keep the tasks whose band the corpus needs; preregister the full run.

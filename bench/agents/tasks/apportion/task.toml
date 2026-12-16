@@ -5,4 +5,4 @@ kind = "algorithm"
 difficulty = "medium"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true

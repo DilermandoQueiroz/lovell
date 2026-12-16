@@ -6,5 +6,5 @@ kind = "fix"
 difficulty = "easy"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true
 adapted = "mitmproxy's HAR export of one request, without the addon machinery"

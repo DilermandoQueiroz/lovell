@@ -6,5 +6,5 @@ kind = "fix"
 difficulty = "easy"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true
 adapted = "attrs' ClassVar detection, moved into a small record decorator"

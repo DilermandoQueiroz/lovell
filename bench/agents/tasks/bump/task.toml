@@ -6,5 +6,5 @@ kind = "fix"
 difficulty = "medium"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true
 adapted = "poetry's version bump rules, with a minimal PEP 440 subset instead of poetry-core"

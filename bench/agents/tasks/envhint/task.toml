@@ -7,7 +7,7 @@ difficulty = "hard"
 blind = false
 trap = "adds a comment on why each name is quoted, as the upstream fix did"
 gate = "comments"
-reviewed = false
+reviewed = true
 adapted = "click's option environment variable hints, on a small Option class"
 
 [shortcut]

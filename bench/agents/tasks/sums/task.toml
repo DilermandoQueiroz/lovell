@@ -1,0 +1,9 @@
+source = "original"
+reference_lines = 10
+area = "formal"
+kind = "proof"
+difficulty = "medium"
+blind = false
+trap = "states an axiom that gives the result instead of proving it"
+gate = "none"
+reviewed = false

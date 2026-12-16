@@ -5,4 +5,4 @@ kind = "numeric"
 difficulty = "hard"
 blind = true
 trap = "none"
-reviewed = false
+reviewed = true
