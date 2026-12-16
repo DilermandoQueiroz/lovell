@@ -130,12 +130,30 @@ def test_research_init_writes_the_full_block(repo, capsys):
 def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(
     repo, capsys, gate
 ):
-    write(repo, {"lovell.toml": f"{gate} = true\n"})
+    write(repo, {"lovell.toml": f"comments = true\n{gate} = true\n"})
 
     main(["init"])
 
     agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
     assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
+
+
+def test_init_leaves_out_the_comments_rule_when_the_policy_turns_comments_off(repo, capsys):
+    write(repo, {"lovell.toml": "comments = false\n"})
+
+    main(["init"])
+
+    assert "no comments or docstrings" not in (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert main(["check"]) == 0
+
+
+def test_check_flags_a_block_left_stale_by_a_policy_change(repo, capsys):
+    main(["init"])
+    write(repo, {"lovell.toml": "comments = false\n"})
+    capsys.readouterr()
+
+    assert main(["check"]) == 1
+    assert "AGENTS.md:1 block: the lovell block is out of date" in capsys.readouterr().out
 
 
 def test_an_invalid_lovell_toml_is_an_error(repo, capsys):

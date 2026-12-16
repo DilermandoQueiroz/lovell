@@ -10,6 +10,7 @@ END = "<!-- lovell:end -->"
 BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
 RESEARCH_BLOCK = files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
 FULL_BLOCK = f"{BLOCK}\n{RESEARCH_BLOCK}"
+COMMENTS_RULE = "- Added code has no comments or docstrings; names and structure explain it.\n"
 POLICY = "comments = true\n"
 RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\nfigures = true\n"
 EXPERIMENTS_README = """# Experiments
@@ -57,8 +58,17 @@ class BlockError(Exception):
     pass
 
 
-def with_block(text: str, research: bool) -> str:
-    wrapped = f"{START}\n{FULL_BLOCK if research else BLOCK}{END}"
+def uses_research(policy: config.Config) -> bool:
+    return policy.prereg or policy.claims or policy.citations or policy.figures
+
+
+def render_block(policy: config.Config, research: bool = False) -> str:
+    block = BLOCK if policy.comments else BLOCK.replace(COMMENTS_RULE, "")
+    return f"{block}\n{RESEARCH_BLOCK}" if research or uses_research(policy) else block
+
+
+def with_block(text: str, block: str) -> str:
+    wrapped = f"{START}\n{block}{END}"
     start = text.find(START)
     if start == -1:
         return f"{text.rstrip()}\n\n{wrapped}\n" if text.strip() else f"{wrapped}\n"
@@ -101,13 +111,11 @@ def main(args: argparse.Namespace) -> int:
     try:
         root = Path(diff.git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
         policy = existing_policy(root)
-        research = args.research or (
-            policy is not None
-            and (policy.prereg or policy.claims or policy.citations or policy.figures)
-        )
+        written = POLICY + (RESEARCH_POLICY if args.research else "")
+        effective = policy if policy is not None else config.parse(written.encode())
         agents = root / "AGENTS.md"
         text = agents.read_text(encoding="utf-8") if agents.exists() else ""
-        updated = with_block(text, research)
+        updated = with_block(text, render_block(effective, args.research))
     except (diff.GitError, BlockError, config.ConfigError) as error:
         print(f"lovell: {error}", file=sys.stderr)
         return 2
