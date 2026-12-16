@@ -121,3 +121,21 @@ comments that were already there.
   That is the cost adopters should expect if they turn it on over human-written code; the
   gate is meant for agent code. Whether an edited comment should count as added is a
   question for layer A, as a decoy case.
+
+## Re-run after the first round of fixes
+
+**Run:** 2026-12-16 at lovell `b25bbf1` (#23), same sample and command, in a detached
+worktree so this file's raw results stay those of the preregistered run.
+
+| Arm | Before (`45a576e`) | After (`b25bbf1`) |
+|---|---|---|
+| `budget-200` | 18.7% | 18.7% |
+| `budget-400` | 12.0% | 12.0% |
+| `budget-800` | 6.7% | 6.7% |
+| `comments` | 51.0% (2,851 findings) | 48.7% (2,396 findings) |
+
+Edited comments no longer count as added: pallets/click#3905 falls from 153 findings to 11,
+and 7 pull requests are no longer blocked, all of them typo or wording fixes in comments and
+docstrings (attrs#1625, pydantic#14488 and #14487, poetry#10990, mitmproxy#8512,
+saleor#20108, home-assistant#198356). `budget` is unchanged, as expected. `exclude` does not
+show here: the arms set no excluded paths, since they would differ per repository.
