@@ -1,4 +1,6 @@
 import argparse
+import json
+import re
 import sys
 from importlib.resources import files
 from pathlib import Path
@@ -45,6 +47,33 @@ CLAIMS = """# One [[claim]] per number the paper reports, cited in main.tex as \
 # metric = "speedup"
 # value = 34
 """
+WORKFLOWS = ".github/workflows"
+WORKFLOW = """name: lovell
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  lovell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx lovell check --base origin/${{ github.base_ref || 'main' }}
+"""
+AGENT_FILES = (
+    ".cursorrules",
+    ".cursor/rules/",
+    ".github/copilot-instructions.md",
+    "GEMINI.md",
+    ".windsurfrules",
+)
+NOT_CHECKS = ("setup", "install", "checkout", "lovell")
+RUN = re.compile(r"^(\s*(?:-\s+)?)run:\s*(.*)$")
 SCAFFOLD = {
     f"{experiments.EXPERIMENTS_DIR}/README.md": EXPERIMENTS_README,
     "paper/claims.toml": CLAIMS,
@@ -90,11 +119,129 @@ def existing_policy(root: Path) -> config.Config | None:
     return config.parse(path.read_bytes()) if path.exists() else None
 
 
-def check_example(root: Path) -> str:
+def workflow_files(root: Path) -> list[Path]:
+    folder = root / WORKFLOWS
+    return sorted([*folder.glob("*.yml"), *folder.glob("*.yaml")])
+
+
+def workflow_steps(text: str) -> list[list[str]]:
+    steps: list[list[str]] = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("- "):
+            steps.append([])
+        if steps:
+            steps[-1].append(line)
+    return steps
+
+
+def indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def step_commands(step: list[str]) -> list[str]:
+    for index, line in enumerate(step):
+        match = RUN.match(line)
+        if match is None:
+            continue
+        value = match.group(2).strip()
+        if value and value[0] not in "|>":
+            return [value.strip("'\"")]
+        key = len(match.group(1))
+        body = [rest for rest in step[index + 1 :] if rest.strip()]
+        block = []
+        for rest in body:
+            if indent(rest) <= key:
+                break
+            block.append(rest.strip())
+        return block
+    return []
+
+
+def workflow_checks(root: Path) -> list[str]:
+    commands: list[str] = []
+    for path in workflow_files(root):
+        for step in workflow_steps(path.read_text(encoding="utf-8")):
+            if any(word in "\n".join(step).lower() for word in NOT_CHECKS):
+                continue
+            commands += [command for command in step_commands(step) if command not in commands]
+    return commands
+
+
+def package_checks(root: Path) -> list[str]:
+    path = root / "package.json"
+    if not path.exists():
+        return []
+    scripts = json.loads(path.read_text(encoding="utf-8")).get("scripts", {})
+    if "test" not in scripts:
+        return []
+    if (root / "pnpm-lock.yaml").exists():
+        return ["pnpm test"]
+    if (root / "yarn.lock").exists():
+        return ["yarn test"]
+    return ["npm test"]
+
+
+def has_target(path: Path, pattern: str) -> bool:
+    return path.exists() and re.search(pattern, path.read_text(encoding="utf-8"), re.M) is not None
+
+
+def make_checks(root: Path) -> list[str]:
+    return ["make test"] if has_target(root / "Makefile", r"^test\s*:") else []
+
+
+def just_checks(root: Path) -> list[str]:
+    found = any(has_target(root / name, r"^test\b[^:=]*:") for name in ("justfile", "Justfile"))
+    return ["just test"] if found else []
+
+
+def tox_checks(root: Path) -> list[str]:
+    return ["tox"] if (root / "tox.ini").exists() else []
+
+
+def pytest_checks(root: Path) -> list[str]:
     pyproject = root / "pyproject.toml"
     if pyproject.exists() and "pytest" in pyproject.read_text(encoding="utf-8"):
-        return "uv run pytest"
+        return ["uv run pytest"]
+    return []
+
+
+def check_example(root: Path) -> str:
+    sources = (workflow_checks, package_checks, make_checks, just_checks, tox_checks, pytest_checks)
+    for source in sources:
+        commands = source(root)
+        if commands:
+            return " && ".join(commands)
     return "make test"
+
+
+def suggest_check(root: Path) -> None:
+    example = json.dumps(check_example(root))
+    print(
+        f'{config.FILENAME} has no check; add check = "<the project\'s test command>",'
+        f" for example check = {example}"
+    )
+
+
+def warn_claude_md(root: Path) -> None:
+    path = root / "CLAUDE.md"
+    if "@AGENTS.md" in path.read_text(encoding="utf-8").splitlines():
+        return
+    print(
+        "CLAUDE.md does not import AGENTS.md; Claude Code may not see the lovell block"
+        " → make its first line @AGENTS.md"
+    )
+
+
+def list_agent_files(root: Path) -> None:
+    for name in AGENT_FILES:
+        if (root / name).exists():
+            print(f"{name}: another agent instruction file; point it at AGENTS.md")
+
+
+def write_workflow(root: Path) -> None:
+    if any("lovell" in path.read_text(encoding="utf-8") for path in workflow_files(root)):
+        return
+    create(root, f"{WORKFLOWS}/lovell.yml", WORKFLOW)
 
 
 def main(args: argparse.Namespace) -> int:
@@ -115,13 +262,12 @@ def main(args: argparse.Namespace) -> int:
     agents.write_text(updated, encoding="utf-8")
     print("wrote the lovell block in AGENTS.md")
     create(root, "CLAUDE.md", "@AGENTS.md\n")
+    warn_claude_md(root)
+    list_agent_files(root)
+    write_workflow(root)
     if args.research:
         for name, content in SCAFFOLD.items():
             create(root, name, content)
     if policy is None or policy.check is None:
-        example = check_example(root)
-        print(
-            f'{config.FILENAME} has no check; add check = "<the project\'s test command>",'
-            f' for example check = "{example}"'
-        )
+        suggest_check(root)
     return 0

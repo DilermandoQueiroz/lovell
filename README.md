@@ -68,6 +68,12 @@ LaTeX `paper/`. The block carries the research rules only in research mode (`--r
 `lovell.toml` that enables a research gate), and `init` tells you to add `check` when
 `lovell.toml` has none. `unmeasured`
 
+In a repository with its own conventions, `init` diagnoses and never overwrites. It suggests
+`check` from the CI `run:` steps, `package.json`, a `Makefile` or `justfile` `test` target,
+`tox.ini` or pytest; warns when `CLAUDE.md` does not import `AGENTS.md`; lists other agent
+instruction files (`.cursorrules`, `.cursor/rules/`, `GEMINI.md`, ...); and writes
+`.github/workflows/lovell.yml` only when no workflow mentions lovell.
+
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
 reaches the command as `LOVELL_SEED`; the exit code is the command's. The command writes its
