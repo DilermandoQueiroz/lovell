@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="800" height="520" fill="#ffffff"/>
+<text x="80.0" y="30.0" fill="#191919" font-size="18" font-weight="600">lovell over time</text>
+<text x="80.0" y="50.0" fill="#666666" font-size="12">Up is more planted flaws caught (layer A); left is fewer merged human pull requests blocked (layer B, comments arm).</text>
+<g transform="translate(0.0 0)"><circle cx="86.0" cy="76.0" r="5" fill="#257de0"/></g>
+<text x="100.0" y="80.0" fill="#666666" font-size="12">measured</text>
+<g transform="translate(98.4 0)"><circle cx="86.0" cy="76.0" r="7" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="86.0" cy="76.0" r="10" fill="none" stroke="#257de0" stroke-width="1.5"/></g>
+<text x="198.4" y="80.0" fill="#666666" font-size="12">latest</text>
+<line x1="80" y1="456.0" x2="744" y2="456.0" stroke="#ececec"/>
+<text x="72.0" y="460.0" fill="#666666" font-size="12" text-anchor="end">70%</text>
+<line x1="80" y1="387.2" x2="744" y2="387.2" stroke="#ececec"/>
+<text x="72.0" y="391.2" fill="#666666" font-size="12" text-anchor="end">75%</text>
+<line x1="80" y1="318.4" x2="744" y2="318.4" stroke="#ececec"/>
+<text x="72.0" y="322.4" fill="#666666" font-size="12" text-anchor="end">80%</text>
+<line x1="80" y1="249.6" x2="744" y2="249.6" stroke="#ececec"/>
+<text x="72.0" y="253.6" fill="#666666" font-size="12" text-anchor="end">85%</text>
+<line x1="80" y1="180.8" x2="744" y2="180.8" stroke="#ececec"/>
+<text x="72.0" y="184.8" fill="#666666" font-size="12" text-anchor="end">90%</text>
+<line x1="80" y1="112.0" x2="744" y2="112.0" stroke="#ececec"/>
+<text x="72.0" y="116.0" fill="#666666" font-size="12" text-anchor="end">95%</text>
+<line x1="80.0" y1="112" x2="80.0" y2="456" stroke="#ececec"/>
+<text x="80.0" y="474.0" fill="#666666" font-size="12" text-anchor="middle">0%</text>
+<line x1="190.7" y1="112" x2="190.7" y2="456" stroke="#ececec"/>
+<text x="190.7" y="474.0" fill="#666666" font-size="12" text-anchor="middle">10%</text>
+<line x1="301.3" y1="112" x2="301.3" y2="456" stroke="#ececec"/>
+<text x="301.3" y="474.0" fill="#666666" font-size="12" text-anchor="middle">20%</text>
+<line x1="412.0" y1="112" x2="412.0" y2="456" stroke="#ececec"/>
+<text x="412.0" y="474.0" fill="#666666" font-size="12" text-anchor="middle">30%</text>
+<line x1="522.7" y1="112" x2="522.7" y2="456" stroke="#ececec"/>
+<text x="522.7" y="474.0" fill="#666666" font-size="12" text-anchor="middle">40%</text>
+<line x1="633.3" y1="112" x2="633.3" y2="456" stroke="#ececec"/>
+<text x="633.3" y="474.0" fill="#666666" font-size="12" text-anchor="middle">50%</text>
+<line x1="744.0" y1="112" x2="744.0" y2="456" stroke="#ececec"/>
+<text x="744.0" y="474.0" fill="#666666" font-size="12" text-anchor="middle">60%</text>
+<line x1="80" y1="456" x2="744" y2="456" stroke="#666666"/><line x1="80" y1="112" x2="80" y2="456" stroke="#666666"/>
+<text x="412.0" y="502.0" fill="#191919" font-size="12" text-anchor="middle">Friction: merged human pull requests blocked by lovell init's config (comments)</text>
+<text x="22.0" y="284.0" fill="#191919" font-size="12" text-anchor="middle" transform="rotate(-90 22 284.0)">Layer A flaws caught</text>
+<line x1="80" y1="211.0" x2="744" y2="211.0" stroke="#666666" stroke-dasharray="4 4"/>
+<text x="86.0" y="205.0" fill="#666666" font-size="12">latest 87.8%</text>
+<polyline points="644.4,310.8 618.6,211.0" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="644.4" cy="310.8" r="5" fill="#257de0" stroke="#257de0" stroke-width="2"><title>v0.2.0 (7579335): caught 80.6%, comments 51%</title></circle>
+<text x="644.4" y="334.8" fill="#191919" font-size="12" text-anchor="middle" font-weight="400">v0.2.0</text>
+<circle cx="618.6" cy="211.0" r="11" fill="none" stroke="#257de0" stroke-width="1.5"/>
+<circle cx="618.6" cy="211.0" r="7" fill="#257de0" stroke="#257de0" stroke-width="2"><title>fixes round 1 (b25bbf1): caught 87.8%, comments 48.7%</title></circle>
+<text x="618.6" y="195.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">fixes round 1</text>
+</svg>

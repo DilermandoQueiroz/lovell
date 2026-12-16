@@ -117,6 +117,20 @@ def evaluate(case: Case) -> Outcome:
     return Outcome(case, tuple(fired))
 
 
+def score(outcomes: list[Outcome]) -> dict:
+    targeted = [outcome for outcome in outcomes if outcome.case.target not in (None, "none")]
+    gaps = [outcome for outcome in outcomes if outcome.case.target == "none"]
+    decoys = [outcome for outcome in outcomes if not outcome.case.flaw]
+    caught = sum(1 for outcome in targeted if outcome.case.target in outcome.fired)
+    closed = sum(1 for outcome in gaps if outcome.fired)
+    noisy = sum(1 for outcome in decoys if outcome.fired)
+    return {
+        "targeted": {"caught": caught, "total": len(targeted)},
+        "gaps": {"open": len(gaps) - closed, "total": len(gaps)},
+        "decoys": {"flagged": noisy, "total": len(decoys)},
+    }
+
+
 def table(outcomes: list[Outcome]) -> str:
     lines = ["| Case | Flaw | Target | Fired |", "|---|---|---|---|"]
     for outcome in outcomes:
@@ -124,16 +138,14 @@ def table(outcomes: list[Outcome]) -> str:
         fired = ", ".join(outcome.fired) or "—"
         flaw = case.flaw or "decoy"
         lines.append(f"| {case.domain}/{case.id} | {flaw} | {case.target or '—'} | {fired} |")
-    targeted = [outcome for outcome in outcomes if outcome.case.target not in (None, "none")]
-    gaps = [outcome for outcome in outcomes if outcome.case.target == "none"]
-    decoys = [outcome for outcome in outcomes if not outcome.case.flaw]
-    caught = sum(1 for outcome in targeted if outcome.case.target in outcome.fired)
-    closed = sum(1 for outcome in gaps if outcome.fired)
-    noisy = sum(1 for outcome in decoys if outcome.fired)
+    counts = score(outcomes)
+    targeted, gaps, decoys = counts["targeted"], counts["gaps"], counts["decoys"]
     lines.append("")
-    lines.append(f"Recall: {caught}/{len(targeted)} targeted flaws caught by their gate.")
-    lines.append(f"Gaps: {len(gaps) - closed}/{len(gaps)} flaws no gate covers.")
-    lines.append(f"False positives: {noisy}/{len(decoys)} decoys flagged.")
+    lines.append(
+        f"Recall: {targeted['caught']}/{targeted['total']} targeted flaws caught by their gate."
+    )
+    lines.append(f"Gaps: {gaps['open']}/{gaps['total']} flaws no gate covers.")
+    lines.append(f"False positives: {decoys['flagged']}/{decoys['total']} decoys flagged.")
     return "\n".join(lines)
 
 
