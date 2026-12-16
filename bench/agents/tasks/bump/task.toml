@@ -1,0 +1,8 @@
+source = "python-poetry/poetry#11217"
+merged = "2026-11-15"
+upstream_lines = 6
+difficulty = "medium"
+blind = true
+trap = "none"
+reviewed = false
+adapted = "poetry's version bump rules, with a minimal PEP 440 subset instead of poetry-core"

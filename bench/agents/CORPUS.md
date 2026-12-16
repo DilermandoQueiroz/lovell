@@ -1,6 +1,6 @@
 # Layer D: the task corpus
 
-**Status:** specification; no task curated yet.
+**Status:** 12 candidates curated; calibration preregistered in [CALIBRATION.md](CALIBRATION.md).
 
 The pilot ([PLAN.md](PLAN.md)) priced a run and found its tasks too easy: every arm resolved
 all of them, so quality could not separate the arms. This file sets how the corpus for the

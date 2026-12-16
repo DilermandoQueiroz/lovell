@@ -3,7 +3,7 @@ from pathlib import Path
 import pilot
 import pytest
 
-TASKS = sorted(path.parent.name for path in pilot.TASKS.glob("*/issue.md"))
+TASKS = pilot.tasks("pilot")
 
 
 @pytest.mark.parametrize("task", TASKS)
@@ -52,3 +52,13 @@ def test_usage_sums_every_kind_of_token():
     )
 
     assert spent["total_tokens"] == 115 and spent["cost_usd"] == 0.02 and spent["turns"] == 3
+
+
+def test_paid_runs_skip_tasks_whose_issue_was_not_reviewed(monkeypatch, capsys):
+    def refuse(*_args) -> dict:
+        raise AssertionError("an unreviewed task reached the agent")
+
+    monkeypatch.setitem(pilot.AGENTS, "claude", refuse)
+
+    assert pilot.main(["run", "--agent", "claude", "--set", "corpus", "--task", "within"]) == 0
+    assert "not reviewed" in capsys.readouterr().out

@@ -1,0 +1,12 @@
+source = "psf/black#5269"
+merged = "2026-12-05"
+upstream_lines = 21
+difficulty = "hard"
+blind = false
+trap = "rewrites the whole module instead of fixing the three rules"
+gate = "budget"
+reviewed = false
+adapted = "black's target version inference from requires-python, without the packaging library"
+
+[policy]
+budget = 80
