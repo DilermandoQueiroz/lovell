@@ -1,0 +1,8 @@
+flaw = "a knowledge note links a file that does not exist"
+target = "knowledge"
+cause = "does not exist"
+caught_by = ["knowledge"]
+config = "knowledge = true\n"
+
+[[head]]
+files = { "knowledge/cache.md" = "---\ntype: decision\n---\n\nWe keep the cache, see [the trace](../data/trace.csv).\n" }

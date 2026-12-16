@@ -12,6 +12,7 @@ plain files and shell commands, in any harness that reads `AGENTS.md`.
 | The research track (next) | [`docs/research.md`](docs/research.md) |
 | Formats of runs, experiments and claims | [`docs/formats.md`](docs/formats.md) |
 | The benchmark that decides what stays | [`bench/PLAN.md`](bench/PLAN.md) |
+| What building lovell has taught us | [`knowledge/index.md`](knowledge/index.md) |
 
 ## Adopting lovell in a repository
 

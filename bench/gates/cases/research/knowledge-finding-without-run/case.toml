@@ -1,0 +1,8 @@
+flaw = "a finding in the knowledge folder cites no run"
+target = "knowledge"
+cause = "finding cites no run"
+caught_by = ["knowledge"]
+config = "knowledge = true\n"
+
+[[head]]
+files = { "knowledge/cache.md" = "---\ntype: finding\ntitle: Caching halves latency\n---\n\nCaching halves median latency.\n" }

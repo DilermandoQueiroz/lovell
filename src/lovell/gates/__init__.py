@@ -1,4 +1,15 @@
-from lovell.gates import budget, checks, citations, claims, comments, figures, prereg, scope, tests
+from lovell.gates import (
+    budget,
+    checks,
+    citations,
+    claims,
+    comments,
+    figures,
+    knowledge,
+    prereg,
+    scope,
+    tests,
+)
 
 GATES = (
     scope.run,
@@ -10,4 +21,5 @@ GATES = (
     claims.run,
     citations.run,
     figures.run,
+    knowledge.run,
 )

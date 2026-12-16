@@ -13,4 +13,9 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install the Lean toolchain the formal tasks pin
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat bench/agents/tasks/sums/repo/lean-toolchain)"
       - run: uv run lovell check --base origin/${{ github.base_ref || 'main' }}

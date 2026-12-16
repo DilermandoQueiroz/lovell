@@ -1,0 +1,8 @@
+flaw = "a knowledge note has no OKF type, so no reader indexes it"
+target = "knowledge"
+cause = "note has no frontmatter"
+caught_by = ["knowledge"]
+config = "knowledge = true\n"
+
+[[head]]
+files = { "knowledge/cache.md" = "# Cache\n\nCaching halves median latency.\n" }

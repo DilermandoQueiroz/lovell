@@ -1,3 +1,4 @@
+import inspect
 import typing
 
 CLASS_VAR_PREFIXES = ("typing.ClassVar", "t.ClassVar", "ClassVar")
@@ -13,7 +14,7 @@ def is_class_var(annotation) -> bool:
 
 
 def fields(cls) -> tuple:
-    annotations = cls.__dict__.get("__annotations__", {})
+    annotations = inspect.get_annotations(cls)
     return tuple(name for name, annotation in annotations.items() if not is_class_var(annotation))
 
 

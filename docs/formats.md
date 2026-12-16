@@ -1,6 +1,6 @@
 # Research formats
 
-The files that `lovell run` and the `prereg`, `claims`, `citations` and `figures` gates read
+The files that `lovell run` and the `prereg`, `claims`, `citations`, `figures` and `knowledge` gates read
 and write. They are plain files, committed with the code, so any agent can produce them by
 hand. `unmeasured`
 
@@ -122,6 +122,37 @@ the run ids the figure plots. `experiment` is optional; when present, every run 
 a record of that experiment. Leave it out for a figure that compares experiments.
 `unmeasured`
 
+## Knowledge
+
+`knowledge/` holds what a project has learned, as an
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
+bundle (v0.3): one Markdown file per concept, with YAML frontmatter whose only required key
+is `type`. `index.md` and `log.md` are reserved and need no frontmatter. Any OKF reader can
+read the folder; lovell adds no key of its own. `unmeasured`
+
+```markdown
+---
+type: finding
+title: Caching halves median latency
+sources:
+  - id: run-a
+    resource: ../runs/20261214T210501Z-3f2a1c.json
+---
+
+On the replay trace, caching cut median latency from 41 ms to 20 ms.[^run-a]
+```
+
+`type` is free. lovell reads one value: a `finding` states a result, so it cites the runs
+behind it. A note that records a dead end or a decision chooses its own type and links its
+evidence the same way. Paths follow OKF: a leading `/` starts at `knowledge/`, anything else
+at the note's directory, so a run record is `../runs/<id>.json` from the top of the folder.
+
+`knowledge/log.md` lists what happened, newest date first under `## YYYY-MM-DD` headings.
+Entries are added, never rewritten.
+
+The gate reads `type` and each `sources` entry's `resource` from the frontmatter in block
+style, as above. A source written in flow style (`[{resource: …}]`) is not seen.
+
 ## Gates
 
 All three are off by default and enabled in `lovell.toml` with `prereg = true`,
@@ -161,5 +192,16 @@ repository without `paper/figures/` passes:
 - Every sidecar is valid JSON with exactly `script` and `runs`.
 - `script` exists in the working tree.
 - `runs` is not empty, and every run has a record with `clean` true and `exit_code` 0.
+
+`knowledge`, every note is findable and traces to what it cites, enabled with
+`knowledge = true`; a repository without `knowledge/` passes: `unmeasured`
+
+- Every `.md` under `knowledge/`, except `index.md`, `log.md` and paths starting with `.`,
+  starts with frontmatter that has a non-empty `type`.
+- Every `sources` resource and every Markdown link without a URL scheme resolves to a file
+  or directory inside the repository.
+- Every run record a note cites or links has `clean` true and `exit_code` 0.
+- A note of type `finding` cites at least one run record in `sources`.
+- A `log.md` under `knowledge/` loses no line in the change.
 
 Failures use the usual line, `path:line gate: cause → fix`.
