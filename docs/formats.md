@@ -11,7 +11,7 @@ hand. `unmeasured`
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "id": "20261214T210501Z-3f2a1c",
   "experiment": "cache-speedup",
   "command": "python experiments/cache-speedup/run.py",
@@ -21,13 +21,14 @@ hand. `unmeasured`
   "prediction": "9f86d081884c…",
   "exit_code": 0,
   "started": "2026-12-14T21:05:01Z",
-  "seconds": 12.84
+  "seconds": 12.84,
+  "metrics": {"speedup": 34.2}
 }
 ```
 
 | Field | Meaning |
 |-------|---------|
-| `version` | Always `1` for this format. |
+| `version` | `2` for this format. Version `1` records, without `metrics`, still read as having none. |
 | `id` | UTC start time as `YYYYMMDDTHHMMSSZ`, a dash and 6 random hex digits. The file name. |
 | `experiment` | The experiment's directory name under `experiments/`, or `null`. |
 | `command` | The command as one shell-quoted string. |
@@ -38,6 +39,12 @@ hand. `unmeasured`
 | `exit_code` | The command's exit code. |
 | `started` | UTC start time, ISO 8601 with a `Z`. |
 | `seconds` | Wall time of the command. |
+| `metrics` | What the run measured: metric name to finite number, `{}` when the command wrote none. |
+
+`lovell run` passes the command a path that does not exist yet as `LOVELL_METRICS`. The command
+writes its results there as one JSON object of metric names to numbers. When the file is not
+valid JSON or holds a value that is not a finite number, the record is still written, with
+`metrics` empty, and `lovell run` exits 2: a run is never lost, and a claim cannot rest on it.
 
 An experiment name matches `[A-Za-z0-9._-]+` and is not `.` or `..`.
 
@@ -70,7 +77,13 @@ id = "cache-speedup"
 text = "Caching cuts median latency by 34% (3 seeds)."
 experiment = "cache-speedup"
 runs = ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07", "20261214T211533Z-0c44de"]
+metric = "speedup"
+value = 34
 ```
+
+`metric` names a key of the runs' `metrics`, and `value` is the number the paper states: the
+mean of that metric over the cited runs, rounded to the digits `value` is written with (`34`
+to units, `34.0` to tenths).
 
 A claim id matches `[A-Za-z0-9._-]+`. The paper is every `.md`, `.tex` and `.typ` file under
 `paper/`; it cites a claim as `{claim:<id>}` or, in LaTeX, `\claim{<id>}`, an invisible marker
@@ -99,12 +112,15 @@ depth) has a sidecar next to it with the same stem, `<stem>.sources.json`:
 ```json
 {
   "script": "plots/latency.py",
-  "runs": ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07"]
+  "runs": ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07"],
+  "experiment": "cache"
 }
 ```
 
 `script` is the repository-relative path of the script that draws the figure. `runs` lists
-the run ids the figure plots. `unmeasured`
+the run ids the figure plots. `experiment` is optional; when present, every run in `runs` is
+a record of that experiment. Leave it out for a figure that compares experiments.
+`unmeasured`
 
 ## Gates
 
@@ -129,6 +145,8 @@ passes them.
   `exit_code` 0.
 - Every claim cites at least `seeds` runs (default 3) with distinct, non-null seeds.
   `unmeasured`
+- Every claim names a `metric` and a `value`, every run it cites recorded that metric, and
+  the mean over those runs is within half a unit of the last digit written in `value`.
 
 `citations`, every reference is in the library and resolvable: `unmeasured`
 

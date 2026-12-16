@@ -113,3 +113,57 @@ def test_a_copy_of_an_unchanged_comment_is_still_new(repo):
     [finding] = comments.run(read(repo, "HEAD"), Config(comments=True))
 
     assert finding.line == 2
+
+
+def test_excluded_paths_are_not_checked(repo):
+    write(repo, {"vendor/lib.py": "# vendored\n", "src/app.py": "x = 1  # why\n"})
+
+    [finding] = comments.run(read(repo), Config(comments=True, exclude=("vendor/",)))
+
+    assert finding.path == "src/app.py"
+
+
+def test_a_reworded_comment_and_a_rewrapped_docstring_are_not_new(repo):
+    commit(
+        repo,
+        {
+            "app.py": 'def f():\n    """One two three\n    four."""\n    # old words\n',
+            "inline.py": "x = 1  # why\n",
+        },
+    )
+    write(
+        repo,
+        {
+            "app.py": 'def f():\n    """One two\n    three four."""\n    # new words\n',
+            "inline.py": "x = 2  # because\n",
+        },
+    )
+
+    assert comments.run(read(repo, "HEAD"), Config(comments=True)) == []
+
+
+def test_a_comment_added_next_to_an_edited_one_is_new(repo):
+    commit(repo, {"app.py": "# old\nx = 1\n"})
+    write(repo, {"app.py": "# new\n# extra\nx = 1\n"})
+
+    [finding] = comments.run(read(repo, "HEAD"), Config(comments=True))
+
+    assert finding.line == 2
+
+
+def test_a_short_comment_grown_into_a_paragraph_is_new(repo):
+    commit(repo, {"app.py": "# sum\nx = 1\n"})
+    write(repo, {"app.py": "# sum the items\n# because callers\n# pass lists\nx = 1\n"})
+
+    findings = comments.run(read(repo, "HEAD"), Config(comments=True))
+
+    assert [finding.line for finding in findings] == [2, 3]
+
+
+def test_a_docstring_in_another_definition_is_new(repo):
+    commit(repo, {"app.py": 'def f():\n    """doc"""\n\n\ndef g():\n    pass\n'})
+    write(repo, {"app.py": 'def f():\n    pass\n\n\ndef g():\n    """doc"""\n'})
+
+    [finding] = comments.run(read(repo, "HEAD"), Config(comments=True))
+
+    assert (finding.cause, finding.line) == ("added docstring", 6)

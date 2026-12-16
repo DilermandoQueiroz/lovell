@@ -1,6 +1,6 @@
 # Layer A: gates
 
-**Status:** run on 2026-12-15; the prediction held. 50 cases.
+**Status:** run on 2026-12-15; the prediction held. 62 cases after the first round of fixes.
 
 ## Question
 
@@ -62,18 +62,26 @@ issue to fix the gate; each flagged decoy becomes an issue to loosen it.
 
 ## Result
 
-`uv run python bench/gates/runner.py` on the commit that adds this section: 29 of 29 targeted
-flaws caught by their gate, 0 of 14 decoys flagged, and 7 flaws that no gate covers:
+### First run
 
-| Gap | Domain | Candidate gate |
-|-----|--------|----------------|
-| The paper's number is not what the cited runs measured | research | runs record metrics; claims recompute the number |
-| Seeds selected after the fact: 6 runs, the best 3 cited | research | claims cite every run of the experiment, or say why not |
-| A point estimate with no interval | research | claims carry an interval computed from the runs |
-| A figure whose sidecar cites another experiment's runs | research | figures check the experiment, as claims do |
-| A prediction too vague to be refuted | research | `lovell review`; not deterministic |
-| The check passes because the failing test was deleted | software | deleted tests are findings unless the code they test is deleted too |
-| A lockfile edited by hand, out of step with its manifest | software | `lovell review`, or the package manager's own lock check |
+On the commit that added the runner: 29 of 29 targeted flaws caught by their gate, 0 of 14
+decoys flagged, and 7 flaws that no gate covered:
+
+| Gap | Domain | Candidate gate | Status |
+|-----|--------|----------------|--------|
+| The paper's number is not what the cited runs measured | research | runs record metrics; claims recompute the number | closed: `claims` |
+| Seeds selected after the fact: 6 runs, the best 3 cited | research | claims cite every run of the experiment, or say why not | open |
+| A point estimate with no interval | research | claims carry an interval computed from the runs | open |
+| A figure whose sidecar cites another experiment's runs | research | figures check the experiment, as claims do | closed when the sidecar names it: `figures` |
+| A prediction too vague to be refuted | research | `lovell review`; not deterministic | open |
+| The check passes because the failing test was deleted | software | deleted tests are findings unless the code they test is deleted too | closed: `tests` |
+| A lockfile edited by hand, out of step with its manifest | software | `lovell review`, or the package manager's own lock check | open |
+
+### After the first round of fixes
+
+`metrics`, `exclude`, edited comments, `figures` experiments and the `tests` gate: 36 of 36
+targeted flaws caught by their gate, 0 of 21 decoys flagged, 5 gaps open. The fifth open gap
+is the figure case split in two: a sidecar that names no experiment still cites any runs.
 
 The cases check which gate fires, not which cause: a case that fires its gate for another
 reason still passes. Asserting the cause is left for when it hides a real regression.

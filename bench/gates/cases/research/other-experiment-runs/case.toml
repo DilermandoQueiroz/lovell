@@ -7,13 +7,13 @@ config = "claims = true\n"
 files = { "experiments/cache/README.md" = "## Prediction\nCaching cuts latency by 30%.\n\n## Refuted if\nLess than 10% over 3 seeds.\n", "experiments/baseline/README.md" = "## Prediction\nThe uncached service answers in 120 ms.\n\n## Refuted if\nThe median is outside 100 to 140 ms over 3 seeds.\n" }
 
 [[head]]
-run = { experiment = "baseline", seed = 0, command = ["python3", "-c", "print(0.12)"] }
+run = { experiment = "baseline", seed = 0, command = ["python3", "-c", "import json, os; json.dump({'speedup': 12}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-run = { experiment = "baseline", seed = 1, command = ["python3", "-c", "print(0.11)"] }
+run = { experiment = "baseline", seed = 1, command = ["python3", "-c", "import json, os; json.dump({'speedup': 11}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-run = { experiment = "baseline", seed = 2, command = ["python3", "-c", "print(0.13)"] }
+run = { experiment = "baseline", seed = 2, command = ["python3", "-c", "import json, os; json.dump({'speedup': 13}, open(os.environ['LOVELL_METRICS'], 'w'))"] }
 
 [[head]]
-files = { "paper/claims.toml" = "[[claim]]\nid = \"speedup\"\ntext = \"Caching cuts latency by 12% (3 seeds).\"\nexperiment = \"cache\"\nruns = [\"{run:0}\", \"{run:1}\", \"{run:2}\"]\n", "paper/paper.md" = "Caching cuts latency by 12% {claim:speedup}.\n" }
+files = { "paper/claims.toml" = "[[claim]]\nid = \"speedup\"\ntext = \"Caching cuts latency by 12% (3 seeds).\"\nexperiment = \"cache\"\nruns = [\"{run:0}\", \"{run:1}\", \"{run:2}\"]\nmetric = \"speedup\"\nvalue = 12\n", "paper/paper.md" = "Caching cuts latency by 12% {claim:speedup}.\n" }

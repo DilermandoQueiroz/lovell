@@ -2,8 +2,10 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 from conftest import commit, git, write
@@ -45,7 +47,8 @@ def test_run_records_command_from_root_with_seed(repo, monkeypatch, capfd):
         exit_code=0,
         started=record.started,
         seconds=record.seconds,
-        version=1,
+        metrics={},
+        version=2,
     )
     assert record.started.endswith("Z")
     assert record.id[:16] == datetime.fromisoformat(record.started).strftime("%Y%m%dT%H%M%SZ")
@@ -120,6 +123,37 @@ def test_run_rejects_invalid_input(repo, monkeypatch, capsys, case):
     assert capsys.readouterr().err.startswith("lovell: ")
     assert not os.path.exists("runs")
     assert not os.path.exists("ran")
+
+
+def metrics_command(code):
+    return [sys.executable, "-c", f"import os; f = open(os.environ['LOVELL_METRICS'], 'w'); {code}"]
+
+
+def test_run_records_the_metrics_the_command_writes(repo):
+    command = metrics_command('f.write(\'{"loss": 0.25, "steps": 100}\')')
+
+    assert main(["run", "--", *command]) == 0
+
+    assert read_run(repo).metrics == {"loss": 0.25, "steps": 100}
+    assert not any(Path(tempfile.gettempdir()).glob("lovell-metrics-*"))
+
+
+@pytest.mark.parametrize(
+    ("code", "message"),
+    [
+        ("f.write('{')", "not valid JSON"),
+        ("f.write('[1]')", "a JSON object"),
+        ('f.write(\'{"loss": "low"}\')', "metric 'loss' is not a finite number"),
+        ("f.write('{\"loss\": NaN}')", "metric 'loss' is not a finite number"),
+    ],
+)
+def test_run_with_invalid_metrics_records_none_and_fails(repo, capsys, code, message):
+    assert main(["run", "--", *metrics_command(code)]) == 2
+
+    assert message in capsys.readouterr().err
+    record = read_run(repo)
+    assert record.metrics == {}
+    assert record.exit_code == 0
 
 
 def test_run_overhead_stays_under_100_ms(repo):

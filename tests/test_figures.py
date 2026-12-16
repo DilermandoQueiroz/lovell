@@ -19,8 +19,8 @@ def check(repo, enabled=True):
     return figures.run(diff.read(repo, "main"), Config(figures=enabled))
 
 
-def sources(script=SCRIPT, runs=(RUN.id,)):
-    return json.dumps({"script": script, "runs": list(runs)})
+def sources(script=SCRIPT, runs=(RUN.id,), **extra):
+    return json.dumps({"script": script, "runs": list(runs), **extra})
 
 
 @pytest.fixture
@@ -73,6 +73,9 @@ def test_sidecar_without_figure(figure):
         (sources(script="/plots/latency.py"), "'script'"),
         (sources(script="../latency.py"), "'script'"),
         (sources(runs=["latest"]), "'runs'"),
+        (sources(experiment="../cache"), "'experiment'"),
+        (sources(experiment=1), "'experiment'"),
+        (sources(owner="me"), "expected the fields"),
         (sources(script="plots/missing.py"), "does not exist"),
         (sources(runs=[]), "no runs"),
         (sources(runs=["20261214T210501Z-00000f"]), "no such record"),
@@ -96,3 +99,17 @@ def test_unusable_run(figure, overrides, cause):
     [finding] = check(figure)
     assert finding.path == SIDECAR
     assert cause in finding.cause
+
+
+def test_sidecar_naming_the_runs_experiment_passes(figure):
+    write(figure, {SIDECAR: sources(experiment=RUN.experiment)})
+
+    assert check(figure) == []
+
+
+def test_run_from_another_experiment(figure):
+    write(figure, {SIDECAR: sources(experiment="baseline")})
+
+    [finding] = check(figure)
+    assert finding.path == SIDECAR
+    assert f"run {RUN.id} is from experiment 'cache', not 'baseline'" == finding.cause

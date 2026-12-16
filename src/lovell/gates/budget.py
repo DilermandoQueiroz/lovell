@@ -2,6 +2,7 @@ from pathlib import PurePosixPath
 
 from lovell.config import Config
 from lovell.diff import Diff
+from lovell.gates.scope import excluded
 from lovell.report import Finding
 
 LOCKFILES = frozenset(
@@ -26,7 +27,7 @@ def run(diff: Diff, config: Config) -> list[Finding]:
     changed = sum(
         len(change.added) + change.removed
         for change in diff.files
-        if PurePosixPath(change.path).name not in LOCKFILES
+        if PurePosixPath(change.path).name not in LOCKFILES and not excluded(change.path, config)
     )
     if changed <= config.budget:
         return []

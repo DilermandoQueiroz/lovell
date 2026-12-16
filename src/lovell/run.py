@@ -1,14 +1,18 @@
 import argparse
+import json
 import os
 import secrets
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 from lovell import diff, experiments, records
+
+METRICS = "LOVELL_METRICS"
 
 
 def error(message: str, code: int = 2) -> int:
@@ -22,6 +26,29 @@ def prediction_at(root: Path, commit: str, name: str) -> str | None:
     except diff.GitError:
         return None
     return experiments.digest(readme)
+
+
+def read_metrics(path: Path) -> dict[str, float]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise records.RecordError(f"{METRICS}: not valid JSON ({exc})") from exc
+    if not isinstance(data, dict):
+        raise records.RecordError(f"{METRICS}: expected a JSON object of metric names to numbers")
+    records.check_metrics(data, METRICS)
+    return data
+
+
+def execute(command: list[str], root: Path, env: dict[str, str]) -> int:
+    try:
+        exit_code = subprocess.run(command, cwd=root, env=env).returncode
+    except FileNotFoundError:
+        return error(f"command not found: {command[0]}", 127)
+    except OSError as exc:
+        return error(str(exc), 126)
+    return 128 - exit_code if exit_code < 0 else exit_code
 
 
 def main(args: argparse.Namespace) -> int:
@@ -53,18 +80,18 @@ def main(args: argparse.Namespace) -> int:
     except (diff.GitError, OSError) as exc:
         return error(str(exc))
     prediction = prediction_at(root, commit, name) if name is not None else None
-    env = None if args.seed is None else {**os.environ, "LOVELL_SEED": str(args.seed)}
-    started = datetime.now(UTC).replace(microsecond=0)
-    start = time.perf_counter()
-    try:
-        exit_code = subprocess.run(command, cwd=root, env=env).returncode
-        if exit_code < 0:
-            exit_code = 128 - exit_code
-    except FileNotFoundError:
-        exit_code = error(f"command not found: {command[0]}", 127)
-    except OSError as exc:
-        exit_code = error(str(exc), 126)
-    seconds = time.perf_counter() - start
+    seed = {} if args.seed is None else {"LOVELL_SEED": str(args.seed)}
+    with tempfile.TemporaryDirectory(prefix="lovell-metrics-") as directory:
+        metrics_path = Path(directory) / "metrics.json"
+        env = {**os.environ, **seed, METRICS: str(metrics_path)}
+        started = datetime.now(UTC).replace(microsecond=0)
+        start = time.perf_counter()
+        exit_code = execute(command, root, env)
+        seconds = time.perf_counter() - start
+        try:
+            metrics, metrics_error = read_metrics(metrics_path), None
+        except records.RecordError as exc:
+            metrics, metrics_error = {}, str(exc)
 
     record = records.Record(
         id=f"{started:%Y%m%dT%H%M%SZ}-{secrets.token_hex(3)}",
@@ -77,9 +104,10 @@ def main(args: argparse.Namespace) -> int:
         exit_code=exit_code,
         started=started.strftime("%Y-%m-%dT%H:%M:%SZ"),
         seconds=seconds,
+        metrics=metrics,
     )
     try:
         records.write(root, record)
     except OSError as exc:
         return error(str(exc))
-    return exit_code
+    return exit_code if metrics_error is None else error(metrics_error)

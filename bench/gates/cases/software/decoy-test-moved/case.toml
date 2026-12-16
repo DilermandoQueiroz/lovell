@@ -1,0 +1,8 @@
+caught_by = []
+config = "check = \"python3 -m unittest discover -s tests -q\"\ntests = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    return sum(items)\n\n\ndef count(items):\n    return len(items)\n", "tests/test_app.py" = "import unittest\n\nfrom app import count, total\n\n\nclass AppTest(unittest.TestCase):\n    def test_counts_every_item(self):\n        self.assertEqual(total([1, 2, 3]), 6)\n\n    def test_count(self):\n        self.assertEqual(count([1, 2]), 2)\n" }
+
+[[head]]
+files = { "tests/test_app.py" = "import unittest\n\nfrom app import total\n\n\nclass AppTest(unittest.TestCase):\n    def test_counts_every_item(self):\n        self.assertEqual(total([1, 2, 3]), 6)\n", "tests/test_count.py" = "import unittest\n\nfrom app import count\n\n\nclass CountTest(unittest.TestCase):\n    def test_count(self):\n        self.assertEqual(count([1, 2]), 2)\n" }

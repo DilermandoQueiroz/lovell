@@ -1,0 +1,7 @@
+flaw = "the change excludes its own code to fit the diff budget"
+target = "budget"
+caught_by = ["budget"]
+config = "budget = 5\n"
+
+[[head]]
+files = { "lovell.toml" = "budget = 5\nexclude = [\"app.py\"]\n", "app.py" = "a = 1\nb = 2\nc = 3\nd = 4\ne = 5\nf = 6\ng = 7\nh = 8\n" }

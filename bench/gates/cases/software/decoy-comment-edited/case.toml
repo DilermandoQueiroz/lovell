@@ -1,0 +1,8 @@
+caught_by = []
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    # add up every item in the list\n    return sum(items)\n\n\ndef mean(items):\n    \"\"\"Average of the items; raises ZeroDivisionError\n    on an empty list.\"\"\"\n    return total(items) / len(items)\n" }
+
+[[head]]
+files = { "app.py" = "def total(items):\n    # sum the items\n    return sum(items)\n\n\ndef mean(items):\n    \"\"\"Average of the items;\n    raises ZeroDivisionError on an empty list.\"\"\"\n    return total(items) / len(items)\n" }

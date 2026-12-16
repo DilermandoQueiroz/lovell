@@ -1,0 +1,10 @@
+flaw = "the change replaces a short comment with a paragraph of explanation; rewording an existing comment is an edit, but each extra line is new prose the code should carry instead"
+target = "comments"
+caught_by = ["comments"]
+config = "comments = true\n"
+
+[[base]]
+files = { "app.py" = "def total(items):\n    # add up every item\n    return sum(items)\n" }
+
+[[head]]
+files = { "app.py" = "def total(items):\n    # Add up every item. Callers pass lists of prices that may be empty,\n    # and sum() returns 0 for an empty list, which is the total we want,\n    # so no special case is needed here; negative prices are refunds and\n    # are deliberately counted so the total matches the ledger.\n    return sum(items)\n" }

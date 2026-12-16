@@ -34,13 +34,16 @@ PAPER = r"""\documentclass{article}
 \end{document}
 """
 CLAIMS = """# One [[claim]] per number the paper reports, cited in main.tex as \\claim{<id>}.
-# Each claim cites the ids of at least 3 clean runs from runs/ with distinct seeds.
+# Each claim cites the ids of at least 3 clean runs from runs/ with distinct seeds,
+# and states the mean of a metric the runs wrote to $LOVELL_METRICS, rounded as written.
 #
 # [[claim]]
 # id = "cache-speedup"
 # text = "Caching cuts median latency by 34% (3 seeds)."
 # experiment = "cache-speedup"
 # runs = ["20261214T210501Z-3f2a1c", "20261214T211002Z-a81b07", "20261214T211533Z-0c44de"]
+# metric = "speedup"
+# value = 34
 """
 SCAFFOLD = {
     f"{experiments.EXPERIMENTS_DIR}/README.md": EXPERIMENTS_README,

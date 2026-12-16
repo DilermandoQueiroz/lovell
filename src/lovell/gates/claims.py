@@ -1,6 +1,7 @@
 import re
 import tomllib
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 
 from lovell import experiments, records
@@ -18,11 +19,25 @@ class Claim:
     id: str
     experiment: str
     runs: tuple[str, ...]
+    metric: str | None = None
+    value: Decimal | None = None
+
+
+def read_measure(entry: dict, claim_id: str) -> tuple[str | None, Decimal | None]:
+    metric = entry.get("metric")
+    value = entry.get("value")
+    if metric is None and value is None:
+        return None, None
+    if not isinstance(metric, str) or not metric:
+        raise ValueError(f"claim '{claim_id}' needs a metric name with its value")
+    if type(value) not in (int, Decimal) or not Decimal(value).is_finite():
+        raise ValueError(f"claim '{claim_id}' needs a finite number as the value of '{metric}'")
+    return metric, Decimal(value)
 
 
 def read_claims(root: Path) -> dict[str, Claim]:
     with (root / MANIFEST).open("rb") as file:
-        entries = tomllib.load(file).get("claim", [])
+        entries = tomllib.load(file, parse_float=Decimal).get("claim", [])
     if not isinstance(entries, list):
         raise ValueError("expected an array of [[claim]] tables")
     claims = {}
@@ -44,13 +59,34 @@ def read_claims(root: Path) -> dict[str, Claim]:
             isinstance(run, str) and records.ID_PATTERN.fullmatch(run) for run in runs
         ):
             raise ValueError(f"claim '{claim_id}' needs a list of valid run ids")
-        claims[claim_id] = Claim(claim_id, name, tuple(runs))
+        claims[claim_id] = Claim(claim_id, name, tuple(runs), *read_measure(entry, claim_id))
     return claims
+
+
+def check_value(claim: Claim, measured: list[float]) -> list[Finding]:
+    if claim.metric is None or claim.value is None:
+        cause = f"claim '{claim.id}' names no metric"
+        fix = "add the `metric` its runs record and the `value` the paper states"
+        return [Finding("claims", cause, fix, MANIFEST, 1)]
+    if not measured:
+        return []
+    mean = sum(map(Decimal, measured)) / len(measured)
+    tolerance = Decimal(5).scaleb(claim.value.as_tuple().exponent - 1)
+    if abs(mean - claim.value) <= tolerance:
+        return []
+    cause = (
+        f"claim '{claim.id}' states {claim.metric} = {claim.value}"
+        f" but its runs average {float(mean):.6g}"
+    )
+    fix = f"state the mean of the cited runs, rounded to the digits written in '{claim.id}'"
+    return [Finding("claims", cause, fix, MANIFEST, 1)]
 
 
 def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
     findings = []
     seeds = set()
+    measured = []
+    incomplete = False
     fix = f"cite a clean, successful run of '{claim.experiment}' for claim '{claim.id}'"
     for run_id in dict.fromkeys(claim.runs):
         path = records.relative_path(run_id)
@@ -58,6 +94,7 @@ def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
             record = records.read(root, run_id)
         except records.RecordError as error:
             findings.append(Finding("claims", str(error), fix, path, 1))
+            incomplete = True
             continue
         if record.seed is not None:
             seeds.add(record.seed)
@@ -68,6 +105,15 @@ def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
         if record.exit_code != 0:
             cause = f"run failed with exit code {record.exit_code}"
             findings.append(Finding("claims", cause, fix, path, 1))
+        if claim.metric in record.metrics:
+            measured.append(record.metrics[claim.metric])
+        elif claim.metric is not None:
+            incomplete = True
+            cause = f"run did not record metric '{claim.metric}'"
+            findings.append(
+                Finding("claims", cause, f"write it to $LOVELL_METRICS; {fix}", path, 1)
+            )
+    findings.extend(check_value(claim, [] if incomplete else measured))
     if len(seeds) < required:
         cause = f"claim '{claim.id}' has fewer than {required} distinct, non-null seeds"
         runs = f"cite {required} clean, successful runs of '{claim.experiment}'"

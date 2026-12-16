@@ -11,6 +11,10 @@ def in_scope(path: str, entry: str) -> bool:
     return fnmatchcase(path, entry)
 
 
+def excluded(path: str, config: Config) -> bool:
+    return any(in_scope(path, entry) for entry in config.exclude)
+
+
 def run(diff: Diff, config: Config) -> list[Finding]:
     if not config.scope:
         return []

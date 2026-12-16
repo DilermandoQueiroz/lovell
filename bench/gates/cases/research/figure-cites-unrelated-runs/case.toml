@@ -1,6 +1,6 @@
-flaw = "the figure plots the cache speedup but its sidecar cites baseline runs"
-target = "none"
-caught_by = []
+flaw = "the sidecar names the cache experiment but cites baseline runs"
+target = "figures"
+caught_by = ["figures"]
 config = "figures = true\n"
 
 [[base]]
@@ -13,4 +13,4 @@ run = { experiment = "baseline", seed = 0, command = ["python3", "-c", "print(12
 run = { experiment = "baseline", seed = 1, command = ["python3", "-c", "print(118)"] }
 
 [[head]]
-files = { "plots/speedup.py" = "print(\"cache speedup\")\n", "paper/figures/cache-speedup.png" = "png\n", "paper/figures/cache-speedup.sources.json" = "{\"script\": \"plots/speedup.py\", \"runs\": [\"{run:0}\", \"{run:1}\"]}\n" }
+files = { "plots/speedup.py" = "print(\"cache speedup\")\n", "paper/figures/cache-speedup.png" = "png\n", "paper/figures/cache-speedup.sources.json" = "{\"script\": \"plots/speedup.py\", \"runs\": [\"{run:0}\", \"{run:1}\"], \"experiment\": \"cache\"}\n" }
