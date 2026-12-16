@@ -24,6 +24,10 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     review.add_argument("--json", action="store_true", help="print the result as JSON")
     refs = commands.add_parser("refs", help="check online that the cited references exist")
     refs.add_argument("--json", action="store_true", help="print the result as JSON")
+    calibrate = commands.add_parser("calibrate", help="suggest budget and scope from history")
+    calibrate.add_argument("--last", type=int, default=30, help="commits to read (default: 30)")
+    calibrate.add_argument("--base", help="branch to read (default: the main branch)")
+    calibrate.add_argument("--json", action="store_true", help="print the result as JSON")
     return parser.parse_args(argv)
 
 

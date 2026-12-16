@@ -73,6 +73,12 @@ LaTeX `paper/`. The block carries the research rules only in research mode (`--r
 `lovell.toml` that enables a research gate), and `init` tells you to add `check` when
 `lovell.toml` has none. `unmeasured`
 
+`uvx lovell calibrate [--last N] [--base REF]` replays the policy on the last N (default 30)
+first-parent commits of the base branch, each against its first parent, and prints
+`gate: K of N recent commits would fail` for each gate that fails, then `budget = P`, the
+90th percentile of changed lines, and `scope = [...]`, the top-level paths touched. It skips
+`check` and the research gates, always exits 0 and takes `--json`.
+
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
 reaches the command as `LOVELL_SEED`; the exit code is the command's. The command writes its
