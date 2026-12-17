@@ -130,12 +130,30 @@ def test_research_init_writes_the_full_block(repo, capsys):
 def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(
     repo, capsys, gate
 ):
-    write(repo, {"lovell.toml": f"{gate} = true\n"})
+    write(repo, {"lovell.toml": f"comments = true\n{gate} = true\n"})
 
     main(["init"])
 
     agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
     assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
+
+
+def test_init_leaves_out_the_comments_rule_when_the_policy_turns_comments_off(repo, capsys):
+    write(repo, {"lovell.toml": "comments = false\n"})
+
+    main(["init"])
+
+    assert "no comments or docstrings" not in (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert main(["check"]) == 0
+
+
+def test_check_flags_a_block_left_stale_by_a_policy_change(repo, capsys):
+    main(["init"])
+    write(repo, {"lovell.toml": "comments = false\n"})
+    capsys.readouterr()
+
+    assert main(["check"]) == 1
+    assert "AGENTS.md:1 block: the lovell block is out of date" in capsys.readouterr().out
 
 
 def test_an_invalid_lovell_toml_is_an_error(repo, capsys):
@@ -179,3 +197,101 @@ def test_the_skill_is_the_block_with_frontmatter():
 
     assert {line.split(":")[0] for line in frontmatter.splitlines()} == {"name", "description"}
     assert body == FULL_BLOCK
+
+
+CI = """jobs:
+  test:
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: pip install -e .
+      - run: uvx lovell check
+      - name: Test
+        run: |
+          pytest -q
+          ruff check
+      - run: "npm run lint"
+"""
+
+
+def example_of(out: str) -> str:
+    return out.split("for example check = ")[1].splitlines()[0]
+
+
+def test_the_check_example_comes_from_ci_run_steps(repo, capsys):
+    write(repo, {".github/workflows/ci.yml": CI, "Makefile": "test:\n\tpytest\n"})
+
+    main(["init"])
+
+    assert example_of(capsys.readouterr().out) == '"pytest -q && ruff check && npm run lint"'
+
+
+@pytest.mark.parametrize(
+    ("files", "example"),
+    [
+        ({"package.json": '{"scripts": {"test": "jest"}}'}, "npm test"),
+        ({"package.json": '{"scripts": {"test": "x"}}', "pnpm-lock.yaml": ""}, "pnpm test"),
+        ({"package.json": '{"scripts": {"test": "x"}}', "yarn.lock": ""}, "yarn test"),
+        ({"package.json": '{"scripts": {}}', "Makefile": "test:\n\tgo test\n"}, "make test"),
+        ({"justfile": "test *args:\n  cargo test\n"}, "just test"),
+        ({"tox.ini": "[tox]\n", "pyproject.toml": "pytest"}, "tox"),
+    ],
+)
+def test_the_check_example_follows_the_project_tooling(repo, capsys, files, example):
+    write(repo, files)
+
+    main(["init"])
+
+    assert example_of(capsys.readouterr().out) == f'"{example}"'
+
+
+def test_a_claude_md_without_the_import_gets_a_warning_and_is_left_alone(repo, capsys):
+    write(repo, {"CLAUDE.md": "Our Claude rules.\n"})
+
+    main(["init"])
+
+    assert (repo / "CLAUDE.md").read_text(encoding="utf-8") == "Our Claude rules.\n"
+    assert (
+        "CLAUDE.md does not import AGENTS.md; Claude Code may not see the lovell block"
+        " → make its first line @AGENTS.md"
+    ) in capsys.readouterr().out
+
+
+def test_a_claude_md_that_imports_agents_md_gets_no_warning(repo, capsys):
+    write(repo, {"CLAUDE.md": "@AGENTS.md\n\nMore rules.\n"})
+
+    main(["init"])
+
+    assert "CLAUDE.md does not import" not in capsys.readouterr().out
+
+
+def test_other_agent_instruction_files_are_listed(repo, capsys):
+    write(repo, {".cursor/rules/style.mdc": "x\n", "GEMINI.md": "x\n", ".windsurfrules": "x\n"})
+
+    main(["init"])
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line for line in lines if "another agent instruction file" in line] == [
+        ".cursor/rules/: another agent instruction file; point it at AGENTS.md",
+        "GEMINI.md: another agent instruction file; point it at AGENTS.md",
+        ".windsurfrules: another agent instruction file; point it at AGENTS.md",
+    ]
+
+
+def test_init_writes_a_lovell_workflow(repo, capsys):
+    main(["init"])
+
+    workflow = (repo / ".github/workflows/lovell.yml").read_text(encoding="utf-8")
+    assert "fetch-depth: 0" in workflow
+    assert "astral-sh/setup-uv" in workflow
+    assert "run: uvx lovell check --base origin/${{ github.base_ref || 'main' }}" in workflow
+    assert "wrote .github/workflows/lovell.yml" in capsys.readouterr().out
+
+
+def test_a_workflow_that_already_runs_lovell_is_kept_and_none_is_added(repo, capsys):
+    write(repo, {".github/workflows/ci.yml": CI})
+
+    main(["init"])
+
+    assert [path.name for path in (repo / ".github/workflows").iterdir()] == ["ci.yml"]
+    assert (repo / ".github/workflows/ci.yml").read_text(encoding="utf-8") == CI

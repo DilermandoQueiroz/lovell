@@ -1,4 +1,5 @@
 from lovell.gates import (
+    block,
     budget,
     checks,
     citations,
@@ -22,4 +23,5 @@ GATES = (
     citations.run,
     figures.run,
     knowledge.run,
+    block.run,
 )

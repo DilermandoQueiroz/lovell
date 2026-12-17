@@ -68,6 +68,35 @@ def test_invalid_config_names_the_problem(text, message):
         parse(text)
 
 
+@pytest.mark.parametrize("pin", ["0", "0.3", "0.3.1"])
+def test_a_pin_the_running_version_starts_with_is_read(pin, monkeypatch):
+    monkeypatch.setattr("lovell.config.running_version", lambda: "0.3.1")
+
+    assert parse(f'lovell = "{pin}"\n'.encode()) == Config(lovell=pin)
+
+
+@pytest.mark.parametrize("pin", ["0.30", "0.3.2", "0.4", "1"])
+def test_a_pin_the_running_version_does_not_match_fails(pin, monkeypatch):
+    monkeypatch.setattr("lovell.config.running_version", lambda: "0.3.1")
+
+    message = f"pins lovell {pin}, running 0.3.1 → run uvx --from 'lovell=={pin}.*' lovell"
+    with pytest.raises(ConfigError, match=message):
+        parse(f'lovell = "{pin}"\n'.encode())
+
+
+@pytest.mark.parametrize("pin", ['"0.x"', '"v0.3"', '""', "0.3"])
+def test_a_malformed_pin_names_the_problem(pin):
+    with pytest.raises(ConfigError, match="'lovell' must be a version"):
+        parse(f"lovell = {pin}\n".encode())
+
+
+def test_a_newer_pin_wins_over_its_unknown_keys(monkeypatch):
+    monkeypatch.setattr("lovell.config.running_version", lambda: "0.3.1")
+
+    with pytest.raises(ConfigError, match="pins lovell 0.4"):
+        parse(b'future_gate = true\nlovell = "0.4"\n')
+
+
 def test_the_base_policy_wins_over_the_working_tree(repo):
     git(repo, "switch", "--quiet", "main")
     commit(repo, {"lovell.toml": "budget = 10\n"})

@@ -35,6 +35,17 @@ def test_a_config_error_exits_two(repo, capsys):
     assert "unknown key" in capsys.readouterr().err
 
 
+def test_a_pin_on_another_version_exits_two_with_the_upgrade(repo, capsys, monkeypatch):
+    monkeypatch.setattr("lovell.config.running_version", lambda: "0.3.1")
+    commit(repo, {"lovell.toml": 'lovell = "0.4"\nfuture_gate = true\n'})
+
+    assert main(["check", "--json"]) == 2
+    assert json.loads(capsys.readouterr().out)["error"] == (
+        "lovell.toml: pins lovell 0.4, running 0.3.1"
+        " → run uvx --from 'lovell==0.4.*' lovell check, or raise the pin"
+    )
+
+
 def test_an_unknown_base_exits_two(repo, capsys):
     assert main(["check", "--base", "nope"]) == 2
 

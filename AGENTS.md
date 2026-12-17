@@ -30,8 +30,9 @@ already has a rule, the project wins.
 ## Rules for this repository
 
 1. English only.
-2. A change to the principles, a gate or a role cites the benchmark result that justifies
-   it, or is marked `unmeasured`.
+2. A change to what agents read or what judges their work (the principles, the block, a
+   gate, a role) cites the benchmark result that justifies it, or is marked `unmeasured`.
+   Onboarding and tooling (install, `init`, upgrades, messages) need neither.
 3. Prefer deleting a rule to adding one.
 4. lovell is built under its own principles: a correction to an agent working here becomes a
    check in this repository first.

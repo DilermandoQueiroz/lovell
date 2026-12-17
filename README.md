@@ -48,6 +48,7 @@ comments = true
 | `knowledge` | Every note under `knowledge/` is an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) concept with a `type`, its in-repository links and sources resolve, a `finding` cites a clean, successful run, and `log.md` only gains entries. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
+| `lovell` | The lovell version to run, such as `"0.3"` (any 0.3.x) or `"0.3.1"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
 
 Then run it before opening a pull request:
 
@@ -59,14 +60,32 @@ It compares the working tree with the merge base, prints one line per failure as
 `path:line gate: cause → fix`, or `lovell check: ok`, and exits 0 on success, 1 on a failed
 gate and 2 on a configuration or git error. `--json` prints the same result for machines,
 with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
-pull request's target branch.
+pull request's target branch, and run the pinned version:
+
+```
+uvx --from 'lovell==0.3.*' lovell check --base origin/main
+```
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
 `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
 `--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
 LaTeX `paper/`. The block carries the research rules only in research mode (`--research`, or a
-`lovell.toml` that enables a research gate), and `init` tells you to add `check` when
-`lovell.toml` has none. `unmeasured`
+`lovell.toml` that enables a research gate), and the comments rule only when `comments` is on
+(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. Run `init` again
+after an upgrade: `check` reports a block in `AGENTS.md` that matches neither the base's
+`lovell.toml` nor the one the change proposes.
+
+`uvx lovell calibrate [--last N] [--base REF]` replays the policy on the last N (default 30)
+first-parent commits of the base branch, each against its first parent, and prints
+`gate: K of N recent commits would fail` for each gate that fails, then `budget = P`, the
+90th percentile of changed lines, and `scope = [...]`, the top-level paths touched. It skips
+`check` and the research gates, always exits 0 and takes `--json`.
+
+In a repository with its own conventions, `init` diagnoses and never overwrites. It suggests
+`check` from the CI `run:` steps, `package.json`, a `Makefile` or `justfile` `test` target,
+`tox.ini` or pytest; warns when `CLAUDE.md` does not import `AGENTS.md`; lists other agent
+instruction files (`.cursorrules`, `.cursor/rules/`, `GEMINI.md`, ...); and writes
+`.github/workflows/lovell.yml` only when no workflow mentions lovell.
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
