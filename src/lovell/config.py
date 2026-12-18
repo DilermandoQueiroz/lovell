@@ -12,6 +12,10 @@ class ConfigError(Exception):
     pass
 
 
+class PinError(ConfigError):
+    pass
+
+
 @dataclass(frozen=True)
 class Config:
     check: str | None = None
@@ -59,7 +63,7 @@ def check_pin(pin: object) -> None:
         raise ConfigError(f"{FILENAME}: 'lovell' must be a version such as \"0.3\"")
     running = running_version()
     if running.split(".")[: pin.count(".") + 1] != pin.split("."):
-        raise ConfigError(
+        raise PinError(
             f"{FILENAME}: pins lovell {pin}, running {running}"
             f" → run uvx --from 'lovell=={pin}.*' lovell check, or raise the pin"
         )

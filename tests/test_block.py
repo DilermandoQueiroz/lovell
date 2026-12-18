@@ -69,3 +69,18 @@ def test_a_block_that_matches_the_policy_the_change_proposes_passes(repo):
     )
 
     assert run(repo, Config(comments=True)) == []
+
+
+def test_a_change_that_moves_the_pin_leaves_its_block_to_the_version_it_pins(repo):
+    block = f"{START}\nthe next version's block\n{END}\n"
+    write(repo, {"lovell.toml": 'lovell = "999.0"\n', "AGENTS.md": block})
+
+    assert run(repo, Config()) == []
+
+
+def test_an_invalid_pin_does_not_hide_an_outdated_block(repo):
+    write(repo, {"lovell.toml": 'lovell = "next"\n', "AGENTS.md": f"{START}\nold\n{END}\n"})
+
+    assert run(repo, Config()) == [
+        "AGENTS.md:1 block: the lovell block is out of date → run uvx lovell init"
+    ]

@@ -13,7 +13,8 @@ BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
 RESEARCH_BLOCK = files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
 FULL_BLOCK = f"{BLOCK}\n{RESEARCH_BLOCK}"
 COMMENTS_RULE = "- Added code has no comments or docstrings; names and structure explain it.\n"
-POLICY = "comments = true\n"
+PIN = ".".join(config.running_version().split(".")[:2])
+POLICY = f'lovell = "{PIN}"\ncomments = true\n'
 RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\nfigures = true\n"
 EXPERIMENTS_README = """# Experiments
 
@@ -49,7 +50,7 @@ CLAIMS = """# One [[claim]] per number the paper reports, cited in main.tex as \
 # value = 34
 """
 WORKFLOWS = ".github/workflows"
-WORKFLOW = """name: lovell
+WORKFLOW = r"""name: lovell
 
 on:
   pull_request:
@@ -64,7 +65,13 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uvx lovell check --base origin/${{ github.base_ref || 'main' }}
+      - name: Run the lovell version the base pins
+        env:
+          BASE: origin/${{ github.base_ref || 'main' }}
+        run: |
+          pin="$( (git show "$BASE:lovell.toml" 2>/dev/null || cat lovell.toml) |
+            sed -n "s/^lovell *= *[\"']\([0-9.]*\)[\"'].*/\1/p")"
+          uvx --from "lovell${pin:+==$pin.*}" lovell check --base "$BASE"
 """
 AGENT_FILES = (
     ".cursorrules",
@@ -276,6 +283,8 @@ def main(args: argparse.Namespace) -> int:
     if args.research:
         for name, content in SCAFFOLD.items():
             create(root, name, content)
+    if policy is not None and policy.lovell is None:
+        print(f'{config.FILENAME} pins no version; add lovell = "{PIN}"')
     if policy is None or policy.check is None:
         suggest_check(root)
     return 0

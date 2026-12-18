@@ -1,15 +1,19 @@
+import os
+import subprocess
 import tomllib
 from pathlib import Path
 
 import pytest
-from conftest import git, write
+from conftest import commit, git, write
 from test_lightness import CONTEXT_TOKEN_BUDGET, TOKENS_PER_WORD
 
 from lovell.cli import main
+from lovell.config import running_version
 from lovell.diff import read
 from lovell.init import BLOCK, END, FULL_BLOCK, START
 
 ROOT = Path(__file__).parent.parent
+PIN = ".".join(running_version().split(".")[:2])
 
 
 @pytest.fixture
@@ -28,7 +32,10 @@ def block_of(text: str) -> str:
 def test_a_fresh_repository_gets_config_block_and_claude_md(repo, capsys):
     assert main(["init"]) == 0
 
-    assert tomllib.loads((repo / "lovell.toml").read_text(encoding="utf-8")) == {"comments": True}
+    assert tomllib.loads((repo / "lovell.toml").read_text(encoding="utf-8")) == {
+        "lovell": PIN,
+        "comments": True,
+    }
     assert (repo / "AGENTS.md").read_text(encoding="utf-8") == f"{START}\n{BLOCK}{END}\n"
     assert (repo / "CLAUDE.md").read_text(encoding="utf-8") == "@AGENTS.md\n"
 
@@ -76,6 +83,7 @@ def test_research_enables_the_gates_and_scaffolds_experiments_and_paper(repo, ca
 
     settings = tomllib.loads((repo / "lovell.toml").read_text(encoding="utf-8"))
     assert settings == {
+        "lovell": PIN,
         "comments": True,
         "prereg": True,
         "claims": True,
@@ -284,7 +292,7 @@ def test_init_writes_a_lovell_workflow(repo, capsys):
     workflow = (repo / ".github/workflows/lovell.yml").read_text(encoding="utf-8")
     assert "fetch-depth: 0" in workflow
     assert "astral-sh/setup-uv" in workflow
-    assert "run: uvx lovell check --base origin/${{ github.base_ref || 'main' }}" in workflow
+    assert "BASE: origin/${{ github.base_ref || 'main' }}" in workflow
     assert "wrote .github/workflows/lovell.yml" in capsys.readouterr().out
 
 
@@ -295,3 +303,52 @@ def test_a_workflow_that_already_runs_lovell_is_kept_and_none_is_added(repo, cap
 
     assert [path.name for path in (repo / ".github/workflows").iterdir()] == ["ci.yml"]
     assert (repo / ".github/workflows/ci.yml").read_text(encoding="utf-8") == CI
+
+
+def workflow_command(repo: Path, base: str) -> str:
+    workflow = (repo / ".github/workflows/lovell.yml").read_text(encoding="utf-8")
+    script = workflow.split("run: |\n", 1)[1]
+    write(repo, {"bin/uvx": "#!/bin/sh\nprintf '%s\\n' \"$*\"\n"})
+    (repo / "bin/uvx").chmod(0o755)
+    env = {**os.environ, "BASE": base, "PATH": f"{repo / 'bin'}:{os.environ['PATH']}"}
+    result = subprocess.run(
+        ["bash", "-e", "-c", script], cwd=repo, env=env, capture_output=True, text=True, check=True
+    )
+    return result.stdout.strip()
+
+
+def test_the_workflow_runs_the_version_the_adopting_change_pins(repo, capsys):
+    main(["init"])
+
+    assert workflow_command(repo, "main") == f"--from lovell=={PIN}.* lovell check --base main"
+
+
+def test_the_workflow_runs_the_version_the_base_pins(repo, capsys):
+    main(["init"])
+    commit(repo, {"lovell.toml": 'lovell = "0.3"\n'})
+    write(repo, {"lovell.toml": 'lovell = "0.4"\n'})
+
+    assert workflow_command(repo, "work") == "--from lovell==0.3.* lovell check --base work"
+
+
+def test_the_workflow_runs_the_latest_version_without_a_pin(repo, capsys):
+    main(["init"])
+    write(repo, {"lovell.toml": "comments = true\n"})
+
+    assert workflow_command(repo, "main") == "--from lovell lovell check --base main"
+
+
+def test_an_existing_policy_without_a_pin_gets_a_hint(repo, capsys):
+    write(repo, {"lovell.toml": "comments = true\n"})
+
+    main(["init"])
+
+    assert f'lovell.toml pins no version; add lovell = "{PIN}"' in capsys.readouterr().out
+
+
+def test_an_existing_policy_with_a_pin_gets_no_hint(repo, capsys):
+    write(repo, {"lovell.toml": f'lovell = "{PIN}"\n'})
+
+    main(["init"])
+
+    assert "pins no version" not in capsys.readouterr().out

@@ -60,20 +60,25 @@ It compares the working tree with the merge base, prints one line per failure as
 `path:line gate: cause → fix`, or `lovell check: ok`, and exits 0 on success, 1 on a failed
 gate and 2 on a configuration or git error. `--json` prints the same result for machines,
 with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
-pull request's target branch, and run the pinned version:
+pull request's target branch, and run the version the base pins, as the workflow `init` writes
+does:
 
 ```
 uvx --from 'lovell==0.3.*' lovell check --base origin/main
 ```
 
-`uvx lovell init` adds lovell to a repository: a `lovell.toml`, the lovell block in
-`AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
+`uvx lovell init` adds lovell to a repository: a `lovell.toml` that pins the running version, the
+lovell block in `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
 `--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
 LaTeX `paper/`. The block carries the research rules only in research mode (`--research`, or a
 `lovell.toml` that enables a research gate), and the comments rule only when `comments` is on
-(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. Run `init` again
-after an upgrade: `check` reports a block in `AGENTS.md` that matches neither the base's
-`lovell.toml` nor the one the change proposes.
+(`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none. `check`
+reports a block in `AGENTS.md` that matches neither the base's `lovell.toml` nor the one the
+change proposes.
+
+To upgrade, raise `lovell` in `lovell.toml` and run `uvx lovell@latest init` in the same pull
+request. The version the base pins checks that pull request and leaves the block to the new one,
+which takes over once it is merged.
 
 `uvx lovell calibrate [--last N] [--base REF]` replays the policy on the last N (default 30)
 first-parent commits of the base branch, each against its first parent, and prints
