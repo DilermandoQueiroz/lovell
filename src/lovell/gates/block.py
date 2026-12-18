@@ -1,5 +1,5 @@
 from lovell import config
-from lovell.config import Config
+from lovell.config import Config, PinError
 from lovell.diff import Diff
 from lovell.init import END, START, render_block
 from lovell.report import Finding
@@ -13,6 +13,8 @@ def proposed_policy(diff: Diff) -> Config | None:
         return None
     try:
         return config.parse(path.read_bytes())
+    except PinError:
+        raise
     except config.ConfigError:
         return None
 
@@ -29,7 +31,10 @@ def run(diff: Diff, config: Config) -> list[Finding]:
     end = text.find(END, start)
     if end == -1:
         return [Finding("block", f"{START} has no {END}", f"add {END}", AGENTS, line)]
-    policies = [config, proposed_policy(diff)]
+    try:
+        policies = [config, proposed_policy(diff)]
+    except PinError:
+        return []
     current = {f"\n{render_block(policy)}" for policy in policies if policy is not None}
     if text[start + len(START) : end] in current:
         return []
