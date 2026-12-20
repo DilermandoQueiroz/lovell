@@ -41,6 +41,9 @@ A tier starts when the one below it has run, so each result shapes the next: a g
 A becomes a gate before E measures lovell, and a gate that only adds friction in B leaves
 before any tokens are spent on it.
 
+Readable papers (#33) are measured across layers A to E without human readers, in
+[`readability/PLAN.md`](readability/PLAN.md).
+
 ## Rules
 
 1. Each layer is preregistered in its own `PLAN.md`: question, cases, prediction and what
