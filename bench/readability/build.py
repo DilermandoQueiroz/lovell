@@ -152,9 +152,9 @@ def scale(number: str, factor: float) -> str:
     value = Decimal(whole.replace(",", "") + "." + (decimals or "0"))
     ratio = Decimal(str(factor))
     if percent:
-        hundred = Decimal(100)
-        value = max(Decimal(0), hundred - (hundred - (-value if sign == "-" else value)) * ratio)
-        sign = ""
+        share = value / 100
+        odds = ratio * share
+        value = 100 * odds / (odds + 1 - share)
     else:
         value *= ratio
     scaled = value.quantize(places, rounding=ROUND_HALF_UP)
