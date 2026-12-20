@@ -1,0 +1,35 @@
+\section{Introduction}
+
+A linear probe is a logistic regression classifier trained on the frozen representations of a model. Probes are often used to ask what a representation encodes. However, a high accuracy alone says little, since a probe with many parameters can memorise its labels. This note describes a simple fix and shows that it changes which layer looks best.
+
+\section{Method}
+
+A control task gives every word type a random label, so it can only be solved by memorising word types. We pair each linguistic task with a control task of the same size. The selectivity of a probe is its accuracy on the real task minus its accuracy on the control task. A probe with high selectivity therefore reflects the representation rather than its own capacity.
+
+We probe three layers of one model, i.e. ELMo, on part-of-speech tagging from the Penn Treebank. Every probe is trained for 1,000 steps with a learning rate of $\eta = 0.5$. We compare the linear probe with MLP-2, a probe with two hidden layers. The control task uses the same 45 labels as the real task.
+
+\section{Results}
+
+\begin{table}
+\centering
+\caption{Accuracy of the linear probe on part-of-speech tagging and on the control task.}
+\begin{tabular}{lccc}
+\hline
+Representation & Dim & Accuracy & Control \\
+\hline
+ELMo layer 0 & 512 & 93.1 & 75.4 \\
+ELMo layer 1 & 1024 & 97.3 & 73.8 \\
+ELMo layer 2 & 1024 & 96.1 & 70.2 \\
+\hline
+\end{tabular}
+\end{table}
+
+Figure 1: Accuracy of the linear probe and of MLP-2 for each layer of ELMo.
+
+The linear probe reaches 97.3 accuracy on layer 1 of ELMo, against 73.8 on the control task. Its selectivity on that layer is 23.5, which is large for a probe of this size. For example, MLP-2 reaches nearly the same accuracy but a selectivity of only 5.0. This suggests that MLP-2 memorises much of what it predicts.
+
+The ranking of layers also changes. By accuracy, layer 1 is best; by selectivity, layer 2 is best with 25.9. Many earlier comparisons of layers therefore depend on the probe as much as on the model.
+
+\section{Discussion}
+
+Selectivity is cheap to compute and important to report. It needs one extra training run per probe, roughly 12.5\% more compute. It does not say why a representation encodes a property. We recommend that every probing paper report the control task next to the real one.
