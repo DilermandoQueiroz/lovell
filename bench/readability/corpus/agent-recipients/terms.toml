@@ -1,0 +1,19 @@
+[[term]]
+name = "numbered aliases"
+definition = "An export rule that replaces the first distinct address in each run with EMAIL_1, the next with EMAIL_2, and so on, reusing a number when the same address appears again."
+avoid = ["address tokens", "masked handles"]
+
+[[term]]
+name = "permitted correction"
+definition = "A replay in which a wrong destination is replaced by an address that the request permits, with everything else held fixed."
+avoid = ["repaired send", "fixed recipient"]
+
+[[term]]
+name = "trusted adapter"
+definition = "A component that resolves the intended recipients from the request independently of the agent and records their relationship to the committed destination."
+avoid = ["verification proxy", "guard service"]
+
+[[term]]
+name = "receipt"
+definition = "The record issued by the trusted adapter that compares permitted alias slots with the destination the tool committed."
+avoid = ["delivery proof", "send certificate"]
