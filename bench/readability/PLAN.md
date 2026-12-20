@@ -27,9 +27,10 @@ Five texts known for clear technical writing, chosen by these rules, fixed befor
 2. A research text with defined terms and at least three reported numbers.
 3. 2,000 to 6,000 words.
 4. Different authors.
+5. At least one table with three or more columns, which D5 and K3 need.
 
 Candidates are articles of the journal Distill, which publishes under CC-BY 4.0. Each is
-converted with pandoc to plain LaTeX in `corpus/<id>/paper.tex`; figures are replaced by
+converted with pandoc to plain LaTeX in `corpus/<id>/original.tex`; figures are replaced by
 their captions, tables are kept.
 
 Each reference also gets, written before any reader sees it:
@@ -41,9 +42,9 @@ Each reference also gets, written before any reader sees it:
 ### Disguise
 
 A strong model may know a famous article. Each reference is disguised before use: named
-methods, datasets and models get new names, and every number is scaled by one fixed factor
-per reference, with `key.toml` changed to match. A closed-book run then asks the reader
-every question with no text; a question it answers right in 2 of 3 tries is dropped.
+methods, datasets and models get new names, with `terms.toml` and `key.toml` changed to
+match. A closed-book run then asks the reader every question with no text; a question it
+answers right in 2 of 3 tries is dropped.
 
 ### Degradations
 
@@ -136,3 +137,7 @@ the change is logged here first.
 ## Changes
 
 - 2026-12-20: the references were converted to LaTeX with a small Python script on the standard library's `html.parser`, plus hand editing, instead of pandoc, because pandoc was not available on the machine that built the corpus.
+- 2026-12-20: only two Distill articles met the rules, so three references are CC-BY arXiv papers.
+- 2026-12-20: the disguise no longer scales numbers. On the corpus, most values are bounded metrics such as accuracy, SSIM, NDCG and R², often written without a unit, and the texts state differences and ratios between them. Scaling pushed values past their maximum and made those statements false, which would itself hurt readability. The renames and the closed-book check remain.
+- 2026-12-20: rule 5 was added, a table with three or more columns, after a reference without one could not be degraded by D5.
+- 2026-12-20: K2's synonym table gained ten common words, since one plain-language reference held only seven of the first list.

@@ -64,6 +64,16 @@ SYNONYMS = {
     "consider": "examine",
     "understand": "comprehend",
     "examples": "instances",
+    "observed": "seen",
+    "missing": "absent",
+    "used": "employed",
+    "independent": "separate",
+    "primary": "main",
+    "consecutive": "successive",
+    "recorded": "captured",
+    "evaluated": "assessed",
+    "advantage": "benefit",
+    "initial": "starting",
 }
 
 
