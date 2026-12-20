@@ -59,37 +59,34 @@ def test_sentences_keep_math_decimals_and_abbreviations_whole():
     ]
 
 
-def test_scale_keeps_decimal_places_separators_and_percent():
-    assert build.scale("97.3", 1.2) == "116.8"
-    assert build.scale("5.0", 1.2) == "6.0"
-    assert build.scale("1,000", 1.2) == "1,200"
+def test_renames_apply_longest_key_first_and_whole_words_only():
+    reference = build.Reference(
+        id="r",
+        original="",
+        terms=[],
+        key=[],
+        renames={"Wan": "Ost", "Wan-Move": "Ost-Glide", "Wan-Move-14B-480P": "Ost-Glide-L"},
+    )
+    change = build.disguiser(reference)
+    text = "Wan-Move-14B-480P beats Wan-Move, which extends Wan; Wanda stays."
+    assert change(text) == "Ost-Glide-L beats Ost-Glide, which extends Ost; Wanda stays."
 
 
-def test_scale_multiplies_the_odds_of_a_percent_and_keeps_0_and_100():
-    assert build.scale("97.3%", 1.2) == "97.7%"
-    assert build.scale("97.3\\%", 1.2) == "97.7\\%"
-    assert build.scale("12.5%", 1.2) == "14.6%"
-    assert build.scale("42.0%", 1.2) == "46.5%"
-    assert build.scale("42%", 1.2) == "46%"
-    assert build.scale("0%", 1.2) == "0%"
-    assert build.scale("100%", 1.2) == "100%"
-
-
-def test_disguise_renames_and_scales_text_terms_and_key_together(files):
+def test_disguise_renames_text_terms_and_key_together_and_keeps_numbers(files):
     text = files["reference.tex"]
     terms = tomllib.loads(files["terms.toml"])["term"]
     key = tomllib.loads(files["key.toml"])["question"]
     everything = text + files["terms.toml"] + files["key.toml"]
-    for old in ("ELMo", "Penn Treebank", "MLP-2", "97.3", "73.8", "23.5", "12.5\\%"):
+    for old in ("ELMo", "Penn Treebank", "MLP-2"):
         assert old not in everything
-    assert "Tarnet layer 1 & 1024 & 116.8 & 88.6" in text
-    assert "$\\eta = 0.6$" in text and "1,200 steps" in text and "14.6\\% more" in text
+    assert "Tarnet layer 1 & 1024 & 97.3 & 73.8" in text
+    assert "$\\eta = 0.5$" in text and "1,000 steps" in text and "12.5\\% more" in text
     assert "Tarnet" in terms[2]["definition"]
     answers = {question["id"]: question.get("answer") for question in key}
     numbers = {question["id"]: question.get("number") for question in key}
     assert answers["q3"] == ["Tarnet"] and answers["q4"] == ["Halden Treebank"]
     assert answers["q5"] == ["Vexa-2"]
-    assert numbers["q6"] == "116.8" and numbers["q9"] == "6.0" and numbers["q10"] == "14.6\\%"
+    assert numbers["q6"] == "97.3" and numbers["q9"] == "5.0" and numbers["q10"] == "12.5\\%"
     for number in numbers.values():
         assert number is None or number in text
     assert "Vexa-2" in key[8]["text"] and "Tarnet" in key[8]["text"]
@@ -122,7 +119,7 @@ def test_late_definition_moves_after_the_third_use(files):
     users = [i for i, s in enumerate(sentences) if "selectivity" in s.lower()]
     moved = next(i for i, s in enumerate(sentences) if s.startswith(definition))
     assert moved == users[2]
-    assert sentences[moved - 1].startswith("Its selectivity on that layer is 28.2")
+    assert sentences[moved - 1].startswith("Its selectivity on that layer is 23.5")
     assert sorted(sentences) == sorted(prose(files["reference.tex"]))
 
 
@@ -153,8 +150,8 @@ def test_number_dump_keeps_two_columns_and_states_the_rest_after_the_table(files
     table = next(i for i, block in enumerate(blocks) if block.kind == "table")
     dumped = blocks[table + 1].text
     assert dumped == manifest(files)["D5"]["quotes"][0]
-    assert dumped.startswith("For Tarnet layer 0, Accuracy is 111.7; for Tarnet layer 0, Control")
-    for value in ("111.7", "90.5", "116.8", "88.6", "115.3", "84.2"):
+    assert dumped.startswith("For Tarnet layer 0, Accuracy is 93.1; for Tarnet layer 0, Control")
+    for value in ("93.1", "75.4", "97.3", "73.8", "96.1", "70.2"):
         assert value in dumped
 
 
@@ -203,7 +200,6 @@ def test_a_reference_without_a_table_names_itself_and_the_degradation(tmp_path):
     target = copy(
         tmp_path,
         original=lambda text: re.sub(r"\\begin\{table\}.*?\\end\{table\}", "", text, flags=re.S),
-        disguise=lambda text: re.sub(r'"(93.1|75.4|96.1|70.2)", ', "", text),
     )
     with pytest.raises(build.BuildError, match=r"^tiny: D5: no table has at least 3 columns"):
         build.build(build.load(target))
@@ -215,9 +211,9 @@ def test_a_key_term_used_too_rarely_is_an_error(tmp_path):
         build.build(build.load(target))
 
 
-def test_a_key_number_missing_from_the_disguise_is_an_error(tmp_path):
-    target = copy(tmp_path, disguise=lambda text: text.replace('"5.0", ', ""))
-    with pytest.raises(build.BuildError, match=r"key number '5.0' is not listed in numbers"):
+def test_a_key_number_found_only_inside_a_longer_number_is_an_error(tmp_path):
+    target = copy(tmp_path, key=lambda text: text.replace('number = "97.3"', 'number = "97"'))
+    with pytest.raises(build.BuildError, match=r"^tiny: key number '97' does not occur"):
         build.load(target)
 
 

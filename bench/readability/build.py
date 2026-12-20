@@ -5,7 +5,6 @@ import re
 import sys
 import tomllib
 from dataclasses import dataclass, replace
-from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -14,7 +13,6 @@ BUILD = HERE / "build"
 FILES = ("source.toml", "original.tex", "terms.toml", "key.toml", "disguise.toml")
 MATH = re.compile(r"(?<!\\)\$[^$]*\$")
 HEADING = re.compile(r"\\(?:sub)*section\*?\{")
-NUMBER = re.compile(r"([-+]?)(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(\\?%)?")
 BOUNDARY = re.compile(r"[.!?][)\]'\"]*\s+(?=[A-Z0-9\\$(\[`])")
 ABBREVIATIONS = {"e.g.", "i.e.", "vs.", "cf.", "al.", "fig.", "figs.", "eq.", "eqs.", "sec."}
 ABBREVIATIONS |= {"no.", "approx.", "resp.", "dr.", "mr.", "ms.", "prof.", "st."}
@@ -79,9 +77,7 @@ class Reference:
     original: str
     terms: list[dict]
     key: list[dict]
-    factor: float
     renames: dict[str, str]
-    numbers: list[str]
 
 
 @dataclass(frozen=True)
@@ -112,9 +108,7 @@ def load(directory: Path) -> Reference:
         original=(directory / "original.tex").read_text(encoding="utf-8"),
         terms=terms.get("term", []),
         key=key.get("question", []),
-        factor=disguise.get("factor", 1.0),
         renames=disguise.get("renames", {}),
-        numbers=disguise.get("numbers", []),
     )
     validate(reference)
     return reference
@@ -122,65 +116,26 @@ def load(directory: Path) -> Reference:
 
 def validate(reference: Reference) -> None:
     problems = []
-    if not 1.05 <= reference.factor <= 1.3:
-        problems.append(f"factor {reference.factor} is outside 1.05 to 1.3")
-    for number in reference.numbers:
-        if NUMBER.fullmatch(number) is None:
-            problems.append(f"{number!r} in numbers is not a number")
-        elif number_pattern([number]).search(reference.original) is None:
-            problems.append(f"{number!r} in numbers does not occur in original.tex")
     for question in reference.key:
-        if "number" in question and question["number"] not in reference.numbers:
-            problems.append(f"key number {question['number']!r} is not listed in numbers")
+        number = question.get("number")
+        if number is not None and whole_number(number).search(reference.original) is None:
+            problems.append(f"key number {number!r} does not occur in original.tex")
     if len(reference.terms) < 4:
         problems.append(f"terms.toml has {len(reference.terms)} terms, needs 4")
     if problems:
         raise BuildError(f"{reference.id}: " + "; ".join(problems))
 
 
-def number_pattern(numbers: list[str]) -> re.Pattern:
-    options = "|".join(re.escape(number) for number in sorted(numbers, key=len, reverse=True))
-    return re.compile(rf"(?<![\w.])(?<![A-Za-z]-)(?:{options})(?!\d)(?!\.\d)")
-
-
-def scale(number: str, factor: float) -> str:
-    match = NUMBER.fullmatch(number)
-    if match is None:
-        raise BuildError(f"{number!r} is not a number")
-    sign, whole, decimals, percent = match.groups()
-    places = Decimal(1).scaleb(-len(decimals or ""))
-    value = Decimal(whole.replace(",", "") + "." + (decimals or "0"))
-    ratio = Decimal(str(factor))
-    if percent:
-        share = value / 100
-        odds = ratio * share
-        value = 100 * odds / (odds + 1 - share)
-    else:
-        value *= ratio
-    scaled = value.quantize(places, rounding=ROUND_HALF_UP)
-    integer, _, fraction = f"{scaled:f}".partition(".")
-    if "," in whole:
-        integer = f"{int(integer):,}"
-    return sign + integer + ("." + fraction if fraction else "") + (percent or "")
+def whole_number(number: str) -> re.Pattern:
+    return re.compile(rf"(?<![\w.])(?<![A-Za-z]-){re.escape(number)}(?!\d)(?!\.\d)")
 
 
 def disguiser(reference: Reference):
-    renames = sorted(reference.renames, key=len, reverse=True)
-    numbers = sorted(reference.numbers, key=len, reverse=True)
-    options = [rf"(?<!\w){re.escape(name)}(?!\w)" for name in renames]
-    if numbers:
-        options.append(number_pattern(numbers).pattern)
-    if not options:
+    if not reference.renames:
         return lambda text: text
-    pattern = re.compile("|".join(options))
-
-    def substitute(match: re.Match) -> str:
-        found = match.group(0)
-        if found in reference.renames:
-            return reference.renames[found]
-        return scale(found, reference.factor)
-
-    return lambda text: pattern.sub(substitute, text)
+    names = sorted(reference.renames, key=len, reverse=True)
+    pattern = re.compile("|".join(rf"(?<!\w){re.escape(name)}(?!\w)" for name in names))
+    return lambda text: pattern.sub(lambda match: reference.renames[match.group(0)], text)
 
 
 def transform(value, change):
