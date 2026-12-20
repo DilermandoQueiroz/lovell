@@ -1,0 +1,13 @@
+factor = 1.07
+numbers = ["96.2", "95.3", "77.9", "66.2", "95.0", "94.7", "85.5", "85.2", "95.4", "88.2", "88.1", "78", "88"]
+
+[renames]
+"Growing Neural Cellular Automata" = "Budding Neural Lattices"
+"Growing Cellular Automata" = "Budding Lattices"
+"Growing CA" = "Budding Lattices"
+"MNIST" = "NUMERA"
+"Sobel" = "Varga"
+"Conway’s Game of Life" = "Halvorsen’s Game of Spores"
+"Reservoir Computing" = "Basin Computing"
+"Boltzmann Machines" = "Kessler Machines"
+"Evolutionary Strategies" = "Drift Strategies"

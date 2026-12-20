@@ -132,3 +132,7 @@ the change is logged here first.
 3. The quiz runner with V.
 4. The reader pass with C.
 5. The agent papers with E.
+
+## Changes
+
+- 2026-12-20: the references were converted to LaTeX with a small Python script on the standard library's `html.parser`, plus hand editing, instead of pandoc, because pandoc was not available on the machine that built the corpus.

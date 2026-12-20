@@ -1,0 +1,19 @@
+[[term]]
+name = "tie block"
+definition = "A maximal consecutive group of candidates with the same score after sorting by descending score."
+avoid = ["tie group", "tied cluster"]
+
+[[term]]
+name = "hash tie-break"
+definition = "Sorting equal-score candidates by a reproducible key computed from a disclosed seed, user ID and item ID, with item ID as the final fallback."
+avoid = ["hashed ordering", "seeded shuffle"]
+
+[[term]]
+name = "row-order invariant"
+definition = "Said of an evaluator when permuting the input candidates, without changing their identities, labels or scores, leaves the final ranking unchanged."
+avoid = ["order-independent", "permutation-proof"]
+
+[[term]]
+name = "residualized attribute score"
+definition = "An Amazon score that removes predictable item and interaction components before the user-candidate dot product, so it has few exact ties."
+avoid = ["debiased score", "adjusted overlap"]

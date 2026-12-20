@@ -1,0 +1,27 @@
+factor = 1.23
+numbers = ["5.6", "1.0", "9.0", "1.8", "14.2", "10.3", "0.81", "0.02", "0.65", "0.92", "0.01", "0.80", "4.3", "0.7", "11.5", "8.1", "1.6", "37.4", "0.90", "0.77", "0.03", "0.68", "2.9", "1.2", "3.3", "2.6", "0.131", "0.002", "0.085", "0.137", "0.016", "0.109", "22.3", "25.1", "24.0", "26.4", "0.53", "0.75", "0.86", "1.57", "0.41", "0.18", "1.91", "0.12", "2.3", "1.5", "0.141", "0.130", "20.2", "6.3", "0.249", "13.5", "11.8", "3.0", "29.0", "7.6", "9.1", "12.4", "84", "39", "178", "70", "170"]
+
+[renames]
+"Wan-Move-14B-480P" = "Tessa-Path-14B-480P"
+"Wan2.1-I2V-14B" = "Tessa1.3-I2V-14B"
+"Wan-I2V-14B" = "Tessa-I2V-14B"
+"Wan-Move" = "Tessa-Path"
+"Wan" = "Tessa"
+"FILM" = "FRAMA"
+"MMLA" = "HERDCAM"
+"KABR" = "SAVCAM"
+"Singapore Maritime Dataset" = "Harbor Vision Dataset"
+"SMD" = "HVD"
+"Stable Video Diffusion" = "Steady Clip Diffusion"
+"SG-I2V" = "TraceGen-I2V"
+"Super SloMo" = "Hyper Slowdown"
+"RIFE" = "FLUXI"
+"LDMVFI" = "LDFIX"
+"DragNUWA" = "PullNova"
+"MotionCtrl" = "MoveKnob"
+"DragAnything" = "PullAll"
+"Motion Prompting" = "Motion Cueing"
+"ControlNet" = "SteerNet"
+"YOLOv8l" = "SpotterX-L"
+"YOLOv8" = "SpotterX"
+"Lucas–Kanade" = "Halden–Moro"
