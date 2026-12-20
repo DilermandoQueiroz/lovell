@@ -1,0 +1,19 @@
+[[term]]
+name = "selectivity"
+definition = "Accuracy of a probe on the real task minus its accuracy on the control task."
+avoid = ["specificity", "probe gap"]
+
+[[term]]
+name = "control task"
+definition = "A task that gives every word type a random label."
+avoid = ["baseline task", "random task"]
+
+[[term]]
+name = "linear probe"
+definition = "A logistic regression classifier trained on frozen representations of ELMo."
+avoid = ["linear classifier", "readout"]
+
+[[term]]
+name = "word type"
+definition = "A distinct word of the vocabulary."
+avoid = ["token type", "vocabulary item"]

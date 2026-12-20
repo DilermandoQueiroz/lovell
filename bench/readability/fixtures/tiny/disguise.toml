@@ -1,0 +1,7 @@
+factor = 1.2
+numbers = ["97.3", "73.8", "23.5", "5.0", "25.9", "93.1", "75.4", "96.1", "70.2", "0.5", "1,000", "12.5\\%"]
+
+[renames]
+"ELMo" = "Tarnet"
+"Penn Treebank" = "Halden Treebank"
+"MLP-2" = "Vexa-2"
