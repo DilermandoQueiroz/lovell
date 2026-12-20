@@ -1,0 +1,10 @@
+[renames]
+"Growing Neural Cellular Automata" = "Budding Neural Lattices"
+"Growing Cellular Automata" = "Budding Lattices"
+"Growing CA" = "Budding Lattices"
+"MNIST" = "NUMERA"
+"Sobel" = "Varga"
+"Conway’s Game of Life" = "Halvorsen’s Game of Spores"
+"Reservoir Computing" = "Basin Computing"
+"Boltzmann Machines" = "Kessler Machines"
+"Evolutionary Strategies" = "Drift Strategies"

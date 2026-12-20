@@ -1,0 +1,59 @@
+[[question]]
+id = "t1"
+kind = "term"
+text = "What does the article call a maximal consecutive group of candidates with the same score after sorting?"
+answer = ["tie block"]
+
+[[question]]
+id = "t2"
+kind = "term"
+text = "What property does an evaluator have when permuting the input candidates, without changing their identities, labels or scores, leaves the final ranking unchanged?"
+answer = ["row-order invariant", "row-order invariance"]
+
+[[question]]
+id = "t3"
+kind = "term"
+text = "Which tie-breaking rule sorts equal-score candidates by a reproducible key computed from a disclosed seed, user ID and item ID?"
+answer = ["hash tie-break", "deterministic hash tie-breaking", "hash tie-breaking", "deterministic hash tie-break"]
+
+[[question]]
+id = "t4"
+kind = "term"
+text = "Which Amazon score was included because it has few exact ties, as a stability check?"
+answer = ["residualized attribute score", "residualized score"]
+
+[[question]]
+id = "t5"
+kind = "term"
+text = "Which MovieLens score is nearly unchanged across the two tie-breaking rules because its ties do not change the relevant item's rank?"
+answer = ["item popularity", "popularity"]
+
+[[question]]
+id = "r1"
+kind = "result"
+text = "On Amazon Beauty, what NDCG@10 does the weighted attribute-overlap score reach under input-order tie-breaking?"
+number = "0.8474"
+
+[[question]]
+id = "r2"
+kind = "result"
+text = "On Amazon Beauty, what NDCG@10 does the weighted attribute-overlap score reach under deterministic hash tie-breaking?"
+number = "0.1702"
+
+[[question]]
+id = "r3"
+kind = "result"
+text = "On MovieLens, what NDCG@10 does the tag-attribute overlap score reach under deterministic hash tie-breaking?"
+number = "0.2332"
+
+[[question]]
+id = "r4"
+kind = "result"
+text = "On Amazon Beauty, what Hit@10 does the weighted attribute-overlap score reach under deterministic hash tie-breaking?"
+number = "0.3526"
+
+[[question]]
+id = "r5"
+kind = "result"
+text = "For the Amazon weighted attribute-overlap score, in what percentage of audited rows does a tie cross the top-10 boundary?"
+number = "99.94"

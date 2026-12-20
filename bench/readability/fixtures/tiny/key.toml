@@ -1,0 +1,59 @@
+[[question]]
+id = "q1"
+kind = "term"
+text = "What is the measure defined as accuracy on the real task minus accuracy on the control task called?"
+answer = ["selectivity"]
+
+[[question]]
+id = "q2"
+kind = "term"
+text = "What is a task that gives every word type a random label called?"
+answer = ["control task"]
+
+[[question]]
+id = "q3"
+kind = "term"
+text = "Which model has its layers probed?"
+answer = ["ELMo"]
+
+[[question]]
+id = "q4"
+kind = "term"
+text = "Which dataset provides the part-of-speech tags?"
+answer = ["Penn Treebank"]
+
+[[question]]
+id = "q5"
+kind = "term"
+text = "Which probe has two hidden layers?"
+answer = ["MLP-2"]
+
+[[question]]
+id = "q6"
+kind = "result"
+text = "What part-of-speech accuracy does the linear probe reach on layer 1 of ELMo?"
+number = "97.3"
+
+[[question]]
+id = "q7"
+kind = "result"
+text = "What accuracy does the linear probe reach on the control task for layer 1 of ELMo?"
+number = "73.8"
+
+[[question]]
+id = "q8"
+kind = "result"
+text = "What is the selectivity of the linear probe on layer 1 of ELMo?"
+number = "23.5"
+
+[[question]]
+id = "q9"
+kind = "result"
+text = "What is the selectivity of MLP-2 on layer 1 of ELMo?"
+number = "5.0"
+
+[[question]]
+id = "q10"
+kind = "result"
+text = "How much more compute does the control task cost than training the probe alone?"
+number = "12.5\\%"

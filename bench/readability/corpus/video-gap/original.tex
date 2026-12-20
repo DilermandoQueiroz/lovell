@@ -1,0 +1,107 @@
+\section{Abstract}
+
+Monitoring video may lose consecutive frames, while the positions of the observed objects remain available from sources independent of the camera, such as GPS tags or the Automatic Identification System (AIS). This work investigates whether such auxiliary positions can guide the reconstruction of missing frames from the last observed frame alone. Per-frame object positions, represented here by the centres of dataset box annotations, condition the pretrained trajectory-controlled image-to-video model Wan-Move without training. On aerial footage of giraffes (MMLA) and shore-camera footage of vessels (SMD), with settings selected on MMLA and transferred unchanged, the 80 reconstructed frames place moving objects $5.6\pm 1.0$ px and $9.0\pm 1.8$ px from their true positions, compared with 14.2 px and 10.3 px for FILM interpolation, which also observes the frame after the gap. FILM remains superior in appearance, and in exploratory chained generation beyond 80 frames the advantage in placement is lost.
+
+\section{Introduction}
+
+Video is a primary source of observation in wildlife monitoring, as in the aerial MMLA and KABR datasets, and in maritime surveillance, as in the Singapore Maritime Dataset (SMD). Recorded or transmitted video can lose consecutive frames through packet loss in networks, burst errors in storage media or temporary system failures, and damage to a coded frame propagates to the frames predicted from it, leaving intervals that require reconstruction.
+
+Video frame interpolation, for example FILM, estimates intermediate frames from observations on both sides of a gap, but over extended gaps the motion between the endpoints is ambiguous, particularly when objects travel far or change pose. Image-to-video diffusion models such as Stable Video Diffusion and Wan, the latter trained with flow matching, generate a sequence from a single frame, with motion drawn from learned priors rather than from the recorded scene. Trajectory-controlled variants, such as SG-I2V and Wan-Move, additionally accept trajectories that guide the displacement of image content. In many monitoring settings, object positions are recorded by sensors independent of the camera and may remain available during video loss: GPS tags record animal locations at up to 1 Hz, and vessels broadcast their positions through the Automatic Identification System (AIS) every 2–10 s while underway. Such auxiliary data streams can complement the visual input of a pretrained video foundation model, providing object motion independently of the video. A previous study projected GPS positions into a drone video of two vessels to condition a trajectory-controlled image-to-video model and reconstruct 14 frames.
+
+This work investigates whether such auxiliary positions can guide the reconstruction of missing frames. The per-frame position of each object is converted into a point trajectory that conditions the pretrained Wan-Move model without training, and the only real frame provided is the last one before the gap, from which the following 80 frames are generated. As the datasets provide no synchronized sensor positions, this preliminary study assumes an idealized scenario in which the position of each object throughout the gap is known exactly and already expressed in image coordinates, and uses the centres of the annotated bounding boxes as a proxy for these positions. The contributions are:
+
+\begin{itemize}
+\item Reconstruction of 80 missing frames from a single real frame and one point trajectory per object with a pretrained model, on aerial footage of giraffes (MMLA) and shore-camera footage of vessels (SMD), with settings selected on MMLA and transferred unchanged.
+\item An exploratory study of chained generation beyond a single 80-frame window on the maritime footage.
+\item An evaluation against the real footage and an endpoint-based FILM baseline, covering object placement and motion, recognizability, camera motion and appearance.
+\end{itemize}
+
+\section{Related Work}
+
+Learning-based frame interpolation reconstructs intermediate frames from both sides of a gap: Super SloMo warps both frames with bidirectional optical flow and visibility maps, RIFE estimates intermediate flow with a coarse-to-fine network, FILM shares multi-scale features to handle large motion, and LDMVFI formulates interpolation as conditional latent diffusion. All of these methods require an observed frame after the gap.
+
+When the frame after the gap is unavailable, trajectory-controlled image-to-video models can synthesize a sequence from a single observed frame and supplied motion trajectories. DragNUWA combines text, image and trajectory conditions, MotionCtrl separates camera and object motion, and DragAnything controls entity representations, all through learned motion-control components. SG-I2V instead optimizes the latents of a frozen model during sampling, Motion Prompting trains a trajectory-conditioned ControlNet, and Wan-Move fine-tunes Wan-I2V-14B to propagate first-frame latent features along trajectories. Their evaluations condition on point tracks extracted from the target videos. Trajectory control has also been applied to missing-frame reconstruction, where GPS positions of two vessels were projected into top-down drone footage to condition SG-I2V and generate 14 frames from a single reference frame.
+
+The present work instead uses a single centre-point trajectory per object from a source other than the video, and reconstructs 80 frames with Wan-Move at the native frame rate in two domains, with trajectories derived from annotated positions rather than projected sensor measurements.
+
+\section{Methodology}
+
+\subsection{Problem formulation}
+
+Given the last observed frame before a gap (frame 0), the gap length ($T=80$ frames), and the image position and identity of each object of interest throughout the gap, the task is to generate frames 1–80. The positions represent measurements that could be provided by sensors independent of the camera and are derived here from dataset annotations (Section 4.1), while all other model inputs follow from these data by fixed rules. The task is therefore reconstruction under known object motion rather than forecasting.
+
+\subsection{Conditioning Wan-Move}
+
+Wan-Move, a version of Wan2.1-I2V-14B fine-tuned for trajectory control, is used as the released Wan-Move-14B-480P checkpoint without modification. Its inputs are an \emph{initial frame}, \emph{text prompts} and \emph{point trajectories} with per-frame visibility. The \emph{initial frame} is frame 0 of the gap at $832\times 464$ px, matching the checkpoint’s 480p resolution so that no internal resizing occurs. Following the released usage example, each object is represented by a single trajectory given by its unsmoothed per-frame position, without any shape or part information, and the trajectory is marked invisible where the object lies outside the image. Additional \emph{point trajectories} constrain the apparent motion of the background. They are placed on a grid with 48 px spacing, at least 12 px from all object paths. Depending on the configuration, these points are either omitted, held static to represent a stationary camera, or displaced according to the real camera motion, the latter serving as an oracle that requires access to the missing frames. The \emph{text prompts} consist of a prompt describing the desired content and a negative prompt listing content to avoid. The prompt is either empty or a neutral description of the scene, and the negative prompt is either Wan’s built-in one or a neutral version obtained by removing its seven appearance-related terms (Appendix A).
+
+\subsection{Generation}
+
+For each gap, Wan-Move generates 81 frames from the initial frame and the selected conditioning inputs. The first output frame reproduces the input, while frames 1–80 constitute the reconstruction. Each configuration is evaluated over five random seeds, with results reported as the mean and standard deviation.
+
+As an exploratory experiment, chained generation extends reconstruction beyond a single 80-frame window: each subsequent segment is initialized with the last generated frame of the preceding segment and conditioned on the object positions of its own frames.
+
+The generation configuration is selected on MMLA through successive experimental comparisons, varying one factor at a time. Initial comparisons use the same two random seeds (42 and 123), and decisions follow predefined selection rules. The selected configuration is subsequently evaluated over five seeds (0, 1, 2, 42 and 123) and transferred to SMD without modification. The only domain-dependent aspects are the handling of keyframe-based annotations and, in the evaluation, the object class and the camera measure on open water (Section 4.2).
+
+\section{Experiments}
+
+\subsection{Datasets and preprocessing}
+
+Experiments use one video from each of two datasets. From MMLA, video DJI\_0001 (4K, 30 fps) is used, recorded by a hovering drone. Frames 3051–3131, containing three walking giraffes and one standing giraffe, are used for configuration selection and the primary experiment. From SMD, video MVI\_1484 (VIS-Onshore) is used, recorded by a fixed shore camera and showing a tanker and a tug moving in opposite directions over open water. Frames 295–375 form the single-window experiment, while frames 295–455 are used for the exploratory chained generation.
+
+For each clip, a region enclosing the object paths is cropped at the $832:464$ aspect ratio, with a margin around the objects (Appendix A). Object positions are the centres of the annotated bounding boxes. SMD provides object identities, whereas MMLA annotations are associated across frames by spatial proximity. SMD boxes are annotated at keyframes (every fifth frame in the selected clip) and repeated in between, so positions are linearly interpolated between consecutive frames at which the annotations change, avoiding stop-and-go trajectories.
+
+Figure 1: Real frames and Wan-Move reconstructions from frame 0 and the object trajectories at $t=20,40,60,80$, for the median of five seeds by position error (MMLA: seed 1; SMD: seed 2). SMD frames are cropped to the band containing the vessels.
+
+\subsection{Evaluation}
+
+Real, generated and baseline videos are evaluated with identical procedures against the real footage, averaged over the 80 reconstructed frames, with positional errors in pixels at the 832 px frame width. Evaluation covers four aspects: object placement and motion, object recognizability, camera and background motion, and visual appearance.
+
+Object placement is evaluated using YOLOv8l detections of the relevant class (giraffe or boat), associated with the known objects by nearest-centre matching, from which bounding-box centre error and Intersection over Union (IoU) are computed. Object motion is evaluated by tracking points on each object with Lucas–Kanade and comparing their trajectories with those tracked in the real video. Object recognizability is measured by the confidence of the associated detections.
+
+Camera motion is estimated as a similarity transform fitted to background features, compared with that of the real video and reported only where at least half of the real background features move coherently. This condition fails on the maritime footage, where moving water dominates the background, so there camera drift is measured instead by intensity-based alignment of the region above the horizon, taken from the SMD horizon annotations, with object boxes masked. Appearance is assessed using Learned Perceptual Image Patch Similarity (LPIPS) for perceptual differences, Peak Signal-to-Noise Ratio (PSNR) for pixel fidelity, Structural Similarity Index Measure (SSIM) for structural fidelity, colour difference ($\Delta E$), saturation for colour vividness and sharpness for edge clarity.
+
+The baseline is FILM, provided with the real first and last frames of the gap and thus with more observed information than Wan-Move. Additional objects and other structural artifacts are documented through visual inspection rather than a separate metric.
+
+\subsection{MMLA selection and primary results}
+
+Configuration selection on MMLA established the importance of background conditioning: without background points, the generated scene shifted by approximately 20 px relative to the real footage, despite a slightly lower object-centre error, whereas static background points prevented this displacement and performed comparably to the oracle using real camera motion. The empty prompt was retained, as its higher error stems from a single seed and lies within the seed spread (Appendix C), and as it needs no scene-specific description to transfer to other clips and datasets. Replacing the built-in negative prompt with the neutral version reduced $\Delta E$ from 2.3 to 1.5 and LPIPS from 0.141 to 0.130, and since guidance scales of 5.0 and 3.5 performed comparably, 5.0 was retained.
+
+\begin{table}
+\caption{Single-window results (Wan-Move: mean $\pm$ std. over five seeds; FILM receives both real endpoints). Bold and shaded: the better of the two. \emph{∗}Closer to the real video is better (0.92 and 0.75). \emph{†}SMD: drift above the horizon.}
+\begin{tabular}{lllll}
+Metric & MMLA Wan-Move & MMLA FILM & SMD Wan-Move & SMD FILM \\
+Position err. (px) $\downarrow$ & $5.6\pm 1.0$ & 14.2 & $9.0\pm 1.8$ & 10.3 \\
+IoU $\uparrow$ & $0.81\pm 0.02$ & 0.65 & $0.92\pm 0.01$ & 0.80 \\
+Point-track err. (px) $\downarrow$ & $4.3\pm 0.7$ & 11.5 & $8.1\pm 1.6$ & 37.4 \\
+Detection conf.\emph{∗} & $0.90\pm 0.02$ & 0.80 & $0.77\pm 0.03$ & 0.68 \\
+Camera err. (px)\emph{†} $\downarrow$ & 2.9 & \textbf{1.2} & $3.3\pm 0.7$ & \textbf{2.6} \\
+LPIPS $\downarrow$ & $0.131\pm 0.002$ & \textbf{0.085} & $0.137\pm 0.016$ & \textbf{0.109} \\
+PSNR (dB) $\uparrow$ & 22.3 & \textbf{25.1} & 24.0 & \textbf{26.4} \\
+SSIM $\uparrow$ & 0.53 & \textbf{0.75} & 0.81 & \textbf{0.86} \\
+Colour $\Delta E$ $\downarrow$ & $1.57\pm 0.41$ & \textbf{0.18} & $1.91\pm 0.12$ & \textbf{0.12} \\
+\end{tabular}
+\end{table}
+
+Table 1 reports the results of the selected configuration. On MMLA, Wan-Move places the walking giraffes about 2.5 times closer to their true positions than FILM and reduces the point-tracking error by a similar factor, with higher IoU and detection confidence. FILM, which interpolates between observed frames, is better on all appearance metrics and on camera motion. Despite its advantage in appearance, FILM blended the initial and final giraffe poses into ghosted duplicates (Figure 3), whereas Wan-Move generally preserved individual animals along their trajectories (Figure 1).
+
+Visual inspection revealed artifacts in individual seeds only. Additional giraffes appear with seed 0, and with seed 123 the giraffe walking towards the camera is rendered in side view, since a single point trajectory constrains position but not orientation. The legs of walking animals are occasionally duplicated or merged.
+
+\subsection{Transfer to SMD}
+
+The MMLA configuration is transferred to SMD without modification (Table 1). Wan-Move reduces the point-tracking error 4.6-fold compared with FILM (8.1 vs. 37.4 px), as the tug travels approximately 170 px during the gap, a displacement that FILM must infer from the two endpoint frames alone. It also places the vessels closer to their true positions in four of five seeds (7.6–9.1 vs. 10.3 px, with 12.4 px for seed 0). Camera drift above the horizon remains small, while FILM is again better in appearance and the generated frames are sharper than the real footage ($84\pm 12$ vs. 39). The advantage in object motion thus carries over to SMD, with a smaller margin in mean position error than on MMLA.
+
+\subsection{Exploratory chained generation}
+
+A two-segment chain is evaluated on SMD frames 295–455, whose first segment coincides with the single-window experiment, with each segment evaluated against its own real footage (Section 3.3). The window has a stationary camera and contains no objects entering the crop. The primary MMLA clip cannot be extended, as the drone pans after frame 3131.
+
+In the second segment, the object-centre error increases from $9.0\pm 1.8$ to $20.2\pm 6.3$ px and LPIPS from 0.137 to 0.249 (Table 3). FILM, applied independently to each segment with the real frames at both boundaries rather than initialized from a preceding output, achieves a lower second-segment position error (13.5 px), whereas Wan-Move retains a lower point-tracking error ($11.8\pm 3.0$ vs. 29.0 px).
+
+Visual inspection further reveals cumulative degradation (Figure 7). The segment boundary darkens the video by 6–8 grey levels, the frames become progressively over-sharpened (sharpness $178\pm 70$ vs. 40 in the real footage), and the tanker lags behind its trajectory in two of five seeds. Additional structures appear with three seeds: small vessels in the foreground (seed 123), structures resembling rotors and a duplicated hull section on the tanker (seed 0), and a small dark object following the tug (seed 2).
+
+\section{Discussion and Conclusion}
+
+On the evaluated MMLA and SMD clips, Wan-Move (one observed frame and object trajectories) achieved lower object-centre and point-tracking errors than FILM (two observed endpoints), which scored better on pixel-level and perceptual metrics. This supports trajectory-controlled generation for reconstructing object motion under the tested conditions but does not establish general superiority, as each domain is represented by a single window.
+
+In the exploratory SMD chain, position error and LPIPS increase in the second segment. As FILM uses real boundary frames for each segment, this is not a matched comparison of chained methods, but it shows that errors and appearance changes accumulate when generated frames are reused as inputs.
+
+The experiments use annotated box centres as known object positions and reconstruct cropped regions from one window each in MMLA and SMD. A single point per object constrains location, leaving orientation, apparent size, shape, and part motion underdetermined. For example, a giraffe walking towards the camera is rendered in side view. Future work will test class-specific physical constraints to guide pose and geometry across more domains and recording conditions.

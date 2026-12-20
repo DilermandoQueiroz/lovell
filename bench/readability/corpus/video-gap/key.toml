@@ -1,0 +1,59 @@
+[[question]]
+id = "t1"
+kind = "term"
+text = "What does the article call extending reconstruction beyond a single 80-frame window by starting each segment from the last generated frame of the preceding segment?"
+answer = ["chained generation"]
+
+[[question]]
+id = "t2"
+kind = "term"
+text = "Which pretrained trajectory-controlled image-to-video model is conditioned on the object positions to reconstruct the missing frames?"
+answer = ["Wan-Move"]
+
+[[question]]
+id = "t3"
+kind = "term"
+text = "Which frame interpolation method, given the real frames on both sides of the gap, serves as the baseline?"
+answer = ["FILM"]
+
+[[question]]
+id = "t4"
+kind = "term"
+text = "What does the article call the configuration that moves the background points according to the real camera motion, which requires access to the missing frames?"
+answer = ["oracle", "the oracle"]
+
+[[question]]
+id = "t5"
+kind = "term"
+text = "Which detector provides the detections used to evaluate object placement?"
+answer = ["YOLOv8l", "YOLOv8"]
+
+[[question]]
+id = "r1"
+kind = "result"
+text = "On MMLA, what mean position error, in pixels, does Wan-Move reach over the 80 reconstructed frames?"
+number = "5.6"
+
+[[question]]
+id = "r2"
+kind = "result"
+text = "On MMLA, what position error, in pixels, does the FILM baseline reach?"
+number = "14.2"
+
+[[question]]
+id = "r3"
+kind = "result"
+text = "On SMD, what mean point-tracking error, in pixels, does Wan-Move reach in the single-window experiment?"
+number = "8.1"
+
+[[question]]
+id = "r4"
+kind = "result"
+text = "On SMD, what point-tracking error, in pixels, does the FILM baseline reach in the single-window experiment?"
+number = "37.4"
+
+[[question]]
+id = "r5"
+kind = "result"
+text = "In the exploratory chained generation on SMD, what mean object-centre error, in pixels, does Wan-Move reach in the second segment?"
+number = "20.2"

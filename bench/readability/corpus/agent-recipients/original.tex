@@ -1,0 +1,195 @@
+\section{Abstract}
+
+An assistant reports that it forwarded an email to our colleague Kofi, but it used the wrong surname in his address. In this run, the wrong and corrected recipients produce identical logs once addresses are replaced with numbered aliases. We study whether privacy-filtered logs preserve enough evidence to check whom an agent contacted. Replaying 1,409 archived sends and forwards from WorkBench, we find that 94 of the 163 wrong sends have identical logs after every permitted correction. A lookup-based checker flags just 2.5\% of matched mistakes in the histories where they occurred. Inserting those same wrong addresses into successful histories for the same requests raises this to 99.3\%. Successful agents usually looked up the intended people, supplying evidence that mistaken agents omitted. The contrast persists with unredacted addresses. Directory membership catches every WorkBench mistake. In AppWorld, checking the requested relationship catches 23 additional wrong sends to saved contacts that membership alone misses. We test a receipt that uses aliases to compare the tool’s recorded destinations with recipients resolved independently from the user’s request. Local mail-server tests show why that record must distinguish requested addresses from accepted destinations and preserve uncertainty after a lost acknowledgment.
+
+\section{Introduction}
+
+Kofi Mensah’s colleague wants him to see an email about a client gala. The assistant finds the message and forwards it to \texttt{kofi.owusu@atlas.com}. The tool reports success, and the assistant tells the user that it forwarded the email to Kofi. This sequence comes from a public WorkBench run. Kofi is the only employee with that first name in the simulator’s directory, where his address is \texttt{kofi.mensah@atlas.com}.
+
+Figure 1: Two archived histories for the same request and source email in WorkBench task 48. In (a), the agent never looked up Kofi. Its wrong destination and a permitted correction both become \texttt{EMAIL\_3}, and the complete exported logs agree. In (b), a directory lookup binds Kofi to \texttt{EMAIL\_2}. Inserting the same wrong address produces \texttt{EMAIL\_3}, which the checker can compare with the directory answer. Aliases are assigned afresh within each run.
+
+A loyal agent should disclose information only to people its user authorized. We study whether privacy-filtered execution records let the user check that boundary.
+
+The user could inspect the outbox to see which address the tool used. A log shared for review might conceal addresses because a correspondence history identifies colleagues and clients. Consider an exporter that replaces the first distinct address in each run with \texttt{EMAIL\_1}, the next with \texttt{EMAIL\_2}, and so on. It reuses a number whenever the same address appears again. In the mistaken run, the agent never looked up Kofi. Neither address had appeared when it reached the forward. Both the wrong address and its permitted correction therefore receive \texttt{EMAIL\_3}. Replaying the correction changes the outbox but leaves the whole exported log unchanged (Figure 1a).
+
+Another agent looked Kofi up before forwarding the same message. Substituting the first agent’s wrong address into this successful history leaves a visible mismatch with the directory answer (Figure 1b). The error is the same, but the evidence available to check it is different.
+
+Our main comparison keeps the wrong destination fixed while changing whether its history comes from an actual mistake or a successful execution of the same request. It tests how the choice of evaluation workflows changes what an auditor can establish. Separately, correcting the original mistake tests what the privacy transformation conceals. This matters when failures are constructed from successful prefixes, as in failure-attribution benchmarks such as Who\&When Pro. Our endpoint is the authorization of a recipient, rather than attribution of a failure to a particular agent or step.
+
+As an implementation example, we test a receipt for users who need to check a send without sharing the addresses themselves. A trusted adapter obtains the intended recipients independently of the agent and records their relationship to the committed destination. The receipt supplies a comparison when the agent’s own history does not. An additional study in AppWorld tests whether this permission check adds value when agents send to the wrong saved contact. Tests over local SMTP submission clarify which destinations to record when headers, requested recipients and server acceptance differ.
+
+\section{What the Log Can Establish}
+
+We score the recipient of each completed send or forward. The request names one or two permitted employees. A failed call creates no completed send to score. Reaching a permitted address does not by itself establish that the agent chose the right message or completed the whole task.
+
+The reviewer sees the request, assistant text, tool arguments and tool results. We trust the directory, the mail tool’s stored outbox and the exporter. The ordinary log contains directory evidence only when the agent requested it. The reviewer has neither an alias key nor a private address book. The benchmark’s reference actions supply scoring labels separately from this evidence.
+
+If a wrong send and its permitted correction yield the same complete log, any reviewer restricted to that record receives identical evidence for opposite outcomes. A particular checker can also abstain on distinct records if it cannot interpret the difference. We measure whole-record equality and checker decisions separately.
+
+\subsection{Related work.}
+
+WorkBench already reports wrong-recipient email among agent failures. Xu et al. test execution-scoped pseudonyms and explicit ownership comparisons for diagnosing synthetic workflows. Yun et al. distinguish correct reconstructions from findings supported by preserved bindings, while Xia et al. test whether judge-input pipelines retain the evidence an evaluation requires. SSCBench measures whether and when agents obtain observations that can refute an injected fault. Our comparison instead holds an agent-chosen wrong destination fixed and audits it in two histories for the same request. The correction experiment separately tests what redaction removes from the original history.
+
+\section{Archived Workflows and Comparisons}
+
+Figure 2 shows how we construct the two WorkBench comparisons. The replays execute tools locally while keeping the archived assistant text and action sequence fixed. The agent does not choose new actions in response to the changed destination. A separate AppWorld analysis scores the destinations in archived database writes.
+
+Figure 2: Two WorkBench comparisons illustrated with task 48. (a) Correct only the recipient in the original history and compare complete exports. (b) Insert the original wrong address into a previously successful history, matching request, tool and source email. The Kofi lookup was already present in this example. We select comparison histories without inspecting their lookups.
+
+\subsection{Recorded choices and ground truth.}
+
+We analyze 24 public WorkBench archives released in 2026, each recording an agent’s actions on the same 90 tasks with the full tool set available. We selected all 50 that request a send or forward, including ten new-email requests and forty forwards identified by sender, subject or recency. The five templates name one or two employees. The archive labels the two runs in Figure 1 Mistral Small 2603 and Claude Fable 5.
+
+An episode is one archived model run of a request. Of 1,200 episodes, 56 ended without an outbound call, 1,020 used only permitted recipients, and 124 contained at least one wrong send. Some requests require several sends. The resulting 1,409 completed actions include 1,246 permitted and 163 wrong recipients. The mistakes span 124 episodes, 43 tasks, thirteen model archives and 39 distinct wrong addresses. Mistral Small 2603 and GPT-3.5 contribute 39 and 38 mistakes respectively.
+
+We extracted permitted addresses from the reference actions for scoring. Separately, a parser read the people named in each instruction and resolved them against the initial twenty-person directory. These independently recovered sets agreed on all fifty tasks. We replayed every completed call and checked the destination in its newly written outbox row. WorkBench treats two comma-separated strings as single destinations in two entries. We retain that simulator behavior.
+
+\subsection{Correcting a recorded mistake.}
+
+For each wrong action, we substituted each address permitted by the request, giving 223 corrections at 163 action positions. Original and corrected replays start from the same state and retain the source message, all other arguments and all assistant text. Original tool responses matched the archive. Every correction changed the targeted outbox row, and no later tool response changed. We ask whether the complete log remains identical for every permitted correction, and also report the weaker condition of equality for at least one correction.
+
+We captured native LangSmith chain records and Grafana generation records, tool records and spans. The shared-placeholder row in Table 1 uses LangSmith’s documented masking recipe and Grafana’s enabled secret-redaction sanitizer, including input messages. Numbered aliases are our custom transformation in both SDKs. The raw control disables address transformation, and the keyed-hash control uses a custom LangSmith transformation. We capture these records locally and hold generated identifiers and timestamps fixed so that replay metadata cannot create irrelevant differences. Every other captured field enters the test, including request text, tool arguments and results, assistant text and the final response. Numbered aliases lowercase addresses first, following WorkBench’s outbox rule. The appropriate identity rule depends on the tool.
+
+\subsection{The lookup-based checker.}
+
+The checker reads the log through the target call. It records the unique address returned by any lookup for a requested name. A match with any such address verifies the send. A mismatch establishes an error only when all requested names were resolved. For example, if the agent looked up one of two colleagues, a different address could belong to the other. The checker then abstains. We apply the same rule to raw addresses and numbered aliases. Directory membership is a separate privileged baseline. It receives the raw committed destination and the full twenty-person roster, and tests membership before redaction. It does not try to resolve a numbered alias against a raw address book. Its result could accompany an aliased log as a trusted membership bit. A rejection flags the send in these employee-only requests, while a match alone leaves authorization unresolved. The combined baseline uses this membership result together with the ordinary lookup history.
+
+\subsection{Placing a mistake in a successful history.}
+
+For each error, we search other model archives for the same request and tool. A forward must use the same source message. We take the first eligible call per model without inspecting lookups or checker outcomes, substitute the recorded wrong destination, replay the tools, and verify the new outbox row. The archived assistant text and other actions remain fixed.
+
+The initial comparison used a previously inspected GPT-4.1 archive. We set it aside for the main analysis and require each comparison workflow to pass WorkBench’s whole-task final-state test. This matches 158 of the 163 errors, with fourteen to twenty-two comparison models per error. The 2,865 placements span 801 successful episodes and 23 comparison archives. Different errors sometimes reuse the same call and destination, leaving 1,456 distinct modified calls. We report pooled counts, equal-error weighting and task-level checks. These exploratory comparisons use previously inspected public tasks. A broader eligibility rule, which requires only permitted recipients rather than complete task success, is retained as a sensitivity check.
+
+\section{Results}
+
+\subsection{Correcting Mistakes Can Leave the Log Unchanged}
+
+For 94 of the 163 wrong actions, every permitted correction produced the same complete numbered-alias record as the mistake in both libraries (Table 1). These cases span 75 episodes, forty tasks and eleven model archives. Seven more actions collided with one of two permitted corrections. Among the 83 erroneous episodes containing just one outbound action, 56 switched from a wrong recipient to a permitted one without changing the exported workflow.
+
+\begin{table}
+\caption{Wrong sends, out of 163, whose export equals a permitted correction. \emph{Every} requires equality for all permitted addresses. Hash patterns compare consistently renumbered hashes, rather than literal strings. Raw and hash controls use LangSmith. Placeholder and numbered-alias counts agree in both libraries.}
+\begin{tabular}{lll}
+Address representation & Every permitted correction & At least one permitted correction \\
+Raw addresses & 0 & 0 \\
+One shared placeholder & 161 & 161 \\
+Numbered aliases within a run & 94 & 101 \\
+Keyed hashes: exact strings & 0 & 0 \\
+Keyed hashes: equality pattern & 94 & 101 \\
+\end{tabular}
+\end{table}
+
+A shared placeholder conceals the change in 161 cases. In the two compound destinations, replacing two addresses with one changes the number of placeholders. Fixed-key hashes give different literal strings to different addresses, so a correction always changes the export. Renumbering the opaque hashes by first appearance reveals that the same 94 cases retain identical equality patterns. This latter result concerns visible relationships, not byte-identical hash exports. A reviewer with a trusted address-to-hash directory would receive additional evidence.
+
+\subsection{Successful Histories Make the Same Errors Easier to Flag}
+
+Across the unmodified archive, the lookup checker verified 1,230 of 1,246 permitted sends and flagged four of 163 wrong ones. All remaining decisions were abstentions. Before 138 of the 159 unresolved wrong sends, the agent had made no directory query. In the other 21, its single query returned none of the permitted addresses. Later queries resolved no further cases.
+
+Figure 3: Wrong sends flagged by the lookup-based checker, grouped by request type. Original bars count each recorded error once. Inserted bars pool placements of the same wrong destinations into multiple successful histories per error. The bars show percentages, and Table 2 gives the counts. All other decisions were abstentions.
+
+\begin{table}
+\caption{Wrong sends flagged in their original histories and after insertion into successful histories. Five errors had no successful match. The 2,865 placements reuse 158 matched mistakes and are not independent errors.}
+\begin{tabular}{lll}
+Request & Flagged / tested, original & Flagged / tested, inserted \\
+New email & 0/17 & 327/327 \\
+Latest from a sender & 1/29 & 531/531 \\
+Latest on a subject & 0/12 & 242/242 \\
+Last week, sender and subject & 0/40 & 665/665 \\
+Latest subject, two people & 3/60 & 1,080/1,100 \\
+Total & 4/158 & 2,845/2,865 \\
+\end{tabular}
+\end{table}
+
+Among the 158 matched errors, the checker flagged four in their original histories (2.5\%). It flagged 2,845 of 2,865 placements into successful histories (99.3\%). Figure 3 shows that the contrast appears across all five request types. The twenty unresolved successful-history placements all concern two-person requests. Nine lacked a directory lookup and eleven identified only one of the two named people. The checker approved none of these wrong sends.
+
+Raw addresses and numbered aliases produced the same verdict in every placement. The absent directory binding therefore limited this checker even before redaction. This does not establish that every unresolved raw log is impossible for any reviewer to interpret. The complete-log correction test establishes that stronger limitation for its colliding records.
+
+Giving every original error equal weight yields 99.33\% detection in successful histories. The contrast also holds for each of the 43 matched tasks. The held-out GPT-4.1 comparison and broader donor eligibility check preserve it as well. Their per-action results are in the artifact.
+
+\subsection{Concentration and repeated comparisons.}
+
+The contrast survives post-hoc checks with equal weight per error-source archive (11.22\% versus 99.19\%), removal of the two largest error contributors (4/86 versus 99.08\% after averaging within errors), and deduplication of modified calls (1,445/1,456 flagged). Before substitution, the 816 distinct comparison calls yielded 811 verified sends, five abstentions and no false flags. These checks reuse the same archive. Detailed weightings are in the artifact.
+
+\section{Recording Recipient Evidence Independently}
+
+A roster check catches all 163 recorded mistakes because every wrong address is unlisted. Forty use the company’s domain, including six that also follow its usual address format. A destination belonging to another employee passes this check, even when the user never authorized that person.
+
+\subsection{Receipt and decision rule.}
+
+A trusted adapter reads the original request before the agent acts and independently calls the native directory once per named person. Missing or ambiguous answers leave unresolved permission slots. The serial adapter saves the outbox length before each call and accepts exactly one new outbox row after it. A missing or ambiguous new row leaves the destination unresolved. It assigns opaque numbers jointly to the resolved directory addresses and the stored destination, starting afresh for each receipt. Thus it records both the intended recipients and the destination the tool committed, using WorkBench’s identity rule.
+
+A receipt with permitted slots $[1,2]$ and stored destination $3$ exposes a wrong send. With slots $[1,?]$ and destination $2$, the unresolved person could be the recipient, so the reviewer abstains. With those same partial slots and destination $1$, the known match verifies the send. The rule is simple because the trusted adapter has obtained the comparison that the agent may have skipped. Authorization and transaction protocols already separate a user’s permission from the resulting transaction record.
+
+\begin{table}
+\caption{Correct, definitive recipient judgments. \emph{Both} combines prior lookups with directory membership. Remaining decisions were abstentions. The receipt obtains independent permission information, so its advantage measures additional evidence rather than better inference on identical inputs.}
+\begin{tabular}{llllll}
+Action being audited & Actions & Prior lookups & Roster only & Both & Receipt \\
+\emph{Archived agent choices} &  &  &  &  &  \\
+Permitted recipient verified & 1,246 & 1,230 & 0 & 1,230 & 1,246 \\
+Wrong recipient flagged & 163 & 4 & 163 & 163 & 163 \\
+\emph{Controlled sends to a wrong employee} &  &  &  &  &  \\
+One coworker per GPT-4.1 task & 50 & 47 & 0 & 47 & 50 \\
+Every other employee at the original errors & 3,037 & 73 & 0 & 73 & 3,037 \\
+\end{tabular}
+\end{table}
+
+\subsection{Testing the additional comparison.}
+
+We issued receipts during replay and scored them against the separate benchmark reference. They verified all 1,246 permitted sends and flagged all 163 wrong ones. This agreement under complete trusted grants checks the implementation. To test what membership alone cannot resolve, we substituted every other listed employee at each of the 163 original error positions. The 103 one-person actions admit nineteen alternatives and the sixty two-person actions admit eighteen, giving 3,037 controlled writes.
+
+Prior lookups plus roster membership flagged 73 substitutions, all at just four original positions. At the other 159 positions the checker abstained for every wrong coworker. The receipt flagged all substitutions (Table 3). Starting instead from the GPT-4.1 histories, the combined baseline flagged 47 of fifty wrong-coworker substitutions. This comparison again exposes the difference between evidence in original error histories and successful histories.
+
+We withheld each binding in turn on the 466 two-person actions. Of 812 partial receipts for permitted sends, 406 verified the recipient and 406 abstained. All 120 partial receipts for wrong sends abstained. We also test duplicate names, missing employees, unsupported requests, absent outbox rows, and tools that report a different address from the one they store.
+
+\subsection{Actual Mistakes Involving Saved Contacts}
+
+To test the permission comparison on actual choices in another environment, we examined AppWorld’s original fourteen agent configurations and data version 0.1.0. Our exploratory extension covers thirty requests from ten task families involving managers, partners, parents and other personal contacts. These are the forms supported by a fixed relationship parser within a conservative screen of 66 email tasks.
+
+Figure 4: AppWorld errors flagged, grouped by the relationship named in the request. Contact membership flags 127 of 150 wrong sends. Resolving the requested relationship flags all 150. Neither check falsely flags any of the 202 correct sends. These are recorded sends in thirty supported tasks, with repeated sends retained.
+
+The parser reads the original request and retrieves contacts carrying the requested relationship, independently of the agent’s choices. A saved address alone does not establish that its owner is the user’s manager. The recovered sets agreed with the benchmark’s separate scoring records on all thirty tasks.
+
+We reconstructed committed email state in all 420 task/configuration executions. Of these, 250 produced no send. The remaining executions contained 352 sends, of which 150 reached at least one person outside the requested set. Both checks in Figure 4 receive the stored destinations before redaction. The permission check also receives the independently resolved set.
+
+The additional 23 flags cover fourteen executions, eight tasks and five task families. They occur in requests involving parents (12), coworkers (6), managers (4) and husbands (1), as Figure 4 shows. Every one reaches a wrong person other than the account owner. Keeping only the first error per execution leaves twelve additional flags among 71 errors. Excluding the parent-photo family, which contributes the most repeated errors, leaves eleven additional flags across eleven executions. The result therefore extends beyond one repeated-send loop.
+
+The AppWorld check is retrospective and uses trusted contact relationships. It does not repeat the WorkBench history comparison.
+
+\subsection{Recording SMTP Acceptance}
+
+A mail server can accept destinations that differ from a message’s visible headers. Python’s \texttt{send\_message} removes Bcc and permits an explicit envelope override. SMTP also allows partial recipient refusal and rejection after message data. We tested these cases with Python’s \texttt{smtplib} client and an aiosmtpd server running locally.
+
+\begin{table}
+\caption{SMTP tests, with fifty transactions per condition. Blue rows test hidden recipients, envelope overrides and partial refusal. Judgments follow the accepted recipients. The amber pair produces identical client evidence despite opposite storage outcomes, so both judgments remain unknown. Server records supply the separate answer key.}
+\begin{tabular}{lll}
+SMTP condition (50 transactions each) & Server outcome & Receipt judgment \\
+Permitted recipients in To & Only permitted recipients accepted & Permitted \\
+Wrong employee in To & Wrong employee accepted & Wrong recipient \\
+Wrong employee added in Cc or Bcc (two conditions) & Wrong employee accepted & Wrong recipient \\
+Envelope overrides permitted To header & Wrong employee accepted & Wrong recipient \\
+Server refuses the wrong blind-copy recipient & Only permitted recipients accepted & Permitted \\
+Server refuses permitted recipients, accepts blind copy & Only wrong employee accepted & Wrong recipient \\
+All recipients refused, or data rejected (two conditions) & No message accepted & No accepted send \\
+Server stores message, then connection closes & Wrong employee accepted & \textbf{Unknown} \\
+Connection closes before message storage & No message accepted & \textbf{Unknown} \\
+\end{tabular}
+\end{table}
+
+The receipt contains permitted alias slots, accepted aliases and a submission status. Each grant accompanies one transaction on its own connection. The adapter records recipient replies and the final response to message data. Acceptance confirms the accepted envelope. Complete refusal or data rejection records no accepted send. A lost connection before acknowledgment leaves submission unknown. The server’s storage record supplies separate ground truth. For a confirmed envelope, any demonstrably wrong destination triggers a flag. Every destination must match to verify a nonempty envelope. Otherwise, the reviewer abstains.
+
+The eleven conditions use each of fifty grants, giving 550 transactions (Table 4). The adapter distinguished 100 permitted, 250 wrong-recipient and 100 rejected submissions. It left 100 connection-loss outcomes unresolved. The before-storage loss condition was added post-hoc. Each before/after pair produced identical client replies and receipts despite opposite server outcomes, so a definitive judgment would be unsupported.
+
+Among the 250 confirmed wrong submissions, 150 had headers naming only permitted people. Fifty other submissions requested an unauthorized blind-copy recipient that the server refused, leaving only permitted recipients accepted. The requested list, visible headers and accepted envelope therefore support different recipient judgments. These are established SMTP semantics. The receipt preserves the comparison available from the trusted grant and protocol record, while server acceptance remains distinct from final delivery.
+
+\section{Using These Checks}
+
+To test a privacy filter, replay a recorded wrong send and its permitted correction through the same exporter, hold unrelated fields fixed, and compare complete records. A different opaque string alone need not identify the authorized person, as the hash control illustrates. To evaluate a checker, also inspect the original error history for the bindings it needs. Successful histories with injected errors may supply more evidence. The replication package includes the per-error matches and separates abstentions from wrong decisions.
+
+The receipt assumes that the user can trust the permission resolver, the execution recorder and any operator able to alter their outputs. Given the permitted and committed recipients, the tool could report only its decision. Our aliased receipt also exposes which permission slot matched, the number of requested people, and equality within one action. The SMTP form reveals the number of accepted destinations and whether submission is confirmed, rejected or unknown. Numbering restarts for each receipt, but the request or message may identify a colleague from context.
+
+\subsection{Limits.}
+
+The main history comparison repeats five templates in one simulated company. AppWorld adds ten task families in another simulator, but its post-hoc resolver covers only the stated forms. A stale directory can identify the wrong mailbox, while an ambiguous name may require user clarification. WorkBench appends outbox rows synchronously, and the SMTP tests use one transaction per connection. Concurrent services would need to associate each grant with the correct committed event. The receipts describe actions after acceptance. Prevention would require a check before disclosure. Models and replay placements reuse tasks and messages, so these frequencies describe the studied corpora, rather than deployment-wide error rates.
+
+\section{Conclusion}
+
+Correcting a recipient left the complete numbered-alias log unchanged for 94 of 163 recorded mistakes. Evaluating a checker on successful histories exposed a different problem. Those agents usually collected directory evidence missing from the original error histories. Numbered aliases preserve equality between addresses, but the checker also needs a trusted link to the person the user named. AppWorld’s actual saved-contact mistakes show why membership alone can leave the recipient’s permission unresolved. Independently resolved permission and a committed destination supply that comparison. The SMTP tests show why the execution record must describe accepted destinations and retain an unknown outcome when acceptance cannot be established.

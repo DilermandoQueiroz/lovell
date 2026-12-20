@@ -1,0 +1,19 @@
+[[term]]
+name = "extractor networks"
+definition = "The trainable networks that map each modality's embedding to a shared embedding and a private embedding."
+avoid = ["encoder heads", "projection networks"]
+
+[[term]]
+name = "shared information"
+definition = "Information about an object that could be deduced by looking at either modality."
+avoid = ["common information", "joint content"]
+
+[[term]]
+name = "private embeddings"
+definition = "Learned embeddings meant to hold the information specific to a single modality and useful for a downstream task."
+avoid = ["modality-specific codes", "exclusive latents"]
+
+[[term]]
+name = "astronomy-aware augmentations"
+definition = "Perturbations of the data that mimic undesirable detector effects, used so the private embeddings ignore them."
+avoid = ["domain augmentations", "detector-aware perturbations"]
