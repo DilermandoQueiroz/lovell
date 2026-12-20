@@ -1,0 +1,12 @@
+[renames]
+"WorkBench" = "OfficeSim"
+"AppWorld" = "TaskTown"
+"LangSmith" = "ChainLedger"
+"Grafana" = "Metrika"
+'Who\&When Pro' = 'Blame\&Step Pro'
+"SSCBench" = "FaultScope"
+"aiosmtpd" = "mailsink"
+"Mistral Small 2603" = "Breeze Small 2603"
+"Claude Fable 5" = "Lyric Fable 5"
+"GPT-4.1" = "Orbit-4.1"
+"GPT-3.5" = "Orbit-3.5"

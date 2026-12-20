@@ -1,0 +1,59 @@
+[[question]]
+id = "t1"
+kind = "term"
+text = "What does the article call the export rule that replaces the first distinct address in each run with EMAIL_1, the next with EMAIL_2, and so on?"
+answer = ["numbered aliases", "numbered alias"]
+
+[[question]]
+id = "t2"
+kind = "term"
+text = "What does the article call one archived model run of a request?"
+answer = ["episode", "an episode"]
+
+[[question]]
+id = "t3"
+kind = "term"
+text = "What does the article call the record, issued by a trusted adapter, that compares the intended recipients with the destination the tool committed?"
+answer = ["receipt", "a receipt"]
+
+[[question]]
+id = "t4"
+kind = "term"
+text = "Which benchmark supplies the 24 public archives of agent runs on the same 90 tasks?"
+answer = ["WorkBench"]
+
+[[question]]
+id = "t5"
+kind = "term"
+text = "Which privileged baseline receives the raw committed destination and the full twenty-person roster, and tests membership before redaction?"
+answer = ["directory membership", "roster membership", "roster check"]
+
+[[question]]
+id = "r1"
+kind = "result"
+text = "What percentage of the 158 matched mistakes does the lookup-based checker flag in their original histories?"
+number = "2.5"
+
+[[question]]
+id = "r2"
+kind = "result"
+text = "What percentage of the placements of the same wrong addresses into successful histories does the lookup-based checker flag?"
+number = "99.3"
+
+[[question]]
+id = "r3"
+kind = "result"
+text = "With one shared placeholder for all addresses, for how many of the 163 wrong sends does the export equal a permitted correction?"
+number = "161"
+
+[[question]]
+id = "r4"
+kind = "result"
+text = "With numbered aliases, for how many of the 163 wrong sends does every permitted correction produce the same complete record as the mistake?"
+number = "94"
+
+[[question]]
+id = "r5"
+kind = "result"
+text = "In AppWorld, how many of the 150 wrong sends does contact membership flag?"
+number = "127"
