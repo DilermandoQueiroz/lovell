@@ -1,0 +1,59 @@
+[[question]]
+id = "t1"
+kind = "term"
+text = "What name does the article give to the percentage of samples in a batch in which all the cells output the same label?"
+answer = ["total agreement"]
+
+[[question]]
+id = "t2"
+kind = "term"
+text = "What does the article call the training-time operation that replaces the underlying digit with a new one, erasing the cells not present in both digits?"
+answer = ["mutation", "digit mutation", "random mutation"]
+
+[[question]]
+id = "t3"
+kind = "term"
+text = "What regime do the authors want the cells to reach, in which they stay in constant communication instead of entering a dormant state once they have recognized a digit?"
+answer = ["dynamic homeostasis"]
+
+[[question]]
+id = "t4"
+kind = "term"
+text = "Which loss do the authors switch to, in place of cross-entropy, to stop the unbounded growth of the classification logits?"
+answer = ["L2 loss", "L_2 loss", "pixel-wise L2 loss", "L2"]
+
+[[question]]
+id = "t5"
+kind = "term"
+text = "What metric is defined as the mean percentage of cells that have a correct output?"
+answer = ["average cell accuracy", "cell accuracy"]
+
+[[question]]
+id = "r1"
+kind = "result"
+text = "On the MNIST test set, what is the highest average cell accuracy, in percent, reached by the model trained with cross-entropy loss?"
+number = "96.2"
+
+[[question]]
+id = "r2"
+kind = "result"
+text = "On the MNIST test set, what is the total agreement, in percent, of the model trained with L2 loss and noise on the residual updates, at step 200?"
+number = "88.1"
+
+[[question]]
+id = "r3"
+kind = "result"
+text = "On the MNIST test set, what is the total agreement, in percent, of the model trained with cross-entropy loss at step 200?"
+number = "66.2"
+
+[[question]]
+id = "r4"
+kind = "result"
+text = "On the MNIST test set, what is the highest total agreement, in percent, reached by the model trained with L2 loss without added noise?"
+number = "85.5"
+
+[[question]]
+id = "r5"
+kind = "result"
+text = "In the first experiment with cross-entropy loss, to roughly what percentage does total agreement spike before it declines?"
+number = "78"

@@ -1,0 +1,19 @@
+[[term]]
+name = "total agreement"
+definition = "The percentage of samples in a batch in which all the cells output the same label."
+avoid = ["consensus rate", "unanimity", "full agreement"]
+
+[[term]]
+name = "residual updates"
+definition = "The changes to its state that a cell's update rule outputs at each step."
+avoid = ["state deltas", "update increments"]
+
+[[term]]
+name = "dynamic homeostasis"
+definition = "A regime in which the cells stay in constant communication and keep reacting to new information instead of settling into a dormant state."
+avoid = ["dynamic equilibrium", "active steady state"]
+
+[[term]]
+name = "mutation"
+definition = "Replacing the underlying digit with a new one during evolution: cells not present in both digits are erased and cells present only in the new digit are brought alive."
+avoid = ["digit swap", "shape switch"]

@@ -1,0 +1,19 @@
+[[term]]
+name = "diversity hypothesis"
+definition = "Interpretable features tend to arise at a given level of abstraction if and only if the training distribution is diverse enough at that level."
+avoid = ["variety hypothesis", "diversity conjecture"]
+
+[[term]]
+name = "NMF"
+definition = "Non-negative matrix factorization, the dimensionality reduction applied to activation channels or to value function attributions to obtain a few meaningful directions."
+avoid = ["matrix decomposition", "channel factorization"]
+
+[[term]]
+name = "value function"
+definition = "The model's estimate of the total future time-discounted reward, here the time-discounted probability that the agent completes the level."
+avoid = ["value estimate", "critic output"]
+
+[[term]]
+name = "dataset example-based feature visualization"
+definition = "Showing, for a direction in activation space, the patches of real observations at the positions where it activates most strongly."
+avoid = ["top-activation patches", "example mining"]

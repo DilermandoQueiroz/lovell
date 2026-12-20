@@ -1,0 +1,19 @@
+[[term]]
+name = "chained generation"
+definition = "Extending reconstruction beyond one 80-frame window by starting each new segment from the last generated frame of the preceding segment."
+avoid = ["rolling generation", "autoregressive extension"]
+
+[[term]]
+name = "point-tracking error"
+definition = "The distance between trajectories of points tracked on each object with Lucas–Kanade in the generated video and those tracked in the real video."
+avoid = ["track error", "motion error"]
+
+[[term]]
+name = "background points"
+definition = "Additional point trajectories on a 48 px grid, away from all object paths, that constrain the apparent motion of the background."
+avoid = ["anchor points", "scene pins"]
+
+[[term]]
+name = "oracle"
+definition = "The configuration in which the background points are displaced according to the real camera motion, which requires access to the missing frames."
+avoid = ["ground-truth camera setting", "cheat configuration"]

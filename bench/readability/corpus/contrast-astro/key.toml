@@ -1,0 +1,59 @@
+[[question]]
+id = "t1"
+kind = "term"
+text = "What does the article call the information about an object that could be deduced by looking at either modality?"
+answer = ["shared information"]
+
+[[question]]
+id = "t2"
+kind = "term"
+text = "Which pre-trained multimodal astrophysics foundation model provides the frozen embeddings and the baseline?"
+answer = ["AION-1"]
+
+[[question]]
+id = "t3"
+kind = "term"
+text = "Which loss is used to minimize the mutual information between the shared and the private latents?"
+answer = ["CLUB", "CLUB loss"]
+
+[[question]]
+id = "t4"
+kind = "term"
+text = "Which loss is used to maximize the mutual information between the two shared embeddings?"
+answer = ["InfoNCE", "InfoNCE loss"]
+
+[[question]]
+id = "t5"
+kind = "term"
+text = "What does the article call the trainable networks that map each modality to a shared and a private embedding?"
+answer = ["extractor networks", "extractor network", "extractors"]
+
+[[question]]
+id = "r1"
+kind = "result"
+text = "For galaxy morphology classification from Legacy Survey images, what k-NN accuracy do the ContrAst private image embeddings reach?"
+number = "0.64"
+
+[[question]]
+id = "r2"
+kind = "result"
+text = "For galaxy morphology classification from Legacy Survey images, what k-NN accuracy does the AION-1 baseline reach?"
+number = "0.58"
+
+[[question]]
+id = "r3"
+kind = "result"
+text = "For redshift estimation from DESI spectra, what k-NN coefficient of determination does the AION-1 baseline reach?"
+number = "0.99"
+
+[[question]]
+id = "r4"
+kind = "result"
+text = "For galaxy morphology classification from DESI spectra, what k-NN accuracy do the ContrAst shared spectrum embeddings reach?"
+number = "0.37"
+
+[[question]]
+id = "r5"
+kind = "result"
+text = "For redshift estimation from Legacy Survey images, what MLP coefficient of determination does the AION-1 baseline reach?"
+number = "0.77"

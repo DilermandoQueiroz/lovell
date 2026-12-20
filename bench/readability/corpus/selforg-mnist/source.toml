@@ -1,0 +1,6 @@
+title = "Self-classifying MNIST Digits"
+authors = ["Ettore Randazzo", "Alexander Mordvintsev", "Eyvind Niklasson", "Michael Levin", "Sam Greydanus"]
+url = "https://distill.pub/2020/selforg/mnist/"
+license = "CC-BY-4.0"
+retrieved = "2026-12-20"
+sha256 = "9935fbe9ef53a409ebb17c2f778a1b353d7fb2dc1a54ed8d7c335f42efefee18"
