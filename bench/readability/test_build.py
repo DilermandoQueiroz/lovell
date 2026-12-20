@@ -63,8 +63,14 @@ def test_scale_keeps_decimal_places_separators_and_percent():
     assert build.scale("97.3", 1.2) == "116.8"
     assert build.scale("5.0", 1.2) == "6.0"
     assert build.scale("1,000", 1.2) == "1,200"
-    assert build.scale("12.5\\%", 1.2) == "15.0\\%"
-    assert build.scale("42%", 1.1) == "46%"
+    assert build.scale("97.3", 1.2) == "116.8"
+
+
+def test_scale_moves_a_percent_away_from_100_and_stops_at_0():
+    assert build.scale("97.3%", 1.2) == "96.8%"
+    assert build.scale("97.3\\%", 1.2) == "96.8\\%"
+    assert build.scale("42%", 1.1) == "36%"
+    assert build.scale("12.5\\%", 1.2) == "0.0\\%"
 
 
 def test_disguise_renames_and_scales_text_terms_and_key_together(files):
@@ -75,13 +81,13 @@ def test_disguise_renames_and_scales_text_terms_and_key_together(files):
     for old in ("ELMo", "Penn Treebank", "MLP-2", "97.3", "73.8", "23.5", "12.5\\%"):
         assert old not in everything
     assert "Tarnet layer 1 & 1024 & 116.8 & 88.6" in text
-    assert "$\\eta = 0.6$" in text and "1,200 steps" in text and "15.0\\% more" in text
+    assert "$\\eta = 0.6$" in text and "1,200 steps" in text and "0.0\\% more" in text
     assert "Tarnet" in terms[2]["definition"]
     answers = {question["id"]: question.get("answer") for question in key}
     numbers = {question["id"]: question.get("number") for question in key}
     assert answers["q3"] == ["Tarnet"] and answers["q4"] == ["Halden Treebank"]
     assert answers["q5"] == ["Vexa-2"]
-    assert numbers["q6"] == "116.8" and numbers["q9"] == "6.0" and numbers["q10"] == "15.0\\%"
+    assert numbers["q6"] == "116.8" and numbers["q9"] == "6.0" and numbers["q10"] == "0.0\\%"
     for number in numbers.values():
         assert number is None or number in text
     assert "Vexa-2" in key[8]["text"] and "Tarnet" in key[8]["text"]

@@ -150,7 +150,14 @@ def scale(number: str, factor: float) -> str:
     sign, whole, decimals, percent = match.groups()
     places = Decimal(1).scaleb(-len(decimals or ""))
     value = Decimal(whole.replace(",", "") + "." + (decimals or "0"))
-    scaled = (value * Decimal(str(factor))).quantize(places, rounding=ROUND_HALF_UP)
+    ratio = Decimal(str(factor))
+    if percent:
+        hundred = Decimal(100)
+        value = max(Decimal(0), hundred - (hundred - (-value if sign == "-" else value)) * ratio)
+        sign = ""
+    else:
+        value *= ratio
+    scaled = value.quantize(places, rounding=ROUND_HALF_UP)
     integer, _, fraction = f"{scaled:f}".partition(".")
     if "," in whole:
         integer = f"{int(integer):,}"
