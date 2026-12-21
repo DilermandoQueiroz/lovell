@@ -1,0 +1,73 @@
+{
+ "reference": "video-gap",
+ "text": "K2",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.164016,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or how it relates to generating video.\"},{\"kind\":\"unclear_term\",\"quote\":\"TraceGen-I2V instead optimizes the latents of a frozen model during sampling\",\"note\":\"I did not know what the latents were or what was being changed in a frozen model.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"I could not tell whether Tessa1.3-I2V-14B is the same base model called Tessa-I2V-14B in Related Work.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not find the rules that determine which configuration is retained.\"},{\"kind\":\"unclear_term\",\"quote\":\"the handling of keyframe-based annotations\",\"note\":\"I only understood what these annotations were when the dataset section explained that HVD repeats boxes between annotated frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"Camera motion is estimated as a similarity transform fitted to background features\",\"note\":\"I could not tell which kinds of camera movement a similarity transform captures.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"I could not tell whether these are the frames before and after the gap mentioned earlier or the first and last of the 80 absent frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"since guidance scales of 5.0 and 3.5 performed comparably, 5.0 was retained\",\"note\":\"This was the first mention of guidance scale, and I could not tell which input it controls.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px) $\\\\downarrow$\",\"note\":\"I had to guess that position error, object-centre error and bounding-box centre error all refer to the same measurement.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood that sharpness refers to edge clarity, but I could not tell what measurement produced these numbers or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or how it relates to generating video."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "TraceGen-I2V instead optimizes the latents of a frozen model during sampling",
+   "note": "I did not know what the latents were or what was being changed in a frozen model."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "I could not tell whether Tessa1.3-I2V-14B is the same base model called Tessa-I2V-14B in Related Work."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not find the rules that determine which configuration is retained."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the handling of keyframe-based annotations",
+   "note": "I only understood what these annotations were when the dataset section explained that HVD repeats boxes between annotated frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Camera motion is estimated as a similarity transform fitted to background features",
+   "note": "I could not tell which kinds of camera movement a similarity transform captures."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "I could not tell whether these are the frames before and after the gap mentioned earlier or the first and last of the 80 absent frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "since guidance scales of 5.0 and 3.5 performed comparably, 5.0 was retained",
+   "note": "This was the first mention of guidance scale, and I could not tell which input it controls."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px) $\\downarrow$",
+   "note": "I had to guess that position error, object-centre error and bounding-box centre error all refer to the same measurement."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood that sharpness refers to edge clarity, but I could not tell what measurement produced these numbers or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18082,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 484,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 13.7
+}

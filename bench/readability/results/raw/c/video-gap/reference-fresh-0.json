@@ -1,0 +1,88 @@
+{
+ "reference": "video-gap",
+ "text": "reference",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.16968,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"in exploratory chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation subsection that each new segment starts from the last generated frame of the previous segment.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or what the model learns to match.\"},{\"kind\":\"unclear_term\",\"quote\":\"Hyper Slowdown warps both frames with bidirectional optical flow and visibility maps\",\"note\":\"I had to guess what optical flow and visibility maps describe and how they help reconstruct a frame.\"},{\"kind\":\"unclear_term\",\"quote\":\"LDFIX formulates interpolation as conditional latent diffusion\",\"note\":\"I could not tell what is latent or what conditions the diffusion process.\"},{\"kind\":\"unclear_term\",\"quote\":\"TraceGen-I2V instead optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what can change when the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not find the rules for deciding which configuration to retain when different measures favour different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I had to guess which two boxes are compared and what their intersection and union measure.\"},{\"kind\":\"unclear_term\",\"quote\":\"a similarity transform fitted to background features\",\"note\":\"I could not tell which changes in the image count as camera motion or how the transform yields an error in pixels.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier FRAMA uses frames on either side of the gap. I could not tell whether these are frames 0 and 81 or the first and last missing frames, 1 and 80.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"This was the first mention of guidance scale, and I could not tell whether it controls the influence of the text, the trajectories or both.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I took this to mean the earlier bounding-box centre error, later called object-centre error, but had to check whether it was distinct from point-track error.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"The evaluation links sharpness to edge clarity, but I could not tell how these numbers were calculated or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "in exploratory chained generation beyond 80 frames",
+   "note": "I only learned in the Generation subsection that each new segment starts from the last generated frame of the previous segment."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or what the model learns to match."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Hyper Slowdown warps both frames with bidirectional optical flow and visibility maps",
+   "note": "I had to guess what optical flow and visibility maps describe and how they help reconstruct a frame."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "LDFIX formulates interpolation as conditional latent diffusion",
+   "note": "I could not tell what is latent or what conditions the diffusion process."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "TraceGen-I2V instead optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what can change when the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not find the rules for deciding which configuration to retain when different measures favour different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I had to guess which two boxes are compared and what their intersection and union measure."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "a similarity transform fitted to background features",
+   "note": "I could not tell which changes in the image count as camera motion or how the transform yields an error in pixels."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier FRAMA uses frames on either side of the gap. I could not tell whether these are frames 0 and 81 or the first and last missing frames, 1 and 80."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "This was the first mention of guidance scale, and I could not tell whether it controls the influence of the text, the trajectories or both."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I took this to mean the earlier bounding-box centre error, later called object-centre error, but had to check whether it was distinct from point-track error."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "The evaluation links sharpness to edge clarity, but I could not tell how these numbers were calculated or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18080,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 626,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 19.4
+}

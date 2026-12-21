@@ -1,0 +1,123 @@
+{
+ "reference": "video-gap",
+ "text": "reference",
+ "arm": "bare",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.177992,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"from the last observed frame alone\",\"note\":\"Clarify that this is the only visual input, since the model also receives object positions throughout the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"from a source other than the video\",\"note\":\"The trajectories come from annotations of the target video. Distinguish the assumed independent sensor source from the proxy actually used.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-I2V-14B\",\"note\":\"The methodology calls the base model Tessa1.3-I2V-14B. Use the same identifier throughout or explain the version difference.\"},{\"kind\":\"unclear_term\",\"quote\":\"at the native frame rate in two domains\",\"note\":\"Give the HVD frame rate and the duration of each 80-frame gap so readers can interpret the reconstruction horizon.\"},{\"kind\":\"unclear_term\",\"quote\":\"frame 0 of the gap\",\"note\":\"The problem formulation places frame 0 immediately before the gap. Keep that distinction consistent.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"The following paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"State the rules or point to where they are documented, especially how competing metrics and seed variability affect selection.\"},{\"kind\":\"unclear_term\",\"quote\":\"Real, generated and baseline videos are evaluated with identical procedures against the real footage\",\"note\":\"Explain which measurements use the real video as a reference and which are computed independently on all three videos.\"},{\"kind\":\"unclear_term\",\"quote\":\"nearest-centre matching\",\"note\":\"Specify the reference centres, whether matches must be one-to-one, and how missed or duplicate detections affect the scores.\"},{\"kind\":\"unclear_term\",\"quote\":\"bounding-box centre error\",\"note\":\"Define the distance measure, whether the reference centres come from annotations or detections on real footage, and whether the standing giraffe is included.\"},{\"kind\":\"unclear_term\",\"quote\":\"comparing their trajectories with those tracked in the real video\",\"note\":\"Explain how corresponding points are initialized, how tracking failures are handled and how trajectory error is aggregated.\"},{\"kind\":\"unclear_term\",\"quote\":\"at least half of the real background features move coherently\",\"note\":\"Define the threshold for coherent motion and how the fitted transforms are converted into camera error in pixels.\"},{\"kind\":\"unclear_term\",\"quote\":\"sharpness for edge clarity\",\"note\":\"Name the sharpness measure and its scale so readers can interpret values such as 84 and 178.\"},{\"kind\":\"unclear_term\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Give the exact frame indices supplied to FRAMA and clarify whether either endpoint is included in the 80 scored frames.\"},{\"kind\":\"no_point\",\"quote\":\"and thus with more observed information than Tessa-Path\",\"note\":\"FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. The paper provides no basis for ranking the total information supplied.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"Introduce guidance scale in the methodology and explain which conditioning input it controls.\"},{\"kind\":\"unclear_term\",\"quote\":\"Tessa-Path: mean $\\\\pm$ std. over five seeds\",\"note\":\"Several Tessa-Path entries omit standard deviations. Report them or explain which metrics the caption applies to.\"},{\"kind\":\"unclear_term\",\"quote\":\"Closer to the real video is better (0.92 and 0.75).\",\"note\":\"Label the two reference confidence values by dataset.\"},{\"kind\":\"unclear_term\",\"quote\":\"The segment boundary darkens the video by 6–8 grey levels\",\"note\":\"Specify the intensity scale, the frames compared and whether the change is measured relative to the real footage.\"},{\"kind\":\"no_point\",\"quote\":\"but it shows that errors and appearance changes accumulate when generated frames are reused as inputs\",\"note\":\"The second segment also contains different footage. Without a run initialized from its real first frame, the comparison cannot isolate the effect of reusing generated frames.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "from the last observed frame alone",
+   "note": "Clarify that this is the only visual input, since the model also receives object positions throughout the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "from a source other than the video",
+   "note": "The trajectories come from annotations of the target video. Distinguish the assumed independent sensor source from the proxy actually used."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-I2V-14B",
+   "note": "The methodology calls the base model Tessa1.3-I2V-14B. Use the same identifier throughout or explain the version difference."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at the native frame rate in two domains",
+   "note": "Give the HVD frame rate and the duration of each 80-frame gap so readers can interpret the reconstruction horizon."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "frame 0 of the gap",
+   "note": "The problem formulation places frame 0 immediately before the gap. Keep that distinction consistent."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "The following paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "State the rules or point to where they are documented, especially how competing metrics and seed variability affect selection."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Real, generated and baseline videos are evaluated with identical procedures against the real footage",
+   "note": "Explain which measurements use the real video as a reference and which are computed independently on all three videos."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "nearest-centre matching",
+   "note": "Specify the reference centres, whether matches must be one-to-one, and how missed or duplicate detections affect the scores."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "bounding-box centre error",
+   "note": "Define the distance measure, whether the reference centres come from annotations or detections on real footage, and whether the standing giraffe is included."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "comparing their trajectories with those tracked in the real video",
+   "note": "Explain how corresponding points are initialized, how tracking failures are handled and how trajectory error is aggregated."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at least half of the real background features move coherently",
+   "note": "Define the threshold for coherent motion and how the fitted transforms are converted into camera error in pixels."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "sharpness for edge clarity",
+   "note": "Name the sharpness measure and its scale so readers can interpret values such as 84 and 178."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the real first and last frames of the gap",
+   "note": "Give the exact frame indices supplied to FRAMA and clarify whether either endpoint is included in the 80 scored frames."
+  },
+  {
+   "kind": "no_point",
+   "quote": "and thus with more observed information than Tessa-Path",
+   "note": "FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. The paper provides no basis for ranking the total information supplied."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "Introduce guidance scale in the methodology and explain which conditioning input it controls."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Tessa-Path: mean $\\pm$ std. over five seeds",
+   "note": "Several Tessa-Path entries omit standard deviations. Report them or explain which metrics the caption applies to."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Closer to the real video is better (0.92 and 0.75).",
+   "note": "Label the two reference confidence values by dataset."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "The segment boundary darkens the video by 6–8 grey levels",
+   "note": "Specify the intensity scale, the frames compared and whether the change is measured relative to the real footage."
+  },
+  {
+   "kind": "no_point",
+   "quote": "but it shows that errors and appearance changes accumulate when generated frames are reused as inputs",
+   "note": "The second segment also contains different footage. Without a run initialized from its real first frame, the comparison cannot isolate the effect of reusing generated frames."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17864,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 877,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 25.8
+}

@@ -1,0 +1,78 @@
+{
+ "reference": "video-gap",
+ "text": "D1",
+ "arm": "context",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.1896,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation subsection that each new segment starts from the preceding segment’s last generated frame.\"},{\"kind\":\"two_names\",\"quote\":\"An exploratory study of rolling generation beyond a single 80-frame window on the maritime footage.\",\"note\":\"I could not tell whether rolling generation was the chained generation mentioned in the abstract.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or how it relates to generating video.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I did not know what the latents represent or what is being optimized while the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same version.\"},{\"kind\":\"two_names\",\"quote\":\"the exploratory autoregressive extension\",\"note\":\"I had to infer that this was the same experiment previously called chained generation and rolling generation.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I could not tell which two regions are compared or what their intersection and union measure.\"},{\"kind\":\"unclear_term\",\"quote\":\"a similarity transform fitted to background features\",\"note\":\"I could not tell which kinds of camera movement this transform captures.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"This was the first mention of guidance scale, and I could not tell which aspect of generation it controls.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px) $\\\\downarrow$\",\"note\":\"I had to infer that the table’s position error was the bounding-box centre error introduced in Evaluation and later called object-centre error.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood sharpness as edge clarity, but I could not tell what measurement produced these numbers or how to interpret their scale.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I only learned in the Generation subsection that each new segment starts from the preceding segment’s last generated frame."
+  },
+  {
+   "kind": "two_names",
+   "quote": "An exploratory study of rolling generation beyond a single 80-frame window on the maritime footage.",
+   "note": "I could not tell whether rolling generation was the chained generation mentioned in the abstract."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or how it relates to generating video."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I did not know what the latents represent or what is being optimized while the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same version."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the exploratory autoregressive extension",
+   "note": "I had to infer that this was the same experiment previously called chained generation and rolling generation."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I could not tell which two regions are compared or what their intersection and union measure."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "a similarity transform fitted to background features",
+   "note": "I could not tell which kinds of camera movement this transform captures."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "This was the first mention of guidance scale, and I could not tell which aspect of generation it controls."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px) $\\downarrow$",
+   "note": "I had to infer that the table’s position error was the bounding-box centre error introduced in Evaluation and later called object-centre error."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood sharpness as edge clarity, but I could not tell what measurement produced these numbers or how to interpret their scale."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 55213,
+  "cached_input_tokens": 36319,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 598,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 24.9
+}

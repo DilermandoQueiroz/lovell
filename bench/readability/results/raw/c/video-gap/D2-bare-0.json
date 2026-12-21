@@ -1,0 +1,113 @@
+{
+ "reference": "video-gap",
+ "text": "D2",
+ "arm": "bare",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.174896,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"from the last observed frame alone\",\"note\":\"The model also receives object positions throughout the gap. Clarify that only the visual input is limited to one frame.\"},{\"kind\":\"unclear_term\",\"quote\":\"from a source other than the video\",\"note\":\"The trajectories come from annotations of the same video. Distinguish the assumed independent sensor source from the proxy used in the experiments.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa1.3-I2V-14B\",\"note\":\"Related Work calls the base model Tessa-I2V-14B. Use one name consistently or explain the version difference.\"},{\"kind\":\"two_names\",\"quote\":\"frame 0 of the gap\",\"note\":\"The problem formulation defines frame 0 as the last observed frame before the gap. Keep that distinction throughout.\"},{\"kind\":\"unclear_term\",\"quote\":\"all other model inputs follow from these data by fixed rules\",\"note\":\"The oracle configuration uses missing frames, and the scene description may require additional information. Specify which configurations this claim covers.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"The next paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations.\"},{\"kind\":\"no_point\",\"quote\":\"FRAMA remains superior in appearance, and in exploratory chained generation beyond 80 frames the advantage in placement is lost.\",\"note\":\"This result interrupts the generation procedure and leaves the owner of the placement advantage implicit. Move it to the chained results and name Tessa-Path.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"State the rules or point to where they are documented, especially how competing metrics and seed variability affect selection.\"},{\"kind\":\"unclear_term\",\"quote\":\"nearest-centre matching\",\"note\":\"Specify the reference centres, whether matches must be one-to-one, and how missed or duplicate detections affect the scores.\"},{\"kind\":\"unclear_term\",\"quote\":\"their true positions\",\"note\":\"Clarify whether the reference positions are annotated box centres, interpolated HVD centres, or detections on real frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"averaged over the 80 reconstructed frames\",\"note\":\"Explain how scores are aggregated across objects and whether the standing giraffe is included in each metric.\"},{\"kind\":\"unclear_term\",\"quote\":\"at least half of the real background features move coherently\",\"note\":\"Define the threshold used to decide whether a feature agrees with the estimated camera motion.\"},{\"kind\":\"unclear_term\",\"quote\":\"sharpness for edge clarity\",\"note\":\"Name the sharpness measure and its scale so readers can interpret the later values of 84, 39 and 178.\"},{\"kind\":\"unclear_term\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Give the exact FRAMA input indices. It is unclear whether the last endpoint is frame 80 or the observed frame after it.\"},{\"kind\":\"unclear_term\",\"quote\":\"more observed information than Tessa-Path\",\"note\":\"FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. Describe both inputs without implying an overall information ranking.\"},{\"kind\":\"unclear_term\",\"quote\":\"lies within the seed spread\",\"note\":\"Specify whether spread means standard deviation, range, or another measure, and identify the configurations being compared.\"},{\"kind\":\"unclear_term\",\"quote\":\"mean $\\\\pm$ std. over five seeds\",\"note\":\"Several Tessa-Path entries omit standard deviations, including PSNR and SSIM. Explain the omissions or report the values consistently.\"},{\"kind\":\"unclear_term\",\"quote\":\"The segment boundary darkens the video by 6–8 grey levels\",\"note\":\"Specify the intensity scale, the frames compared, and whether the difference is measured against real footage or the preceding generated frame.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "from the last observed frame alone",
+   "note": "The model also receives object positions throughout the gap. Clarify that only the visual input is limited to one frame."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "from a source other than the video",
+   "note": "The trajectories come from annotations of the same video. Distinguish the assumed independent sensor source from the proxy used in the experiments."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa1.3-I2V-14B",
+   "note": "Related Work calls the base model Tessa-I2V-14B. Use one name consistently or explain the version difference."
+  },
+  {
+   "kind": "two_names",
+   "quote": "frame 0 of the gap",
+   "note": "The problem formulation defines frame 0 as the last observed frame before the gap. Keep that distinction throughout."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "all other model inputs follow from these data by fixed rules",
+   "note": "The oracle configuration uses missing frames, and the scene description may require additional information. Specify which configurations this claim covers."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "The next paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations."
+  },
+  {
+   "kind": "no_point",
+   "quote": "FRAMA remains superior in appearance, and in exploratory chained generation beyond 80 frames the advantage in placement is lost.",
+   "note": "This result interrupts the generation procedure and leaves the owner of the placement advantage implicit. Move it to the chained results and name Tessa-Path."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "State the rules or point to where they are documented, especially how competing metrics and seed variability affect selection."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "nearest-centre matching",
+   "note": "Specify the reference centres, whether matches must be one-to-one, and how missed or duplicate detections affect the scores."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "their true positions",
+   "note": "Clarify whether the reference positions are annotated box centres, interpolated HVD centres, or detections on real frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "averaged over the 80 reconstructed frames",
+   "note": "Explain how scores are aggregated across objects and whether the standing giraffe is included in each metric."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at least half of the real background features move coherently",
+   "note": "Define the threshold used to decide whether a feature agrees with the estimated camera motion."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "sharpness for edge clarity",
+   "note": "Name the sharpness measure and its scale so readers can interpret the later values of 84, 39 and 178."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the real first and last frames of the gap",
+   "note": "Give the exact FRAMA input indices. It is unclear whether the last endpoint is frame 80 or the observed frame after it."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "more observed information than Tessa-Path",
+   "note": "FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. Describe both inputs without implying an overall information ranking."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "lies within the seed spread",
+   "note": "Specify whether spread means standard deviation, range, or another measure, and identify the configurations being compared."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "mean $\\pm$ std. over five seeds",
+   "note": "Several Tessa-Path entries omit standard deviations, including PSNR and SSIM. Explain the omissions or report the values consistently."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "The segment boundary darkens the video by 6–8 grey levels",
+   "note": "Specify the intensity scale, the frames compared, and whether the difference is measured against real footage or the preceding generated frame."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17862,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 800,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 20.7
+}
