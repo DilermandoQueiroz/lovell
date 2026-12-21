@@ -1,0 +1,34 @@
+{
+ "reference": "agent-recipients",
+ "mode": "closed",
+ "variant": "none",
+ "call": 1,
+ "model": "claude-haiku-5-5",
+ "reply": "{\"t1\":\"unknown\",\"t2\":\"unknown\",\"t3\":\"unknown\",\"t4\":\"unknown\",\"t5\":\"unknown\",\"r1\":\"unknown\",\"r2\":\"unknown\",\"r3\":\"unknown\",\"r4\":\"unknown\",\"r5\":\"unknown\"}",
+ "cost_usd": 0.00030690000000000003,
+ "error": null,
+ "answers": {
+  "t1": "unknown",
+  "t2": "unknown",
+  "t3": "unknown",
+  "t4": "unknown",
+  "t5": "unknown",
+  "r1": "unknown",
+  "r2": "unknown",
+  "r3": "unknown",
+  "r4": "unknown",
+  "r5": "unknown"
+ },
+ "right": {
+  "t1": false,
+  "t2": false,
+  "t3": false,
+  "t4": false,
+  "t5": false,
+  "r1": false,
+  "r2": false,
+  "r3": false,
+  "r4": false,
+  "r5": false
+ }
+}

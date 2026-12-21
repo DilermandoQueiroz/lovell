@@ -1,0 +1,34 @@
+{
+ "reference": "tie-handling",
+ "mode": "lead",
+ "variant": "reference",
+ "call": 2,
+ "model": "claude-haiku-5-5",
+ "reply": "{\"t1\": \"tie block\", \"t2\": \"row-order invariance\", \"t3\": \"hash tie-break (deterministic hash tie-breaking)\", \"t4\": \"Residualized attribute score\", \"t5\": \"Item popularity\", \"r1\": \"0.8474\", \"r2\": \"0.1702\", \"r3\": \"0.2332\", \"r4\": \"unknown\", \"r5\": \"99.94%\"}",
+ "cost_usd": 0.00036973999999999997,
+ "error": null,
+ "answers": {
+  "t1": "tie block",
+  "t2": "row-order invariance",
+  "t3": "hash tie-break (deterministic hash tie-breaking)",
+  "t4": "Residualized attribute score",
+  "t5": "Item popularity",
+  "r1": "0.8474",
+  "r2": "0.1702",
+  "r3": "0.2332",
+  "r4": "unknown",
+  "r5": "99.94%"
+ },
+ "right": {
+  "t1": true,
+  "t2": true,
+  "t3": true,
+  "t4": true,
+  "t5": true,
+  "r1": true,
+  "r2": true,
+  "r3": true,
+  "r4": false,
+  "r5": true
+ }
+}
