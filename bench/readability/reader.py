@@ -178,7 +178,10 @@ def manifest(directory: Path) -> dict[str, list[str]]:
 def commit() -> str:
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=HERE, capture_output=True, text=True)
     dirty = subprocess.run(
-        ["git", "status", "--porcelain", "--", "."], cwd=HERE, capture_output=True, text=True
+        ["git", "status", "--porcelain", "--", ".", ":!results"],
+        cwd=HERE,
+        capture_output=True,
+        text=True,
     )
     return head.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")
 
@@ -290,6 +293,19 @@ def verdict(table: dict) -> dict:
     return {"verdict": outcome, "fresh_minus_context": margin, "checks": checks}
 
 
+def spending(runs: list[dict], references: int, calls: int = 3) -> dict:
+    spent = sum(run.get("cost_usd", 0) for run in runs)
+    full = references * len(TEXTS) * len(ARMS) * calls
+    per_call = spent / len(runs) if runs else 0
+    return {
+        "spent_usd": round(spent, 2),
+        "calls": len(runs),
+        "per_call_usd": round(per_call, 4),
+        "full_c_calls": full,
+        "full_c_usd": round(per_call * full, 2),
+    }
+
+
 def percent(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.0%}"
 
@@ -308,6 +324,12 @@ def markdown(table: dict, outcome: dict, provenance: dict) -> str:
         f"Runs: `{provenance['run']}`. Scored: `{provenance['report']}`.",
         "",
         f"Verdict: **{outcome['verdict']}**.",
+        "",
+        f"Spent ${provenance['spending']['spent_usd']:.2f} over "
+        f"{provenance['spending']['calls']} calls, "
+        f"${provenance['spending']['per_call_usd']:.3f} per call; the full part C, "
+        f"{provenance['spending']['full_c_calls']} calls, projects to "
+        f"${provenance['spending']['full_c_usd']:.2f}.",
         "",
         "| Arm | Calls | Failed | Recall | False alarms per text | Cost |",
         "|---|---|---|---|---|---|",
@@ -366,6 +388,7 @@ def main(argv: list[str] | None = None) -> int:
             "commit": ", ".join(sorted({run["commit"] for run in runs})),
             "run": args.run,
             "report": " ".join(["uv run python bench/readability/reader.py", *sys.argv[1:]]),
+            "spending": spending(runs, len(build.discover(args.build))),
         }
         RESULTS.mkdir(exist_ok=True)
         data = {**provenance, "model": MODEL, "effort": EFFORT, **outcome, "arms": table}
