@@ -1,0 +1,108 @@
+{
+ "reference": "video-gap",
+ "text": "D5",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.179536,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"FRAMA interpolation\",\"note\":\"I only learned in the Introduction how interpolation uses the frames on either side of the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I had to wait until the Generation subsection to learn how successive sequences are joined.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or what the model learns to match.\"},{\"kind\":\"unclear_term\",\"quote\":\"motion drawn from learned priors\",\"note\":\"I had to guess what information the model has learned about motion.\"},{\"kind\":\"unclear_term\",\"quote\":\"bidirectional optical flow and visibility maps\",\"note\":\"I could not tell what these two representations describe or how they help reconstruct frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"conditional latent diffusion\",\"note\":\"I could not tell what is latent or what conditions the diffusion process.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what can change when the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter serving as an oracle that requires access to the missing frames\",\"note\":\"I understood where the camera motion came from but had to guess what role an oracle plays in the comparison.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not find the rules used to decide which configuration to retain.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I could not tell which two regions are compared or how their overlap becomes a score.\"},{\"kind\":\"unclear_term\",\"quote\":\"a similarity transform fitted to background features\",\"note\":\"I could not tell which kinds of camera movement this transform captures.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier the observed frames are described as before and after the gap. I could not tell whether FRAMA receives frame 80, which is also a reconstruction target, or the following frame.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"This was the first mention of guidance scale, and I could not tell which input it controls.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px) $\\\\downarrow$\",\"note\":\"I had to guess whether this is the bounding-box centre error from Evaluation and the object-centre error discussed in the results.\"},{\"kind\":\"no_point\",\"quote\":\"For Position err. (px) $\\\\downarrow$, HERDCAM FRAMA is 14.2; for Position err. (px) $\\\\downarrow$, HVD Tessa-Path is $9.0\\\\pm 1.8$; for Position err. (px) $\\\\downarrow$, HVD FRAMA is 10.3;\",\"note\":\"The paragraph lists values for nine metrics across methods and datasets. I could not state the main comparison until I read the following paragraphs.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"Evaluation links sharpness to edge clarity, but I could not tell what measurement produces these numbers or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "FRAMA interpolation",
+   "note": "I only learned in the Introduction how interpolation uses the frames on either side of the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I had to wait until the Generation subsection to learn how successive sequences are joined."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or what the model learns to match."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "motion drawn from learned priors",
+   "note": "I had to guess what information the model has learned about motion."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "bidirectional optical flow and visibility maps",
+   "note": "I could not tell what these two representations describe or how they help reconstruct frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "conditional latent diffusion",
+   "note": "I could not tell what is latent or what conditions the diffusion process."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what can change when the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter serving as an oracle that requires access to the missing frames",
+   "note": "I understood where the camera motion came from but had to guess what role an oracle plays in the comparison."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not find the rules used to decide which configuration to retain."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I could not tell which two regions are compared or how their overlap becomes a score."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "a similarity transform fitted to background features",
+   "note": "I could not tell which kinds of camera movement this transform captures."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier the observed frames are described as before and after the gap. I could not tell whether FRAMA receives frame 80, which is also a reconstruction target, or the following frame."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "This was the first mention of guidance scale, and I could not tell which input it controls."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px) $\\downarrow$",
+   "note": "I had to guess whether this is the bounding-box centre error from Evaluation and the object-centre error discussed in the results."
+  },
+  {
+   "kind": "no_point",
+   "quote": "For Position err. (px) $\\downarrow$, HERDCAM FRAMA is 14.2; for Position err. (px) $\\downarrow$, HVD Tessa-Path is $9.0\\pm 1.8$; for Position err. (px) $\\downarrow$, HVD FRAMA is 10.3;",
+   "note": "The paragraph lists values for nine metrics across methods and datasets. I could not state the main comparison until I read the following paragraphs."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "Evaluation links sharpness to edge clarity, but I could not tell what measurement produces these numbers or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18487,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 791,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 21.8
+}

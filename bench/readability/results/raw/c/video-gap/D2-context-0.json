@@ -1,0 +1,73 @@
+{
+ "reference": "video-gap",
+ "text": "D2",
+ "arm": "context",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.187512,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or how it relates to generating video.\"},{\"kind\":\"unclear_term\",\"quote\":\"motion drawn from learned priors\",\"note\":\"I had to guess what the model has learned that determines the motion.\"},{\"kind\":\"unclear_term\",\"quote\":\"TraceGen-I2V instead optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what is being optimized.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not find the rules used to choose between configurations when the metrics disagree.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I could not tell which two regions are compared or how their overlap is measured.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier the observed frames are before and after the gap. I could not tell whether FRAMA receives those frames or the first and last missing frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"This is the first mention of guidance scale, and I could not tell which model input it controls.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to infer that position error, bounding-box centre error and object-centre error all refer to the same measurement.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood sharpness as edge clarity but could not tell what the numerical scale measures.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or how it relates to generating video."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "motion drawn from learned priors",
+   "note": "I had to guess what the model has learned that determines the motion."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "TraceGen-I2V instead optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what is being optimized."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not find the rules used to choose between configurations when the metrics disagree."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I could not tell which two regions are compared or how their overlap is measured."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier the observed frames are before and after the gap. I could not tell whether FRAMA receives those frames or the first and last missing frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "This is the first mention of guidance scale, and I could not tell which model input it controls."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to infer that position error, bounding-box centre error and object-centre error all refer to the same measurement."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood sharpness as edge clarity but could not tell what the numerical scale measures."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 55223,
+  "cached_input_tokens": 36320,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 544,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 21.1
+}

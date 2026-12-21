@@ -1,0 +1,63 @@
+{
+ "reference": "video-gap",
+ "text": "D3",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.15984,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation section that each new segment starts from the last generated frame of the previous segment.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or what the model learns to match.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I had to guess what latents are and what it means for a model to be frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same model or a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"the camera measure on open water\",\"note\":\"I only learned in Evaluation that this refers to measuring camera drift using the region above the horizon.\"},{\"kind\":\"unclear_term\",\"quote\":\"the cfg-B using real camera motion\",\"note\":\"I could not find a definition of cfg-B or tell how real camera motion was supplied to this configuration.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"I could not tell what the guidance scale controls or what changes when its value increases.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path reduces the run A 4.6-fold compared with FRAMA (8.1 vs. 37.4 px)\",\"note\":\"The numbers match the table’s Point-track err. row, but I could not tell whether run A is another name for that metric or a separate experiment.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "chained generation beyond 80 frames",
+   "note": "I only learned in the Generation section that each new segment starts from the last generated frame of the previous segment."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or what the model learns to match."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I had to guess what latents are and what it means for a model to be frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same model or a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the camera measure on open water",
+   "note": "I only learned in Evaluation that this refers to measuring camera drift using the region above the horizon."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the cfg-B using real camera motion",
+   "note": "I could not find a definition of cfg-B or tell how real camera motion was supplied to this configuration."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "I could not tell what the guidance scale controls or what changes when its value increases."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path reduces the run A 4.6-fold compared with FRAMA (8.1 vs. 37.4 px)",
+   "note": "The numbers match the table’s Point-track err. row, but I could not tell whether run A is another name for that metric or a separate experiment."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17985,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 399,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 13.2
+}

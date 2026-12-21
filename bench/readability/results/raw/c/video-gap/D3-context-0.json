@@ -1,0 +1,58 @@
+{
+ "reference": "video-gap",
+ "text": "D3",
+ "arm": "context",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.182495,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or how it relates to generating video.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents represent or what is being changed during sampling.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version.\"},{\"kind\":\"unclear_term\",\"quote\":\"performed comparably to the cfg-B using real camera motion\",\"note\":\"The paper never introduces cfg-B or explains how this configuration uses real camera motion.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"I could not tell what the guidance scale controls or what changes when its value increases.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path reduces the run A 4.6-fold compared with FRAMA (8.1 vs. 37.4 px)\",\"note\":\"The numbers match the table’s Point-track err. row, but the paper never says that run A means point-tracking error.\"},{\"kind\":\"two_names\",\"quote\":\"whereas Tessa-Path retains a lower run A ($11.8\\\\pm 3.0$ vs. 29.0 px).\",\"note\":\"I had to assume that run A again refers to point-tracking error rather than a separate experimental run.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or how it relates to generating video."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents represent or what is being changed during sampling."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "performed comparably to the cfg-B using real camera motion",
+   "note": "The paper never introduces cfg-B or explains how this configuration uses real camera motion."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "I could not tell what the guidance scale controls or what changes when its value increases."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path reduces the run A 4.6-fold compared with FRAMA (8.1 vs. 37.4 px)",
+   "note": "The numbers match the table’s Point-track err. row, but the paper never says that run A means point-tracking error."
+  },
+  {
+   "kind": "two_names",
+   "quote": "whereas Tessa-Path retains a lower run A ($11.8\\pm 3.0$ vs. 29.0 px).",
+   "note": "I had to assume that run A again refers to point-tracking error rather than a separate experimental run."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 54938,
+  "cached_input_tokens": 36238,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 460,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 368.5
+}

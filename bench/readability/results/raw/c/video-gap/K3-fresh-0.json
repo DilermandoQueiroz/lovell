@@ -1,0 +1,78 @@
+{
+ "reference": "video-gap",
+ "text": "K3",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.166536,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation subsection that each new segment starts from the last generated frame of the previous segment.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or what is being matched.\"},{\"kind\":\"unclear_term\",\"quote\":\"TraceGen-I2V instead optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what changes when they are optimized.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same model or a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not identify the rules used to choose between configurations when different measures favoured different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"the camera measure on open water\",\"note\":\"I had to wait until the Evaluation subsection to learn what was measured and why open water required a different procedure.\"},{\"kind\":\"unclear_term\",\"quote\":\"tracking points on each object with Halden–Moro\",\"note\":\"I could infer that Halden–Moro is a tracking method, but I could not tell how it selects or follows points on an object.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier the gap consists of missing frames 1–80, and FRAMA observes frames on either side. I could not tell which numbered frames FRAMA receives.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"This was the first mention of guidance scale, and I could not tell whether it controls the influence of the text, the trajectories or both.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to infer that this table label, bounding-box centre error and object-centre error all refer to the same measurement.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood that sharpness concerns edge clarity, but I could not tell what measurement produces these numbers or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I only learned in the Generation subsection that each new segment starts from the last generated frame of the previous segment."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or what is being matched."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "TraceGen-I2V instead optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what changes when they are optimized."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether Tessa1.3-I2V-14B is the same model or a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not identify the rules used to choose between configurations when different measures favoured different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the camera measure on open water",
+   "note": "I had to wait until the Evaluation subsection to learn what was measured and why open water required a different procedure."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "tracking points on each object with Halden–Moro",
+   "note": "I could infer that Halden–Moro is a tracking method, but I could not tell how it selects or follows points on an object."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier the gap consists of missing frames 1–80, and FRAMA observes frames on either side. I could not tell which numbered frames FRAMA receives."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "This was the first mention of guidance scale, and I could not tell whether it controls the influence of the text, the trajectories or both."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to infer that this table label, bounding-box centre error and object-centre error all refer to the same measurement."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood that sharpness concerns edge clarity, but I could not tell what measurement produces these numbers or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18082,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 547,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 16.2
+}
