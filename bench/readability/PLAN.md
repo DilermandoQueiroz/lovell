@@ -1,6 +1,7 @@
 # Readable papers
 
-**Status:** preregistered on 2026-12-20, not run. Issue #33.
+**Status:** preregistered on 2026-12-20. A, B and V run on 2026-12-21 and refuted; C stopped
+after its pilot; E not run. Issue #33.
 
 ## Question
 
@@ -133,6 +134,53 @@ the change is logged here first.
 3. The quiz runner with V.
 4. The reader pass with C.
 5. The agent papers with E.
+
+## Result
+
+### A: refuted
+
+Commit `50daa59`, `uv run python bench/readability/terms_bench.py`; [`results/a.md`](results/a.md).
+D1 caught 5 of 5 and the planted acronym 5 of 5; D3 caught 0 of 5, since its codenames are
+neither avoid names nor acronyms. All 30 decoys were flagged, because every reference already
+holds unexpanded acronyms (NDCG, RGB, SMTP); none of them had a finding its reference lacked.
+The forbidden-name rule works; the acronym rule is what fails.
+
+After B, the acronym rule was deleted from the gate. Rerun with the forbidden-name rule
+alone, `uv run python bench/readability/terms_bench.py` on the tree of the pull request that
+deleted it; [`results/a-names.md`](results/a-names.md): D1 caught 5 of 5, D3 0 of 5, and 0
+of 25 decoys flagged. D3 stays a gap: no deterministic rule sees a term turned into an
+unexplained codename.
+
+### B: refuted
+
+Commit `bb177ea`, `uv run python bench/readability/acronyms.py`; [`results/b.md`](results/b.md).
+On 50 recent cs.LG papers the acronym rule fires 18.4 times per paper with the built-in list
+and 23.1 without it, against a prediction below 1. No paper was clean. The refutation rule
+allowed shipping it as a warning; at 18 warnings a paper nobody would read them, so the rule
+was deleted instead, with its runner, which stays at `bb177ea` for reproduction.
+
+### V: refuted
+
+Commit `6f8c6cd`, `uv run python bench/readability/quiz.py run`; [`results/v.md`](results/v.md).
+The weak reader scored 100% on every reference, so 6 of the 25 degraded texts scored below
+their reference, against 80% needed. Every decoy stayed within 1 question, and the
+closed-book filter dropped no question. The quiz has a ceiling: each question names what it
+asks about, so the reader finds the answer however the text is degraded. The `lead` mode
+scored 80% to 100% and is the only mode with room to move. Cost $0.19. By the refutation
+rule, E does not run on this quiz and the writing rules stay `unmeasured`.
+
+### C: stopped after the pilot
+
+Commit `88eaf85`, `uv run python bench/readability/reader.py run --reference video-gap
+--calls 1`; [`results/c-pilot.md`](results/c-pilot.md). On one reference the pilot cost $4.54
+and projected $68 for the full run, above the $7 share of the cap, so the full run did not
+happen and the prediction is not judged. In the pilot `fresh` found 5 of 5 planted flaws
+against 4 of 5 for `context` and `bare`, but raised 12.5 findings per clean text, against at
+most 1 allowed; `context` raised 9.8 and `bare` 20.5. The manifest strings of D2 and D3 are
+single names, so any finding that mentions them counts as a hit and their recall is
+inflated. Since the pilot already breaks the false alarm bar tenfold, the full run would not
+be worth its cost; C is closed here. A reader pass precise enough to use needs its own
+preregistration, for example one that reports only its most severe findings.
 
 ## Changes
 

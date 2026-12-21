@@ -1,0 +1,34 @@
+{
+ "reference": "selforg-mnist",
+ "mode": "full",
+ "variant": "reference",
+ "call": 1,
+ "model": "claude-haiku-5-5",
+ "reply": "{\"t1\": \"total agreement\", \"t2\": \"mutation\", \"t3\": \"dynamic homeostasis\", \"t4\": \"pixel-wise L2 loss\", \"t5\": \"average cell accuracy\", \"r1\": \"96.2\", \"r2\": \"88.1\", \"r3\": \"66.2\", \"r4\": \"85.5\", \"r5\": \"roughly 78%\"}",
+ "cost_usd": 0.00033108,
+ "error": null,
+ "answers": {
+  "t1": "total agreement",
+  "t2": "mutation",
+  "t3": "dynamic homeostasis",
+  "t4": "pixel-wise L2 loss",
+  "t5": "average cell accuracy",
+  "r1": "96.2",
+  "r2": "88.1",
+  "r3": "66.2",
+  "r4": "85.5",
+  "r5": "roughly 78%"
+ },
+ "right": {
+  "t1": true,
+  "t2": true,
+  "t3": true,
+  "t4": true,
+  "t5": true,
+  "r1": true,
+  "r2": true,
+  "r3": true,
+  "r4": true,
+  "r5": true
+ }
+}

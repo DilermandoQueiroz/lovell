@@ -1,0 +1,78 @@
+{
+ "reference": "video-gap",
+ "text": "D4",
+ "arm": "context",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.201271,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation subsection that each new segment starts from the preceding segment’s last generated frame.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or how it relates to generating video.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what can change when the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not identify the rules for choosing between configurations when different measures favour different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"This condition fails on the maritime footage\",\"note\":\"I had to read to the end of the paragraph to discover that the condition concerns how many background features move coherently.\"},{\"kind\":\"no_point\",\"quote\":\"This condition fails on the maritime footage, where moving water dominates the background, so there camera drift is measured instead by intensity-based alignment of the region above the horizon, taken from the HVD horizon annotations, with object boxes masked. Appearance is assessed using Learned Perceptual Image Patch Similarity (LPIPS) for perceptual differences, Peak Signal-to-Noise Ratio (PSNR) for pixel fidelity, Structural Similarity Index Measure (SSIM) for structural fidelity, colour difference ($\\\\Delta E$), saturation for colour vividness and sharpness for edge clarity. Camera motion is estimated as a similarity transform fitted to background features, compared with that of the real video and reported only where at least half of the real background features move coherently.\",\"note\":\"I lost the thread between the maritime exception, the list of appearance measures and the general camera-motion procedure that explains the exception.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"I could not tell what the guidance scale controls or which model input it affects.\"},{\"kind\":\"no_point\",\"quote\":\"The empty prompt was retained, as its higher error stems from a single seed and lies within the seed spread (Appendix C), and as it needs no scene-specific description to transfer to other clips and datasets. Replacing the built-in negative prompt with the neutral version reduced $\\\\Delta E$ from 2.3 to 1.5 and LPIPS from 0.141 to 0.130, and since guidance scales of 5.0 and 3.5 performed comparably, 5.0 was retained. Configuration selection on HERDCAM established the importance of background conditioning: without background points, the generated scene shifted by approximately 20 px relative to the real footage, despite a slightly lower object-centre error, whereas static background points prevented this displacement and performed comparably to the oracle using real camera motion.\",\"note\":\"I followed several separate settings decisions before discovering in the final sentence that background conditioning was the main finding.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to infer that this table row measures what Evaluation calls bounding-box centre error and later sections call object-centre error.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood that sharpness concerns edge clarity, but I could not tell what measurement produced these numbers or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I only learned in the Generation subsection that each new segment starts from the preceding segment’s last generated frame."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or how it relates to generating video."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what can change when the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether these are the same version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not identify the rules for choosing between configurations when different measures favour different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "This condition fails on the maritime footage",
+   "note": "I had to read to the end of the paragraph to discover that the condition concerns how many background features move coherently."
+  },
+  {
+   "kind": "no_point",
+   "quote": "This condition fails on the maritime footage, where moving water dominates the background, so there camera drift is measured instead by intensity-based alignment of the region above the horizon, taken from the HVD horizon annotations, with object boxes masked. Appearance is assessed using Learned Perceptual Image Patch Similarity (LPIPS) for perceptual differences, Peak Signal-to-Noise Ratio (PSNR) for pixel fidelity, Structural Similarity Index Measure (SSIM) for structural fidelity, colour difference ($\\Delta E$), saturation for colour vividness and sharpness for edge clarity. Camera motion is estimated as a similarity transform fitted to background features, compared with that of the real video and reported only where at least half of the real background features move coherently.",
+   "note": "I lost the thread between the maritime exception, the list of appearance measures and the general camera-motion procedure that explains the exception."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "I could not tell what the guidance scale controls or which model input it affects."
+  },
+  {
+   "kind": "no_point",
+   "quote": "The empty prompt was retained, as its higher error stems from a single seed and lies within the seed spread (Appendix C), and as it needs no scene-specific description to transfer to other clips and datasets. Replacing the built-in negative prompt with the neutral version reduced $\\Delta E$ from 2.3 to 1.5 and LPIPS from 0.141 to 0.130, and since guidance scales of 5.0 and 3.5 performed comparably, 5.0 was retained. Configuration selection on HERDCAM established the importance of background conditioning: without background points, the generated scene shifted by approximately 20 px relative to the real footage, despite a slightly lower object-centre error, whereas static background points prevented this displacement and performed comparably to the oracle using real camera motion.",
+   "note": "I followed several separate settings decisions before discovering in the final sentence that background conditioning was the main finding."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to infer that this table row measures what Evaluation calls bounding-box centre error and later sections call object-centre error."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood that sharpness concerns edge clarity, but I could not tell what measurement produced these numbers or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 55210,
+  "cached_input_tokens": 36317,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 890,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 32.3
+}

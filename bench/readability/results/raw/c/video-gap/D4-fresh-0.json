@@ -1,0 +1,98 @@
+{
+ "reference": "video-gap",
+ "text": "D4",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.178312,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"FRAMA interpolation\",\"note\":\"I only learned in the Introduction that interpolation estimates the missing frames from observations on both sides of the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I had to wait until the Generation subsection to learn how the output of one segment becomes the input to the next.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching means or what the model learns to match.\"},{\"kind\":\"unclear_term\",\"quote\":\"TraceGen-I2V instead optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents represent or what is being adjusted while the model stays frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"I could not tell what a seed changes in the generated video or why the same inputs produce different results.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not find the rules for deciding which configuration to retain when different measures favour different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"the handling of keyframe-based annotations\",\"note\":\"I only understood what was special about these annotations when the dataset description explained that boxes are repeated between every fifth frame.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I could not tell which two regions are compared or how their overlap determines the score.\"},{\"kind\":\"unclear_term\",\"quote\":\"This condition fails on the maritime footage\",\"note\":\"I went back looking for the condition. The requirement that at least half the background features move coherently appears at the end of the paragraph.\"},{\"kind\":\"no_point\",\"quote\":\"This condition fails on the maritime footage, where moving water dominates the background, so there camera drift is measured instead by intensity-based alignment of the region above the horizon, taken from the HVD horizon annotations, with object boxes masked. Appearance is assessed using Learned Perceptual Image Patch Similarity (LPIPS) for perceptual differences, Peak Signal-to-Noise Ratio (PSNR) for pixel fidelity, Structural Similarity Index Measure (SSIM) for structural fidelity, colour difference ($\\\\Delta E$), saturation for colour vividness and sharpness for edge clarity. Camera motion is estimated as a similarity transform fitted to background features, compared with that of the real video and reported only where at least half of the real background features move coherently.\",\"note\":\"I lost the connection between the two camera measurements because the paragraph introduces the exception first, switches to appearance metrics and only then gives the general rule.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier FRAMA observes frames on both sides of the gap. I could not tell whether these are frames 0 and 81 or the first and last missing frames, 1 and 80.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"I could not tell what this setting controls or which of the model inputs it affects.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to guess whether this table entry is the bounding-box centre error from Evaluation and the object-centre error discussed in the results.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I knew sharpness referred to edge clarity, but I could not tell how it was measured or what scale these numbers use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "FRAMA interpolation",
+   "note": "I only learned in the Introduction that interpolation estimates the missing frames from observations on both sides of the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I had to wait until the Generation subsection to learn how the output of one segment becomes the input to the next."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching means or what the model learns to match."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "TraceGen-I2V instead optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents represent or what is being adjusted while the model stays frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "I could not tell what a seed changes in the generated video or why the same inputs produce different results."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not find the rules for deciding which configuration to retain when different measures favour different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the handling of keyframe-based annotations",
+   "note": "I only understood what was special about these annotations when the dataset description explained that boxes are repeated between every fifth frame."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I could not tell which two regions are compared or how their overlap determines the score."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "This condition fails on the maritime footage",
+   "note": "I went back looking for the condition. The requirement that at least half the background features move coherently appears at the end of the paragraph."
+  },
+  {
+   "kind": "no_point",
+   "quote": "This condition fails on the maritime footage, where moving water dominates the background, so there camera drift is measured instead by intensity-based alignment of the region above the horizon, taken from the HVD horizon annotations, with object boxes masked. Appearance is assessed using Learned Perceptual Image Patch Similarity (LPIPS) for perceptual differences, Peak Signal-to-Noise Ratio (PSNR) for pixel fidelity, Structural Similarity Index Measure (SSIM) for structural fidelity, colour difference ($\\Delta E$), saturation for colour vividness and sharpness for edge clarity. Camera motion is estimated as a similarity transform fitted to background features, compared with that of the real video and reported only where at least half of the real background features move coherently.",
+   "note": "I lost the connection between the two camera measurements because the paragraph introduces the exception first, switches to appearance metrics and only then gives the general rule."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier FRAMA observes frames on both sides of the gap. I could not tell whether these are frames 0 and 81 or the first and last missing frames, 1 and 80."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "I could not tell what this setting controls or which of the model inputs it affects."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to guess whether this table entry is the bounding-box centre error from Evaluation and the object-centre error discussed in the results."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I knew sharpness referred to edge clarity, but I could not tell how it was measured or what scale these numbers use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18084,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 841,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 28.7
+}

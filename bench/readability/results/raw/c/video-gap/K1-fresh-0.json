@@ -1,0 +1,103 @@
+{
+ "reference": "video-gap",
+ "text": "K1",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.1728,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"exploratory chained generation beyond 80 frames\",\"note\":\"I only learned in the Generation section that each new segment starts from the last generated frame of the previous segment.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching involves or what is being matched.\"},{\"kind\":\"unclear_term\",\"quote\":\"motion drawn from learned priors\",\"note\":\"I had to guess what the model had learned about motion and how it uses that knowledge.\"},{\"kind\":\"unclear_term\",\"quote\":\"bidirectional optical flow and visibility maps\",\"note\":\"I could not tell what these two representations describe or how they help reconstruct frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"conditional latent diffusion\",\"note\":\"I could not tell what makes the diffusion conditional or what latent means here.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what can change when the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the underlying model Tessa-I2V-14B, and I could not tell whether the added 1.3 identifies a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"the released Tessa-Path-14B-480P checkpoint\",\"note\":\"I had to guess what a checkpoint is and how it relates to the model.\"},{\"kind\":\"unclear_term\",\"quote\":\"five random seeds\",\"note\":\"I could not tell what a seed changes between generations or why the same inputs produce different results.\"},{\"kind\":\"unclear_term\",\"quote\":\"decisions follow predefined selection rules\",\"note\":\"I could not identify the rules used to choose between configurations when different measures favoured different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"The name is expanded, but I had to guess which regions are intersected and what the resulting number measures.\"},{\"kind\":\"unclear_term\",\"quote\":\"a similarity transform fitted to background features\",\"note\":\"I could not tell which kinds of camera movement this transform captures or what counts as a background feature.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier the observations were described as frames before and after the gap. I could not tell whether FRAMA receives frames 0 and 80 or frames 0 and 81.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"This was the first mention of guidance scale, and I could not tell whether it controls the influence of the prompts, the trajectories or both.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to infer that the table's position error is the bounding-box centre error introduced in Evaluation and the object-centre error discussed in the results.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"I understood the direction of the comparison but could not tell how sharpness was measured or what the numbers represent.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "exploratory chained generation beyond 80 frames",
+   "note": "I only learned in the Generation section that each new segment starts from the last generated frame of the previous segment."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching involves or what is being matched."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "motion drawn from learned priors",
+   "note": "I had to guess what the model had learned about motion and how it uses that knowledge."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "bidirectional optical flow and visibility maps",
+   "note": "I could not tell what these two representations describe or how they help reconstruct frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "conditional latent diffusion",
+   "note": "I could not tell what makes the diffusion conditional or what latent means here."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what can change when the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the underlying model Tessa-I2V-14B, and I could not tell whether the added 1.3 identifies a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the released Tessa-Path-14B-480P checkpoint",
+   "note": "I had to guess what a checkpoint is and how it relates to the model."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "five random seeds",
+   "note": "I could not tell what a seed changes between generations or why the same inputs produce different results."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "decisions follow predefined selection rules",
+   "note": "I could not identify the rules used to choose between configurations when different measures favoured different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "The name is expanded, but I had to guess which regions are intersected and what the resulting number measures."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "a similarity transform fitted to background features",
+   "note": "I could not tell which kinds of camera movement this transform captures or what counts as a background feature."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier the observations were described as frames before and after the gap. I could not tell whether FRAMA receives frames 0 and 80 or frames 0 and 81."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "This was the first mention of guidance scale, and I could not tell whether it controls the influence of the prompts, the trajectories or both."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to infer that the table's position error is the bounding-box centre error introduced in Evaluation and the object-centre error discussed in the results."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "I understood the direction of the comparison but could not tell how sharpness was measured or what the numbers represent."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18080,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 704,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 18.6
+}

@@ -1,0 +1,103 @@
+{
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33, 88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "run": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "report": "uv run python bench/readability/reader.py report --name c-pilot --run uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "spending": {
+  "spent_usd": 4.54,
+  "calls": 27,
+  "per_call_usd": 0.168,
+  "full_c_calls": 405,
+  "full_c_usd": 68.03
+ },
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "verdict": "not held, not refuted",
+ "fresh_minus_context": 0.2,
+ "checks": {
+  "fresh_recall_at_least_0.60": true,
+  "fresh_false_alarms_at_most_1": false,
+  "fresh_beats_context_by_15_points": true,
+  "fresh_beats_context": true,
+  "fresh_beats_bare": true
+ },
+ "arms": {
+  "fresh": {
+   "calls": 9,
+   "failed": 0,
+   "recall": 1.0,
+   "false_alarms_per_text": 12.5,
+   "recall_by_degradation": {
+    "D1": 1.0,
+    "D2": 1.0,
+    "D3": 1.0,
+    "D4": 1.0,
+    "D5": 1.0
+   },
+   "false_alarms_by_text": {
+    "reference": 13.0,
+    "K1": 16.0,
+    "K2": 10.0,
+    "K3": 11.0
+   },
+   "by_reference": {
+    "video-gap": {
+     "recall": 1.0,
+     "false_alarms_per_text": 12.5
+    }
+   },
+   "cost_usd": 1.5304
+  },
+  "bare": {
+   "calls": 9,
+   "failed": 0,
+   "recall": 0.8,
+   "false_alarms_per_text": 20.5,
+   "recall_by_degradation": {
+    "D1": 1.0,
+    "D2": 1.0,
+    "D3": 1.0,
+    "D4": 1.0,
+    "D5": 0.0
+   },
+   "false_alarms_by_text": {
+    "reference": 20.0,
+    "K1": 20.0,
+    "K2": 22.0,
+    "K3": 20.0
+   },
+   "by_reference": {
+    "video-gap": {
+     "recall": 0.8,
+     "false_alarms_per_text": 20.5
+    }
+   },
+   "cost_usd": 1.3958
+  },
+  "context": {
+   "calls": 9,
+   "failed": 0,
+   "recall": 0.8,
+   "false_alarms_per_text": 9.75,
+   "recall_by_degradation": {
+    "D1": 1.0,
+    "D2": 0.0,
+    "D3": 1.0,
+    "D4": 1.0,
+    "D5": 1.0
+   },
+   "false_alarms_by_text": {
+    "reference": 10.0,
+    "K1": 11.0,
+    "K2": 9.0,
+    "K3": 9.0
+   },
+   "by_reference": {
+    "video-gap": {
+     "recall": 0.8,
+     "false_alarms_per_text": 9.75
+    }
+   },
+   "cost_usd": 1.6094
+  }
+ }
+}

@@ -1,0 +1,118 @@
+{
+ "reference": "video-gap",
+ "text": "D3",
+ "arm": "bare",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.077819,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"from the last observed frame alone\",\"note\":\"Clarify that this is the only observed video frame, since reconstruction also requires object positions throughout the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"their true positions\",\"note\":\"Specify whether the reference positions are annotated box centres or detections in the real footage.\"},{\"kind\":\"no_point\",\"quote\":\"The present work instead uses a single centre-point trajectory per object from a source other than the video\",\"note\":\"The trajectories come from video annotations, so this claim obscures the distinction between the proposed sensor-based application and the experiment.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-I2V-14B\",\"note\":\"The methodology calls the base model Tessa1.3-I2V-14B. Use one name or explain the version difference.\"},{\"kind\":\"unclear_term\",\"quote\":\"Additional \\\\emph{point trajectories} constrain the apparent motion of the background.\",\"note\":\"State here that the selected configuration keeps these points stationary and explain how their positions vary in the alternative configuration.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"The next paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"State the rules or direct readers to where they are documented, especially how competing metrics and seed variability affect selection.\"},{\"kind\":\"unclear_term\",\"quote\":\"nearest-centre matching\",\"note\":\"Explain how unmatched detections, missed objects and multiple detections nearest to the same object are handled.\"},{\"kind\":\"unclear_term\",\"quote\":\"at least half of the real background features move coherently\",\"note\":\"Define the criterion for coherent motion and how the fitted transform is converted into a pixel error.\"},{\"kind\":\"unclear_term\",\"quote\":\"sharpness for edge clarity\",\"note\":\"Name the sharpness measure and its scale so readers can interpret the numerical comparisons.\"},{\"kind\":\"unclear_term\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Give the exact frame indices supplied to FRAMA so readers can tell whether either endpoint is included in the 80 evaluated frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"the cfg-B using real camera motion\",\"note\":\"Define cfg-B at first use or replace the label with a description of how real camera motion guides the background points.\"},{\"kind\":\"unclear_term\",\"quote\":\"its higher error stems from a single seed and lies within the seed spread\",\"note\":\"Identify the error metric, the comparison prompt and what counts as within the seed spread.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"Explain what the guidance scale controls and which metrics support the comparison.\"},{\"kind\":\"unclear_term\",\"quote\":\"Tessa-Path: mean $\\\\pm$ std. over five seeds\",\"note\":\"Several Tessa-Path entries omit standard deviations, including PSNR and SSIM. Supply them or explain the exceptions.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path reduces the run A 4.6-fold compared with FRAMA\",\"note\":\"The values match Table 1’s point-track error. Use that metric name here and in the chained-generation results instead of the undefined label “run A”.\"},{\"kind\":\"two_names\",\"quote\":\"object-centre error\",\"note\":\"The table calls this “Position err.” and the evaluation calls it “bounding-box centre error”. Use one name consistently to distinguish it from point-track error.\"},{\"kind\":\"unclear_term\",\"quote\":\"The segment boundary darkens the video by 6–8 grey levels\",\"note\":\"Specify the intensity scale and which frames or regions were compared to measure the change.\"},{\"kind\":\"no_point\",\"quote\":\"it shows that errors and appearance changes accumulate when generated frames are reused as inputs\",\"note\":\"A worse second segment alone cannot isolate the effect of reusing generated frames. Report a comparison initialized with the real boundary frame or qualify the conclusion.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "from the last observed frame alone",
+   "note": "Clarify that this is the only observed video frame, since reconstruction also requires object positions throughout the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "their true positions",
+   "note": "Specify whether the reference positions are annotated box centres or detections in the real footage."
+  },
+  {
+   "kind": "no_point",
+   "quote": "The present work instead uses a single centre-point trajectory per object from a source other than the video",
+   "note": "The trajectories come from video annotations, so this claim obscures the distinction between the proposed sensor-based application and the experiment."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-I2V-14B",
+   "note": "The methodology calls the base model Tessa1.3-I2V-14B. Use one name or explain the version difference."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Additional \\emph{point trajectories} constrain the apparent motion of the background.",
+   "note": "State here that the selected configuration keeps these points stationary and explain how their positions vary in the alternative configuration."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "The next paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "State the rules or direct readers to where they are documented, especially how competing metrics and seed variability affect selection."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "nearest-centre matching",
+   "note": "Explain how unmatched detections, missed objects and multiple detections nearest to the same object are handled."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at least half of the real background features move coherently",
+   "note": "Define the criterion for coherent motion and how the fitted transform is converted into a pixel error."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "sharpness for edge clarity",
+   "note": "Name the sharpness measure and its scale so readers can interpret the numerical comparisons."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the real first and last frames of the gap",
+   "note": "Give the exact frame indices supplied to FRAMA so readers can tell whether either endpoint is included in the 80 evaluated frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the cfg-B using real camera motion",
+   "note": "Define cfg-B at first use or replace the label with a description of how real camera motion guides the background points."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "its higher error stems from a single seed and lies within the seed spread",
+   "note": "Identify the error metric, the comparison prompt and what counts as within the seed spread."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "Explain what the guidance scale controls and which metrics support the comparison."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Tessa-Path: mean $\\pm$ std. over five seeds",
+   "note": "Several Tessa-Path entries omit standard deviations, including PSNR and SSIM. Supply them or explain the exceptions."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path reduces the run A 4.6-fold compared with FRAMA",
+   "note": "The values match Table 1’s point-track error. Use that metric name here and in the chained-generation results instead of the undefined label “run A”."
+  },
+  {
+   "kind": "two_names",
+   "quote": "object-centre error",
+   "note": "The table calls this “Position err.” and the evaluation calls it “bounding-box centre error”. Use one name consistently to distinguish it from point-track error."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "The segment boundary darkens the video by 6–8 grey levels",
+   "note": "Specify the intensity scale and which frames or regions were compared to measure the change."
+  },
+  {
+   "kind": "no_point",
+   "quote": "it shows that errors and appearance changes accumulate when generated frames are reused as inputs",
+   "note": "A worse second segment alone cannot isolate the effect of reusing generated frames. Report a comparison initialized with the real boundary frame or qualify the conclusion."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17769,
+  "cached_input_tokens": 12928,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 848,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 21.5
+}

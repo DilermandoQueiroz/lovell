@@ -1,0 +1,34 @@
+{
+ "reference": "agent-recipients",
+ "mode": "lead",
+ "variant": "D4",
+ "call": 2,
+ "model": "claude-haiku-5-5",
+ "reply": "{\"t1\": \"numbered aliases (numbered-alias representation, within a run)\", \"t2\": \"an episode\", \"t3\": \"a receipt\", \"t4\": \"OfficeSim\", \"t5\": \"unknown\", \"r1\": \"2.5%\", \"r2\": \"99.30%\", \"r3\": \"161\", \"r4\": \"94\", \"r5\": \"unknown\"}",
+ "cost_usd": 0.0005486600000000001,
+ "error": null,
+ "answers": {
+  "t1": "numbered aliases (numbered-alias representation, within a run)",
+  "t2": "an episode",
+  "t3": "a receipt",
+  "t4": "OfficeSim",
+  "t5": "unknown",
+  "r1": "2.5%",
+  "r2": "99.30%",
+  "r3": "161",
+  "r4": "94",
+  "r5": "unknown"
+ },
+ "right": {
+  "t1": true,
+  "t2": true,
+  "t3": true,
+  "t4": true,
+  "t5": false,
+  "r1": true,
+  "r2": true,
+  "r3": true,
+  "r4": true,
+  "r5": false
+ }
+}

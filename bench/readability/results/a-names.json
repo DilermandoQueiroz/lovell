@@ -1,0 +1,272 @@
+{
+  "commit": "2e704584626521ea08e90e878373c5c1d39c2667-dirty",
+  "command": "uv run python bench/readability/terms_bench.py",
+  "references": {
+    "agent-recipients": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "51: 'address tokens' is a name to avoid for 'numbered aliases'",
+          "55: 'masked handles' is a name to avoid for 'numbered aliases'"
+        ],
+        "new": [
+          "'address tokens' is a name to avoid for 'numbered aliases'",
+          "'masked handles' is a name to avoid for 'numbered aliases'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [],
+        "new": [],
+        "caught": false
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      }
+    },
+    "contrast-astro": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "27: 'encoder heads' is a name to avoid for 'extractor networks'",
+          "55: 'projection networks' is a name to avoid for 'extractor networks'"
+        ],
+        "new": [
+          "'encoder heads' is a name to avoid for 'extractor networks'",
+          "'projection networks' is a name to avoid for 'extractor networks'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [],
+        "new": [],
+        "caught": false
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      }
+    },
+    "selforg-mnist": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "63: 'consensus rate' is a name to avoid for 'total agreement'",
+          "65: 'unanimity' is a name to avoid for 'total agreement'"
+        ],
+        "new": [
+          "'consensus rate' is a name to avoid for 'total agreement'",
+          "'unanimity' is a name to avoid for 'total agreement'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [],
+        "new": [],
+        "caught": false
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      }
+    },
+    "tie-handling": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "33: 'tie group' is a name to avoid for 'tie block'",
+          "39: 'tied cluster' is a name to avoid for 'tie block'"
+        ],
+        "new": [
+          "'tie group' is a name to avoid for 'tie block'",
+          "'tied cluster' is a name to avoid for 'tie block'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [],
+        "new": [],
+        "caught": false
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      }
+    },
+    "video-gap": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "13: 'rolling generation' is a name to avoid for 'chained generation'",
+          "45: 'autoregressive extension' is a name to avoid for 'chained generation'"
+        ],
+        "new": [
+          "'rolling generation' is a name to avoid for 'chained generation'",
+          "'autoregressive extension' is a name to avoid for 'chained generation'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [],
+        "new": [],
+        "caught": false
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [],
+        "new": [],
+        "flagged": false
+      }
+    }
+  },
+  "summary": {
+    "flaws": 10,
+    "caught": 5,
+    "recall": 0.5,
+    "decoys": 25,
+    "decoys_flagged": 0,
+    "decoys_with_new_findings": 0,
+    "missed": [
+      "agent-recipients/D3",
+      "contrast-astro/D3",
+      "selforg-mnist/D3",
+      "tie-handling/D3",
+      "video-gap/D3"
+    ],
+    "prediction_held": false
+  }
+}

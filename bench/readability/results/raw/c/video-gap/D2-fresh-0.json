@@ -1,0 +1,103 @@
+{
+ "reference": "video-gap",
+ "text": "D2",
+ "arm": "fresh",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.1712,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"FRAMA interpolation\",\"note\":\"I only learned in the Introduction what interpolation does and which frames FRAMA uses.\"},{\"kind\":\"unclear_term\",\"quote\":\"the latter trained with flow matching\",\"note\":\"I could not tell what flow matching teaches the model.\"},{\"kind\":\"unclear_term\",\"quote\":\"motion drawn from learned priors\",\"note\":\"I had to guess what the model had learned about motion and how it uses that knowledge.\"},{\"kind\":\"unclear_term\",\"quote\":\"chained generation beyond a single 80-frame window\",\"note\":\"I only learned in the Generation section how one window supplies the starting frame for the next.\"},{\"kind\":\"unclear_term\",\"quote\":\"bidirectional optical flow and visibility maps\",\"note\":\"I could not tell what these maps represent or how they help move image content between frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"conditional latent diffusion\",\"note\":\"I could not tell what is being diffused or what makes the process conditional.\"},{\"kind\":\"unclear_term\",\"quote\":\"optimizes the latents of a frozen model during sampling\",\"note\":\"I could not tell what the latents are or what can change while the model is frozen.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control\",\"note\":\"Related Work calls the base model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version.\"},{\"kind\":\"unclear_term\",\"quote\":\"five random seeds\",\"note\":\"I had to guess what a seed changes between reconstructions of the same gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"I could not find the rules for choosing a configuration when different measures favour different settings.\"},{\"kind\":\"unclear_term\",\"quote\":\"Intersection over Union (IoU)\",\"note\":\"I could not tell which two regions are compared or how their overlap becomes a score.\"},{\"kind\":\"unclear_term\",\"quote\":\"a similarity transform fitted to background features\",\"note\":\"I could not tell which kinds of camera movement this transform captures.\"},{\"kind\":\"two_names\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Earlier FRAMA uses frames on either side of the gap. I could not tell whether these are frame 0 and frame 81 or the first and last missing frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5\",\"note\":\"This was the first mention of guidance scale, and I could not tell which input it makes the model follow more closely.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"I had to infer that this table label means the bounding-box centre error from Evaluation, also called object-centre error in the results.\"},{\"kind\":\"unclear_term\",\"quote\":\"the generated frames are sharper than the real footage ($84\\\\pm 12$ vs. 39)\",\"note\":\"Evaluation links sharpness to edge clarity, but I could not tell what the numbers measure or what scale they use.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "FRAMA interpolation",
+   "note": "I only learned in the Introduction what interpolation does and which frames FRAMA uses."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the latter trained with flow matching",
+   "note": "I could not tell what flow matching teaches the model."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "motion drawn from learned priors",
+   "note": "I had to guess what the model had learned about motion and how it uses that knowledge."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "chained generation beyond a single 80-frame window",
+   "note": "I only learned in the Generation section how one window supplies the starting frame for the next."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "bidirectional optical flow and visibility maps",
+   "note": "I could not tell what these maps represent or how they help move image content between frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "conditional latent diffusion",
+   "note": "I could not tell what is being diffused or what makes the process conditional."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "optimizes the latents of a frozen model during sampling",
+   "note": "I could not tell what the latents are or what can change while the model is frozen."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control",
+   "note": "Related Work calls the base model Tessa-I2V-14B. I could not tell whether the added 1.3 identifies a different version."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "five random seeds",
+   "note": "I had to guess what a seed changes between reconstructions of the same gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "I could not find the rules for choosing a configuration when different measures favour different settings."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Intersection over Union (IoU)",
+   "note": "I could not tell which two regions are compared or how their overlap becomes a score."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "a similarity transform fitted to background features",
+   "note": "I could not tell which kinds of camera movement this transform captures."
+  },
+  {
+   "kind": "two_names",
+   "quote": "the real first and last frames of the gap",
+   "note": "Earlier FRAMA uses frames on either side of the gap. I could not tell whether these are frame 0 and frame 81 or the first and last missing frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5",
+   "note": "This was the first mention of guidance scale, and I could not tell which input it makes the model follow more closely."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "I had to infer that this table label means the bounding-box centre error from Evaluation, also called object-centre error in the results."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the generated frames are sharper than the real footage ($84\\pm 12$ vs. 39)",
+   "note": "Evaluation links sharpness to edge clarity, but I could not tell what the numbers measure or what scale they use."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 18080,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 664,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 18.3
+}

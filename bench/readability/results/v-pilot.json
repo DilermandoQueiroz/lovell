@@ -1,0 +1,106 @@
+{
+ "commit": "6f8c6cd1ab08fe4154b071b6d10ba6db98734346",
+ "command": "uv run python bench/readability/quiz.py pilot --reference tie-handling",
+ "model": "claude-haiku-5-5",
+ "reference": "tie-handling",
+ "pilot_usd": 0.0208446,
+ "mean_call_usd": {
+  "closed": 0.0003870333333333333,
+  "full": 0.0019322888888888888,
+  "lead": 0.00114645
+ },
+ "projected_usd": 0.301058,
+ "summary": {
+  "kept": [
+   "t1",
+   "t2",
+   "t3",
+   "t4",
+   "t5",
+   "r1",
+   "r2",
+   "r3",
+   "r4",
+   "r5"
+  ],
+  "dropped": [],
+  "reference": {
+   "score": 1.0,
+   "calls": [
+    1.0
+   ]
+  },
+  "variants": {
+   "D1": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "lower": false
+   },
+   "D2": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "lower": false
+   },
+   "D3": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "lower": false
+   },
+   "D4": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "lower": false
+   },
+   "D5": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "lower": false
+   },
+   "K1": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "within": true
+   },
+   "K2": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "within": true
+   },
+   "K3": {
+    "score": 1.0,
+    "calls": [
+     1.0
+    ],
+    "difference": 0.0,
+    "within": true
+   }
+  },
+  "lead": {
+   "reference": 0.9,
+   "D4": 0.9
+  },
+  "failed_calls": 0,
+  "cost_usd": 0.0208446
+ }
+}

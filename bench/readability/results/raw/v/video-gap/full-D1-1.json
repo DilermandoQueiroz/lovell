@@ -1,0 +1,33 @@
+{
+ "reference": "video-gap",
+ "mode": "full",
+ "variant": "D1",
+ "call": 1,
+ "model": "claude-haiku-5-5",
+ "reply": "{\"t1\": \"Chained generation (also called rolling generation)\", \"t2\": \"Tessa-Path\", \"t3\": \"FRAMA\", \"t4\": \"Oracle\", \"r1\": \"5.6 px\", \"r2\": \"14.2 px\", \"r3\": \"8.1 px\", \"r4\": \"37.4 px\", \"r5\": \"20.2 px\"}",
+ "cost_usd": 0.00040165,
+ "error": null,
+ "answers": {
+  "t1": "Chained generation (also called rolling generation)",
+  "t2": "Tessa-Path",
+  "t3": "FRAMA",
+  "t4": "Oracle",
+  "r1": "5.6 px",
+  "r2": "14.2 px",
+  "r3": "8.1 px",
+  "r4": "37.4 px",
+  "r5": "20.2 px"
+ },
+ "right": {
+  "t1": true,
+  "t2": true,
+  "t3": true,
+  "t4": true,
+  "t5": false,
+  "r1": true,
+  "r2": true,
+  "r3": true,
+  "r4": true,
+  "r5": true
+ }
+}

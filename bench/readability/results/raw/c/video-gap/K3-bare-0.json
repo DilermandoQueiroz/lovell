@@ -1,0 +1,123 @@
+{
+ "reference": "video-gap",
+ "text": "K3",
+ "arm": "bare",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.17724,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"from the last observed frame alone\",\"note\":\"Clarify that this is the only visual input, since reconstruction also requires object positions throughout the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"from a source other than the video\",\"note\":\"The trajectories actually come from annotations of the target video. Distinguish the proposed sensor-based application from the experimental proxy.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-I2V-14B\",\"note\":\"The methodology calls the base model Tessa1.3-I2V-14B. Use the same checkpoint name throughout or explain the difference.\"},{\"kind\":\"unclear_term\",\"quote\":\"frame 0 of the gap\",\"note\":\"Frame 0 was previously defined as the last observed frame before the gap. Keep that distinction consistent.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"The following paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"State the criteria used to resolve trade-offs between placement, camera motion and appearance, or point readers to their definition.\"},{\"kind\":\"unclear_term\",\"quote\":\"at the native frame rate\",\"note\":\"Specify the HVD frame rate as well as HERDCAM’s so readers can determine how much time each gap spans.\"},{\"kind\":\"unclear_term\",\"quote\":\"nearest-centre matching\",\"note\":\"Explain whether matching is one-to-one and how missing or additional detections affect the reported metrics.\"},{\"kind\":\"unclear_term\",\"quote\":\"bounding-box centre error\",\"note\":\"Identify whether the reference centres come from annotations or detections on real footage, and whether the standing giraffe enters the average.\"},{\"kind\":\"unclear_term\",\"quote\":\"tracking points on each object with Halden–Moro\",\"note\":\"Explain how points are selected, how corresponding tracks are initialized and how tracking errors are aggregated.\"},{\"kind\":\"unclear_term\",\"quote\":\"at least half of the real background features move coherently\",\"note\":\"Define the threshold used to determine whether a feature agrees with the estimated camera motion.\"},{\"kind\":\"unclear_term\",\"quote\":\"sharpness for edge clarity\",\"note\":\"Name the sharpness measure and its scale so readers can interpret the reported values of 84 and 178.\"},{\"kind\":\"unclear_term\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Give the exact frame indices supplied to FRAMA and clarify whether the final endpoint lies inside or after the 80 missing frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"thus with more observed information than Tessa-Path\",\"note\":\"FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. Describe both inputs explicitly because their total information is difficult to compare.\"},{\"kind\":\"unclear_term\",\"quote\":\"lies within the seed spread\",\"note\":\"Specify which error, which configurations and which measure of variation support retaining the empty prompt.\"},{\"kind\":\"unclear_term\",\"quote\":\"Tessa-Path: mean $\\\\pm$ std. over five seeds\",\"note\":\"Several Tessa-Path entries omit standard deviations. Explain the omissions or report variability consistently.\"},{\"kind\":\"two_names\",\"quote\":\"Position err. (px)\",\"note\":\"The prose also uses bounding-box centre error and object-centre error. Use one name for this metric throughout.\"},{\"kind\":\"unclear_term\",\"quote\":\"The window has a stationary camera and contains no objects entering the crop.\",\"note\":\"Specify whether this describes the entire 160-frame chain or only one of its two windows.\"},{\"kind\":\"unclear_term\",\"quote\":\"The segment boundary darkens the video by 6–8 grey levels\",\"note\":\"Specify the intensity scale, the frames compared and whether the change is an average over pixels, seeds or both.\"},{\"kind\":\"no_point\",\"quote\":\"Future work will test class-specific physical constraints to guide pose and geometry across more domains and recording conditions.\",\"note\":\"Explain how the proposed application will address the central untested assumption that sparse sensor readings can provide accurate per-frame image positions.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "from the last observed frame alone",
+   "note": "Clarify that this is the only visual input, since reconstruction also requires object positions throughout the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "from a source other than the video",
+   "note": "The trajectories actually come from annotations of the target video. Distinguish the proposed sensor-based application from the experimental proxy."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-I2V-14B",
+   "note": "The methodology calls the base model Tessa1.3-I2V-14B. Use the same checkpoint name throughout or explain the difference."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "frame 0 of the gap",
+   "note": "Frame 0 was previously defined as the last observed frame before the gap. Keep that distinction consistent."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "The following paragraph says initial comparisons use two seeds. Specify which configurations receive five-seed evaluations."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "State the criteria used to resolve trade-offs between placement, camera motion and appearance, or point readers to their definition."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at the native frame rate",
+   "note": "Specify the HVD frame rate as well as HERDCAM’s so readers can determine how much time each gap spans."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "nearest-centre matching",
+   "note": "Explain whether matching is one-to-one and how missing or additional detections affect the reported metrics."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "bounding-box centre error",
+   "note": "Identify whether the reference centres come from annotations or detections on real footage, and whether the standing giraffe enters the average."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "tracking points on each object with Halden–Moro",
+   "note": "Explain how points are selected, how corresponding tracks are initialized and how tracking errors are aggregated."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "at least half of the real background features move coherently",
+   "note": "Define the threshold used to determine whether a feature agrees with the estimated camera motion."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "sharpness for edge clarity",
+   "note": "Name the sharpness measure and its scale so readers can interpret the reported values of 84 and 178."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the real first and last frames of the gap",
+   "note": "Give the exact frame indices supplied to FRAMA and clarify whether the final endpoint lies inside or after the 80 missing frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "thus with more observed information than Tessa-Path",
+   "note": "FRAMA receives an additional real frame, while Tessa-Path receives per-frame trajectories. Describe both inputs explicitly because their total information is difficult to compare."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "lies within the seed spread",
+   "note": "Specify which error, which configurations and which measure of variation support retaining the empty prompt."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Tessa-Path: mean $\\pm$ std. over five seeds",
+   "note": "Several Tessa-Path entries omit standard deviations. Explain the omissions or report variability consistently."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Position err. (px)",
+   "note": "The prose also uses bounding-box centre error and object-centre error. Use one name for this metric throughout."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "The window has a stationary camera and contains no objects entering the crop.",
+   "note": "Specify whether this describes the entire 160-frame chain or only one of its two windows."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "The segment boundary darkens the video by 6–8 grey levels",
+   "note": "Specify the intensity scale, the frames compared and whether the change is an average over pixels, seeds or both."
+  },
+  {
+   "kind": "no_point",
+   "quote": "Future work will test class-specific physical constraints to guide pose and geometry across more domains and recording conditions.",
+   "note": "Explain how the proposed application will address the central untested assumption that sparse sensor readings can provide accurate per-frame image positions."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17860,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 859,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 22.0
+}

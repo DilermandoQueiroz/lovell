@@ -193,6 +193,22 @@ repository without `paper/figures/` passes:
 - `script` exists in the working tree.
 - `runs` is not empty, and every run has a record with `clean` true and `exit_code` 0.
 
+`terms`, the paper keeps one name per idea, enabled with `terms = true`; a repository
+without `paper/` passes. Measured by part A of
+[`bench/readability/PLAN.md`](../bench/readability/PLAN.md), results in
+[`bench/readability/results/`](../bench/readability/results/a.md). It reads
+`paper/terms.toml`, which may be absent:
+
+```toml
+[[term]]
+name = "tie block"
+definition = "A maximal group of candidates with the same score."
+avoid = ["tie group", "tied cluster"]
+```
+
+- No `.tex` file under `paper/` uses an `avoid` name, as a whole word in any case, outside
+  comments, `\verb` and `verbatim` or `lstlisting` environments. One finding per name and file.
+
 `knowledge`, every note is findable and traces to what it cites, enabled with
 `knowledge = true`; a repository without `knowledge/` passes: `unmeasured`
 

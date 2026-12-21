@@ -1,0 +1,108 @@
+{
+ "reference": "video-gap",
+ "text": "D4",
+ "arm": "bare",
+ "call": 0,
+ "model": "gpt-6.3-astra",
+ "effort": "low",
+ "commit": "88eaf853c3b98d6703c413ca89edbc759cc08c33-dirty",
+ "command": "uv run python bench/readability/reader.py run --reference video-gap --calls 1 --jobs 4",
+ "cost_usd": 0.172096,
+ "message": "{\"findings\":[{\"kind\":\"unclear_term\",\"quote\":\"from the last observed frame alone\",\"note\":\"Clarify that this is the only observed video frame, since reconstruction also requires object positions throughout the gap.\"},{\"kind\":\"unclear_term\",\"quote\":\"from a source other than the video\",\"note\":\"The experiments use annotations derived from the video. Distinguish the assumed independent sensor source from the proxy actually used.\"},{\"kind\":\"two_names\",\"quote\":\"Tessa-I2V-14B\",\"note\":\"The methodology calls the base model Tessa1.3-I2V-14B. Use a consistent name or explain the version difference.\"},{\"kind\":\"two_names\",\"quote\":\"frame 0 of the gap\",\"note\":\"The problem formulation defines frame 0 as the last observed frame before the gap. Keep that distinction throughout.\"},{\"kind\":\"unclear_term\",\"quote\":\"Each configuration is evaluated over five random seeds\",\"note\":\"The following paragraphs say initial configurations use two seeds. Specify which configurations receive five-seed evaluations.\"},{\"kind\":\"unclear_term\",\"quote\":\"predefined selection rules\",\"note\":\"State the rules or point to where they are documented so readers can follow the configuration decisions.\"},{\"kind\":\"unclear_term\",\"quote\":\"their true positions\",\"note\":\"Specify whether the reference positions are annotated box centres, interpolated annotations or detector outputs on real frames.\"},{\"kind\":\"unclear_term\",\"quote\":\"associated with the known objects by nearest-centre matching\",\"note\":\"Explain how missed detections, competing matches and the standing giraffe affect the reported averages.\"},{\"kind\":\"unclear_term\",\"quote\":\"This condition fails on the maritime footage\",\"note\":\"The condition appears only at the end of the paragraph. Introduce the background-feature coherence threshold before explaining the maritime exception.\"},{\"kind\":\"unclear_term\",\"quote\":\"the real first and last frames of the gap\",\"note\":\"Give the exact frame indices supplied to FRAMA. The abstract places the second observation after the gap, while this wording places it inside.\"},{\"kind\":\"unclear_term\",\"quote\":\"more observed information than Tessa-Path\",\"note\":\"FRAMA receives an additional real frame, while Tessa-Path receives trajectories throughout the gap. Specify the extra visual input without implying an overall ranking of information.\"},{\"kind\":\"unclear_term\",\"quote\":\"its higher error stems from a single seed and lies within the seed spread\",\"note\":\"Identify the error metric, the comparison prompt and what counts as within the seed spread.\"},{\"kind\":\"unclear_term\",\"quote\":\"guidance scales of 5.0 and 3.5 performed comparably\",\"note\":\"Introduce guidance scale in the methodology and identify the metrics used to judge comparability.\"},{\"kind\":\"two_names\",\"quote\":\"Camera err. (px)\",\"note\":\"The text alternates between camera motion, camera error and camera drift. Define the quantity reported in pixels for each dataset and use consistent labels.\"},{\"kind\":\"unclear_term\",\"quote\":\"sharpness for edge clarity\",\"note\":\"Define the sharpness calculation and its scale so readers can interpret the later values of 39, 84 and 178.\"},{\"kind\":\"no_point\",\"quote\":\"Visual inspection revealed artifacts in individual seeds only.\",\"note\":\"The preceding sentences already describe seed-specific artifacts. Clarify whether any seeds were entirely artifact-free or remove this sentence.\"},{\"kind\":\"no_point\",\"quote\":\"The window has a stationary camera and contains no objects entering the crop.\",\"note\":\"Explain why these conditions matter for chained generation or how they influenced the choice of window.\"}]}",
+ "findings": [
+  {
+   "kind": "unclear_term",
+   "quote": "from the last observed frame alone",
+   "note": "Clarify that this is the only observed video frame, since reconstruction also requires object positions throughout the gap."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "from a source other than the video",
+   "note": "The experiments use annotations derived from the video. Distinguish the assumed independent sensor source from the proxy actually used."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Tessa-I2V-14B",
+   "note": "The methodology calls the base model Tessa1.3-I2V-14B. Use a consistent name or explain the version difference."
+  },
+  {
+   "kind": "two_names",
+   "quote": "frame 0 of the gap",
+   "note": "The problem formulation defines frame 0 as the last observed frame before the gap. Keep that distinction throughout."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "Each configuration is evaluated over five random seeds",
+   "note": "The following paragraphs say initial configurations use two seeds. Specify which configurations receive five-seed evaluations."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "predefined selection rules",
+   "note": "State the rules or point to where they are documented so readers can follow the configuration decisions."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "their true positions",
+   "note": "Specify whether the reference positions are annotated box centres, interpolated annotations or detector outputs on real frames."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "associated with the known objects by nearest-centre matching",
+   "note": "Explain how missed detections, competing matches and the standing giraffe affect the reported averages."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "This condition fails on the maritime footage",
+   "note": "The condition appears only at the end of the paragraph. Introduce the background-feature coherence threshold before explaining the maritime exception."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "the real first and last frames of the gap",
+   "note": "Give the exact frame indices supplied to FRAMA. The abstract places the second observation after the gap, while this wording places it inside."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "more observed information than Tessa-Path",
+   "note": "FRAMA receives an additional real frame, while Tessa-Path receives trajectories throughout the gap. Specify the extra visual input without implying an overall ranking of information."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "its higher error stems from a single seed and lies within the seed spread",
+   "note": "Identify the error metric, the comparison prompt and what counts as within the seed spread."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "guidance scales of 5.0 and 3.5 performed comparably",
+   "note": "Introduce guidance scale in the methodology and identify the metrics used to judge comparability."
+  },
+  {
+   "kind": "two_names",
+   "quote": "Camera err. (px)",
+   "note": "The text alternates between camera motion, camera error and camera drift. Define the quantity reported in pixels for each dataset and use consistent labels."
+  },
+  {
+   "kind": "unclear_term",
+   "quote": "sharpness for edge clarity",
+   "note": "Define the sharpness calculation and its scale so readers can interpret the later values of 39, 84 and 178."
+  },
+  {
+   "kind": "no_point",
+   "quote": "Visual inspection revealed artifacts in individual seeds only.",
+   "note": "The preceding sentences already describe seed-specific artifacts. Clarify whether any seeds were entirely artifact-free or remove this sentence."
+  },
+  {
+   "kind": "no_point",
+   "quote": "The window has a stationary camera and contains no objects entering the crop.",
+   "note": "Explain why these conditions matter for chained generation or how they influenced the choice of window."
+  }
+ ],
+ "error": null,
+ "usage": {
+  "input_tokens": 17862,
+  "cached_input_tokens": 0,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 730,
+  "reasoning_output_tokens": 0
+ },
+ "seconds": 19.8
+}

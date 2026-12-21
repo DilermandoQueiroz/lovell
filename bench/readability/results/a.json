@@ -1,0 +1,531 @@
+{
+  "commit": "50daa59b8939d6a78f97d5ae28a098c19ae06b11",
+  "command": "uv run python bench/readability/terms_bench.py",
+  "references": {
+    "agent-recipients": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "51: 'address tokens' is a name to avoid for 'numbered aliases'",
+          "55: 'masked handles' is a name to avoid for 'numbered aliases'",
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [
+          "'address tokens' is a name to avoid for 'numbered aliases'",
+          "'masked handles' is a name to avoid for 'numbered aliases'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "caught": false
+      },
+      "acronym": {
+        "kind": "flaw",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use",
+          "87: acronym 'PAE' is not expanded at its first use"
+        ],
+        "new": [
+          "acronym 'PAE' is not expanded at its first use"
+        ],
+        "caught": true
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [
+          "11: acronym 'EMAIL' is not expanded at its first use",
+          "21: acronym 'SMTP' is not expanded at its first use",
+          "53: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "expanded": {
+        "kind": "decoy",
+        "findings": [
+          "9: acronym 'EMAIL' is not expanded at its first use",
+          "19: acronym 'SMTP' is not expanded at its first use",
+          "51: acronym 'SDK' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      }
+    },
+    "contrast-astro": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "27: 'encoder heads' is a name to avoid for 'extractor networks'",
+          "55: 'projection networks' is a name to avoid for 'extractor networks'",
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [
+          "'encoder heads' is a name to avoid for 'extractor networks'",
+          "'projection networks' is a name to avoid for 'extractor networks'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "caught": false
+      },
+      "acronym": {
+        "kind": "flaw",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use",
+          "39: acronym 'PAE' is not expanded at its first use"
+        ],
+        "new": [
+          "acronym 'PAE' is not expanded at its first use"
+        ],
+        "caught": true
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "expanded": {
+        "kind": "decoy",
+        "findings": [
+          "35: acronym 'BOUND' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      }
+    },
+    "selforg-mnist": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "63: 'consensus rate' is a name to avoid for 'total agreement'",
+          "65: 'unanimity' is a name to avoid for 'total agreement'",
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [
+          "'consensus rate' is a name to avoid for 'total agreement'",
+          "'unanimity' is a name to avoid for 'total agreement'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "85: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "caught": false
+      },
+      "acronym": {
+        "kind": "flaw",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "69: acronym 'PAE' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [
+          "acronym 'PAE' is not expanded at its first use"
+        ],
+        "caught": true
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "89: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "89: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "expanded": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NUMERA' is not expanded at its first use",
+          "23: acronym 'RGB' is not expanded at its first use",
+          "87: acronym 'CE' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      }
+    },
+    "tie-handling": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "33: 'tie group' is a name to avoid for 'tie block'",
+          "39: 'tied cluster' is a name to avoid for 'tie block'",
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [
+          "'tie group' is a name to avoid for 'tie block'",
+          "'tied cluster' is a name to avoid for 'tie block'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "caught": false
+      },
+      "acronym": {
+        "kind": "flaw",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use",
+          "76: acronym 'PAE' is not expanded at its first use"
+        ],
+        "new": [
+          "acronym 'PAE' is not expanded at its first use"
+        ],
+        "caught": true
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [
+          "5: acronym 'NDCG' is not expanded at its first use",
+          "23: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "expanded": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'NDCG' is not expanded at its first use",
+          "21: acronym 'SEEKEVAL' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      }
+    },
+    "video-gap": {
+      "D1": {
+        "kind": "flaw",
+        "findings": [
+          "13: 'rolling generation' is a name to avoid for 'chained generation'",
+          "45: 'autoregressive extension' is a name to avoid for 'chained generation'",
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [
+          "'rolling generation' is a name to avoid for 'chained generation'",
+          "'autoregressive extension' is a name to avoid for 'chained generation'"
+        ],
+        "caught": true
+      },
+      "D3": {
+        "kind": "flaw",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "caught": false
+      },
+      "acronym": {
+        "kind": "flaw",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use",
+          "49: acronym 'PAE' is not expanded at its first use"
+        ],
+        "new": [
+          "acronym 'PAE' is not expanded at its first use"
+        ],
+        "caught": true
+      },
+      "reference": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K1": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "47: acronym 'DJI' is not expanded at its first use",
+          "47: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K2": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "K3": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "verb": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      },
+      "expanded": {
+        "kind": "decoy",
+        "findings": [
+          "3: acronym 'GPS' is not expanded at its first use",
+          "3: acronym 'FRAMA' is not expanded at its first use",
+          "7: acronym 'SAVCAM' is not expanded at its first use",
+          "17: acronym 'FLUXI' is not expanded at its first use",
+          "17: acronym 'LDFIX' is not expanded at its first use",
+          "45: acronym 'DJI' is not expanded at its first use",
+          "45: acronym 'MVI' is not expanded at its first use"
+        ],
+        "new": [],
+        "flagged": true
+      }
+    }
+  },
+  "summary": {
+    "flaws": 15,
+    "caught": 10,
+    "recall": 0.667,
+    "decoys": 30,
+    "decoys_flagged": 30,
+    "decoys_with_new_findings": 0,
+    "missed": [
+      "agent-recipients/D3",
+      "contrast-astro/D3",
+      "selforg-mnist/D3",
+      "tie-handling/D3",
+      "video-gap/D3"
+    ],
+    "prediction_held": false
+  }
+}
