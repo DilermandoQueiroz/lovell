@@ -45,7 +45,7 @@ comments = true
 | `seeds` | The fewest distinct seeds a claim cites (default 3). `unmeasured` |
 | `citations` | Every key a `.tex` file in `paper/` cites is in `paper/references.bib` with a `doi` or `eprint`. `unmeasured` |
 | `figures` | Every figure under `paper/figures/` has a `.sources.json` naming its script and clean, successful runs, all from its `experiment` when it names one. `unmeasured` |
-| `terms` | No `.tex` file in `paper/` uses a name `paper/terms.toml` lists under `avoid`, and every acronym is expanded at its first use unless it is a term, in `acronyms`, or on a built-in list of 50. Measured in [`bench/readability/results/`](bench/readability/results/a.md). |
+| `terms` | No `.tex` file in `paper/` uses a name `paper/terms.toml` lists under `avoid`. Measured in [`bench/readability/results/`](bench/readability/results/a.md). |
 | `knowledge` | Every note under `knowledge/` is an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) concept with a `type`, its in-repository links and sources resolve, a `finding` cites a clean, successful run, and `log.md` only gains entries. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |

@@ -7,28 +7,9 @@ from lovell.diff import Diff
 from lovell.report import Finding
 
 TERMS = "paper/terms.toml"
-COMMON = frozenset(
-    "AI ML NLP CV RL LLM GPT BERT CNN RNN LSTM GAN MLP GPU CPU TPU RAM GB MB TB"
-    " API URL HTTP HTML PDF CSV JSON SQL ID IID SGD MSE RMSE MAE AUC ROC PCA SVM KL OCR"
-    " ASCII CUDA IEEE ACM ISO US UK EU II III".split()
-)
 VERBATIM = re.compile(r"\\begin\{(verbatim\*?|lstlisting)\}.*?\\end\{\1\}", re.DOTALL)
 VERB = re.compile(r"\\verb\*?([^\sa-zA-Z*]).*?\1")
 COMMENT = re.compile(r"(?<!\\)%[^\n]*")
-MATH_ENVIRONMENTS = "equation|align|gather|multline|eqnarray|displaymath|math"
-MATH = re.compile(
-    rf"\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$|\\\(.*?\\\)|\\\[.*?\\\]"
-    rf"|\\begin\{{({MATH_ENVIRONMENTS})(\*?)\}}.*?\\end\{{\1\2\}}",
-    re.DOTALL,
-)
-ARGUMENT = re.compile(
-    r"\\(?:begin|end|label|ref|eqref|autoref|pageref|cref|Cref|nocite|cite[a-z]*"
-    r"|parencite|textcite|autocite)\*?(?:\s*\[[^\]]*\])*\s*\{[^}]*\}"
-)
-ACRONYM = re.compile(r"(?<![\\\w-])([A-Z]{2,}\d*)s?(?![\w-])")
-LONG_BEFORE = re.compile(r"[A-Za-z][\w-]*\s*\(\s*$")
-CLOSE_AFTER = re.compile(r"^s?\s*\)")
-LONG_AFTER = re.compile(r"^s?\s*\(\s*[A-Za-z][^()]*\)")
 
 
 def blank(text: str, pattern: re.Pattern) -> str:
@@ -56,40 +37,10 @@ def forbidden(path: str, text: str, terms: list[dict]) -> list[Finding]:
     return findings
 
 
-def expanded(text: str, match: re.Match) -> bool:
-    before = text[max(0, match.start() - 200) : match.start()]
-    after = text[match.start() + len(match[1]) : match.end() + 200]
-    return bool(
-        (LONG_BEFORE.search(before) and CLOSE_AFTER.match(after)) or LONG_AFTER.match(after)
-    )
-
-
-def unexpanded(path: str, text: str, seen: set[str]) -> list[Finding]:
-    plain = blank(blank(text, MATH), ARGUMENT)
-    findings = []
-    for match in ACRONYM.finditer(plain):
-        acronym = match[1]
-        if acronym in seen:
-            continue
-        seen.add(acronym)
-        if not expanded(plain, match):
-            cause = f"acronym '{acronym}' is not expanded at its first use"
-            fix = f"write the long form at first use, as 'Long Form ({acronym})'"
-            findings.append(Finding("terms", cause, fix, path, line_of(text, match.start())))
-    return findings
-
-
-def known_acronyms(data: dict) -> set[str]:
-    names = {term["name"] for term in data.get("term", [])}
-    return set(COMMON) | names | set(data.get("acronyms", []))
-
-
 def check(files: dict[str, str], data: dict) -> list[Finding]:
-    seen, findings = known_acronyms(data), []
+    findings = []
     for path, text in files.items():
-        text = prose(text)
-        findings.extend(forbidden(path, text, data.get("term", [])))
-        findings.extend(unexpanded(path, text, seen))
+        findings.extend(forbidden(path, prose(text), data.get("term", [])))
     return findings
 
 
@@ -101,7 +52,6 @@ def read_terms(paper: Path) -> dict:
     except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
         raise ValueError(str(error)) from error
     terms = data.get("term", [])
-    acronyms = data.get("acronyms", [])
     if not isinstance(terms, list) or not all(
         isinstance(term, dict)
         and isinstance(term.get("name"), str)
@@ -110,8 +60,6 @@ def read_terms(paper: Path) -> dict:
         for term in terms
     ):
         raise ValueError("every [[term]] needs a 'name' and a list 'avoid'")
-    if not isinstance(acronyms, list) or not all(isinstance(item, str) for item in acronyms):
-        raise ValueError("'acronyms' must be a list of strings")
     return data
 
 

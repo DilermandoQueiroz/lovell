@@ -53,47 +53,7 @@ def test_a_name_outside_prose_is_not_forbidden(text):
     assert causes(text) == []
 
 
-@pytest.mark.parametrize("acronym", ["SAE", "SAEs", "XYZ4"])
-def test_an_unexpanded_acronym_is_flagged_once(acronym):
-    stem = acronym.removesuffix("s")
-    [cause] = causes(f"The {acronym} works.\nThe {acronym} again.\n", "")
-    assert f"'{stem}'" in cause
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "A sparse auto-encoder (SAE) works, the SAE again.\n",
-        "A sparse auto-encoder (SAEs) works, the SAE again.\n",
-        "An SAE (sparse auto-encoder) works, the SAE again.\n",
-        "We use a GPU and the MSE.\n",
-        "We use the KLD here.\n",
-        "Math $\\mathrm{SAE}$ and \\[ XYZ \\] and \\begin{align*} QRS \\end{align*}.\n",
-        "See \\ref{sec:SAE}, \\label{XYZ}, \\citep[p.~2]{QRS} and \\begin{SAE}\\end{SAE}.\n",
-        "The macro \\XYZ and % SAE in a comment\n",
-    ],
-)
-def test_expanded_known_or_ignored_acronyms_pass(text):
-    assert causes(text, "acronyms = ['KLD']\n" + GLOSSARY) == []
-
-
-def test_a_term_name_is_a_known_acronym():
-    assert causes("The QRS works.\n", '[[term]]\nname = "QRS"\navoid = []\n') == []
-
-
-def test_a_definition_in_an_earlier_file_covers_later_files(repo):
-    first = "paper/a.tex"
-    write(repo, {first: "A sparse auto-encoder (SAE).\n", PAPER: "The SAE and the XYZ.\n"})
-
-    [finding] = check(repo)
-    assert (finding.path, finding.line, "'XYZ'" in finding.cause) == (PAPER, 1, True)
-
-
-def test_the_built_in_list_has_at_most_50_acronyms():
-    assert len(terms.COMMON) <= 50
-
-
-@pytest.mark.parametrize("content", ["[[term]\n", '[[term]]\navoid = "x"\n', "acronyms = 1\n"])
+@pytest.mark.parametrize("content", ["[[term]\n", '[[term]]\navoid = "x"\n'])
 def test_an_invalid_terms_file(repo, content):
     write(repo, {TERMS: content, PAPER: "Text.\n"})
 

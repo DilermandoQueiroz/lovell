@@ -13,12 +13,8 @@ from lovell.gates import terms
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 COMMAND = "uv run python bench/readability/terms_bench.py"
-ACRONYM = "PAE"
-LONG_FORM = "planted acronym example"
-USE = f"The {ACRONYM} setting is reported for comparison."
-DEFINITION = f"We also define a {LONG_FORM} ({ACRONYM}) setting."
-FLAWS = ("D1", "D3", "acronym")
-DECOYS = ("reference", "K1", "K2", "K3", "verb", "expanded")
+FLAWS = ("D1", "D3")
+DECOYS = ("reference", "K1", "K2", "K3", "verb")
 
 
 def commit() -> str:
@@ -46,20 +42,6 @@ def middle(text: str) -> int:
     return len(paragraphs(build.parse(text))) // 2
 
 
-def unused(text: str) -> str:
-    if build.word(ACRONYM).search(text) or ACRONYM in terms.COMMON:
-        raise build.BuildError(f"{ACRONYM} already occurs or is a common acronym")
-    return text
-
-
-def planted(text: str) -> str:
-    return appended(unused(text), {middle(text): USE})
-
-
-def expanded(text: str) -> str:
-    return appended(unused(text), {0: DEFINITION, middle(text): USE})
-
-
 def in_verb(text: str, name: str) -> str:
     if "|" in name:
         raise build.BuildError(f"avoid name {name!r} holds the \\verb delimiter")
@@ -76,13 +58,11 @@ def cases(files: dict[str, str]) -> dict[str, tuple[str, list[str]]]:
     return {
         "D1": (files["D1.tex"], quotes["D1"]),
         "D3": (files["D3.tex"], quotes["D3"]),
-        "acronym": (planted(reference), [ACRONYM]),
         "reference": (reference, []),
         "K1": (files["K1.tex"], []),
         "K2": (files["K2.tex"], []),
         "K3": (files["K3.tex"], []),
         "verb": (in_verb(reference, avoid), []),
-        "expanded": (expanded(reference), []),
     }
 
 
@@ -142,7 +122,7 @@ def summary(references: dict[str, dict]) -> dict:
 
 def table(result: dict) -> str:
     lines = [
-        "# Part A: the `terms` gate on the corpus",
+        "# Part A: the `terms` gate on the corpus, forbidden names only",
         "",
         f"Commit `{result['commit']}`, command `{result['command']}`.",
         "",
@@ -192,8 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     result = {"commit": commit(), "command": COMMAND, "references": references}
     result["summary"] = summary(references)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "a.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    (args.out / "a.md").write_text(table(result), encoding="utf-8")
+    (args.out / "a-names.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    (args.out / "a-names.md").write_text(table(result), encoding="utf-8")
     print(table(result))
     return 0
 
