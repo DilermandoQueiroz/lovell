@@ -9,6 +9,7 @@ from lovell.gates import (
     knowledge,
     prereg,
     scope,
+    terms,
     tests,
 )
 
@@ -22,6 +23,7 @@ GATES = (
     claims.run,
     citations.run,
     figures.run,
+    terms.run,
     knowledge.run,
     block.run,
 )
