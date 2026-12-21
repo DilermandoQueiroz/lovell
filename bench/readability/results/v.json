@@ -1,0 +1,572 @@
+{
+ "commit": "6f8c6cd1ab08fe4154b071b6d10ba6db98734346",
+ "command": "uv run python bench/readability/quiz.py run",
+ "model": "claude-haiku-5-5",
+ "calls": 3,
+ "cost_usd": 0.18929228,
+ "references": {
+  "agent-recipients": {
+   "kept": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+   ],
+   "dropped": [],
+   "reference": {
+    "score": 1.0,
+    "calls": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "variants": {
+    "D1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D4": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D5": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "K1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    }
+   },
+   "lead": {
+    "reference": 0.8000000000000002,
+    "D4": 0.8000000000000002
+   },
+   "failed_calls": 0,
+   "cost_usd": 0.049972390000000005
+  },
+  "contrast-astro": {
+   "kept": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+   ],
+   "dropped": [],
+   "reference": {
+    "score": 1.0,
+    "calls": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "variants": {
+    "D1": {
+     "score": 0.9666666666666667,
+     "calls": [
+      0.9,
+      1.0,
+      1.0
+     ],
+     "difference": -0.033333333333333326,
+     "lower": true
+    },
+    "D2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D4": {
+     "score": 0.9666666666666667,
+     "calls": [
+      1.0,
+      1.0,
+      0.9
+     ],
+     "difference": -0.033333333333333326,
+     "lower": true
+    },
+    "D5": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "K1": {
+     "score": 0.9666666666666667,
+     "calls": [
+      1.0,
+      0.9,
+      1.0
+     ],
+     "difference": -0.033333333333333326,
+     "within": true
+    },
+    "K2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    }
+   },
+   "lead": {
+    "reference": 0.8000000000000002,
+    "D4": 0.9
+   },
+   "failed_calls": 0,
+   "cost_usd": 0.035968
+  },
+  "selforg-mnist": {
+   "kept": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+   ],
+   "dropped": [],
+   "reference": {
+    "score": 1.0,
+    "calls": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "variants": {
+    "D1": {
+     "score": 0.9666666666666667,
+     "calls": [
+      1.0,
+      1.0,
+      0.9
+     ],
+     "difference": -0.033333333333333326,
+     "lower": true
+    },
+    "D2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D3": {
+     "score": 0.9,
+     "calls": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "difference": -0.09999999999999998,
+     "lower": true
+    },
+    "D4": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D5": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "K1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    }
+   },
+   "lead": {
+    "reference": 0.8666666666666667,
+    "D4": 0.8333333333333334
+   },
+   "failed_calls": 0,
+   "cost_usd": 0.046588450000000003
+  },
+  "tie-handling": {
+   "kept": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+   ],
+   "dropped": [],
+   "reference": {
+    "score": 1.0,
+    "calls": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "variants": {
+    "D1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D4": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D5": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "K1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    }
+   },
+   "lead": {
+    "reference": 0.9,
+    "D4": 0.9
+   },
+   "failed_calls": 0,
+   "cost_usd": 0.02691354
+  },
+  "video-gap": {
+   "kept": [
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+   ],
+   "dropped": [],
+   "reference": {
+    "score": 1.0,
+    "calls": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "variants": {
+    "D1": {
+     "score": 0.9666666666666667,
+     "calls": [
+      1.0,
+      0.9,
+      1.0
+     ],
+     "difference": -0.033333333333333326,
+     "lower": true
+    },
+    "D2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D3": {
+     "score": 0.9,
+     "calls": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "difference": -0.09999999999999998,
+     "lower": true
+    },
+    "D4": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "D5": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "lower": false
+    },
+    "K1": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K2": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    },
+    "K3": {
+     "score": 1.0,
+     "calls": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "difference": 0.0,
+     "within": true
+    }
+   },
+   "lead": {
+    "reference": 1.0,
+    "D4": 0.9
+   },
+   "failed_calls": 0,
+   "cost_usd": 0.0298499
+  }
+ },
+ "verdict": {
+  "ordered": 6,
+  "pairs": 25,
+  "ordered_fraction": 0.24,
+  "decoys_within": 15,
+  "decoys": 15,
+  "held": false
+ }
+}
