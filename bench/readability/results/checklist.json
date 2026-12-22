@@ -1,0 +1,493 @@
+{
+ "commit": "441af92c87f6b6102097607e838ca9f0248b7c41",
+ "command": "uv run python bench/readability/checklist.py run",
+ "models": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": 3,
+ "cost_usd": 2.04169216,
+ "checks": {
+  "L": {
+   "readers": {
+    "claude-haiku-5-5": {
+     "total": {
+      "caught": 19,
+      "positives": 25,
+      "recall": 0.76,
+      "false_alarms": 97,
+      "negatives": 152,
+      "false_alarm_rate": 0.6381578947368421,
+      "undecided": 0
+     },
+     "references": {
+      "agent-recipients": {
+       "caught": 4,
+       "positives": 5,
+       "recall": 0.8,
+       "false_alarms": 35,
+       "negatives": 44,
+       "false_alarm_rate": 0.7954545454545454
+      },
+      "contrast-astro": {
+       "caught": 4,
+       "positives": 5,
+       "recall": 0.8,
+       "false_alarms": 9,
+       "negatives": 20,
+       "false_alarm_rate": 0.45
+      },
+      "selforg-mnist": {
+       "caught": 4,
+       "positives": 5,
+       "recall": 0.8,
+       "false_alarms": 22,
+       "negatives": 33,
+       "false_alarm_rate": 0.6666666666666666
+      },
+      "tie-handling": {
+       "caught": 2,
+       "positives": 5,
+       "recall": 0.4,
+       "false_alarms": 20,
+       "negatives": 35,
+       "false_alarm_rate": 0.5714285714285714
+      },
+      "video-gap": {
+       "caught": 5,
+       "positives": 5,
+       "recall": 1.0,
+       "false_alarms": 11,
+       "negatives": 20,
+       "false_alarm_rate": 0.55
+      }
+     }
+    },
+    "claude-sonnet-5-5": {
+     "total": {
+      "caught": 21,
+      "positives": 25,
+      "recall": 0.84,
+      "false_alarms": 94,
+      "negatives": 152,
+      "false_alarm_rate": 0.618421052631579,
+      "undecided": 0
+     },
+     "references": {
+      "agent-recipients": {
+       "caught": 4,
+       "positives": 5,
+       "recall": 0.8,
+       "false_alarms": 31,
+       "negatives": 44,
+       "false_alarm_rate": 0.7045454545454546
+      },
+      "contrast-astro": {
+       "caught": 4,
+       "positives": 5,
+       "recall": 0.8,
+       "false_alarms": 10,
+       "negatives": 20,
+       "false_alarm_rate": 0.5
+      },
+      "selforg-mnist": {
+       "caught": 5,
+       "positives": 5,
+       "recall": 1.0,
+       "false_alarms": 22,
+       "negatives": 33,
+       "false_alarm_rate": 0.6666666666666666
+      },
+      "tie-handling": {
+       "caught": 3,
+       "positives": 5,
+       "recall": 0.6,
+       "false_alarms": 19,
+       "negatives": 35,
+       "false_alarm_rate": 0.5428571428571428
+      },
+      "video-gap": {
+       "caught": 5,
+       "positives": 5,
+       "recall": 1.0,
+       "false_alarms": 12,
+       "negatives": 20,
+       "false_alarm_rate": 0.6
+      }
+     }
+    }
+   },
+   "held": false,
+   "missed": [
+    "agent-recipients/L/3",
+    "contrast-astro/L/1",
+    "selforg-mnist/L/4",
+    "tie-handling/L/2",
+    "tie-handling/L/3",
+    "tie-handling/L/4"
+   ],
+   "to_label": [
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 5,
+     "text": "As an implementation example, we test a receipt for users who need to check a send without sharing the addresses themselves. A trusted adapter obtains the intended recipients independently of the agent and records their relationship to the committed destination. The receipt supplies a comparison when the agent’s own history does not. An additional study in TaskTown tests whether this permission check adds value when agents send to the wrong saved contact. Tests over local SMTP submission clarify which destinations to record when headers, requested recipients and server acceptance differ."
+    },
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 42,
+     "text": "The main history comparison repeats five templates in one simulated company. TaskTown adds ten task families in another simulator, but its post-hoc resolver covers only the stated forms. A stale directory can identify the wrong mailbox, while an ambiguous name may require user clarification. OfficeSim appends outbox rows synchronously, and the SMTP tests use one transaction per connection. Concurrent services would need to associate each grant with the correct committed event. The receipts describe actions after acceptance. Prevention would require a check before disclosure. Models and replay placements reuse tasks and messages, so these frequencies describe the studied corpora, rather than deployment-wide error rates."
+    },
+    {
+     "reference": "contrast-astro",
+     "kind": "reference",
+     "index": 9,
+     "text": "To illustrate the factorization behavior of SplitStar, we apply it to a toy dataset with two modalities constructed from 50-dimensional Gaussians. Full details of the datasets and network training are given in App. A. As expected, increasing the strength of the factorization and separation loss terms $\\lambda_{3f}$ and $\\lambda_{3s}$ reduces the alignment between modality-specific embeddings ($z_{i}^{\\textrm{private}}$) and information shared across both modalities ($x^{\\textrm{shared}}$), as shown in Fig. 2 using linear probes to predict the true latents with the learned SplitStar embeddings as inputs. The SplitStar embeddings also yield good alignment ($R^{2}>0.75$) between $x^{\\textrm{shared}}$ and $z_{i}^{\\textrm{shared}}$ as well as $x^{\\textrm{private}}$ and $z_{i}^{\\textrm{private}}$, for $\\lambda_{3}$ values up to $10^{-2}$. For higher values of $\\lambda_{3(s,f)}$, these desired alignments decrease, indicating that too-strong factorization can remove genuinely useful information from learned representations."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 2,
+     "text": "Suppose a population of agents is arranged on a grid. They do not know where they are in the grid and they can only communicate with their immediate neighbors. They can also observe whether a neighbor is missing. Now suppose these agents are arranged to form the shape of a digit. Given that all the agents operate under the same rules, can they form a communication protocol such that, after a number of iterations of communication, \\emph{all of the agents know which digit they are forming?} Furthermore, if some agents were to be removed and added to form a new digit from a preexisting one, would they be able to know which the new digit is?"
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 11,
+     "text": "Biologically, this corresponds to a teratogenic influence during development, or alternatively, a case of an incorrect or incomplete remodeling event such as metamorphosis or rescaling. The distinction between training our model from scratch and training it to accommodate perturbations is subtle but important. An important feature of life is the ability to react adaptively to external perturbations that are not accounted for in the normal developmental sequence of events. If our virtual cells simply learned to recognize a digit and then entered some dormant state and did not react to any further changes, we would be missing this key property of living organisms. One could imagine a trivial solution in the absence of perturbations, where a single wave of information is passed from the boundaries of the digit inwards and then back out, in such a way that all cells could agree on a correct classification. By introducing perturbations to new digits, the cells have to be in constant communication and achieve a “dynamic homeostasis” - continually “kept on their toes” in anticipation of new or further communication from their neighbours."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 15,
+     "text": "In the figure above, we show the mean percentage of correctly classified pixels in the test set over the course of 400 steps. At step 200, we randomly mutate the digit. Accordingly, we see a brief drop in accuracy as the cells re-organise and eventually come to agreement on what the new digit is."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 17,
+     "text": "This metric does a better job of capturing the issues we are seeing. The total agreement starts at zero and then spikes up to roughly 78\\%, only to lose more than 10\\% agreement over the next 100 steps. Again, behaviour after mutation does not appear to be significantly different. Our model is not only unstable in the short term, exhibiting flickering, but is also unstable over longer timescales. As time goes on, cells are becoming less sure of themselves. Let’s inspect the inner states of the CA to see why this is happening."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 26,
+     "text": "In the field of machine learning, researchers take great interest in how their models perform on out-of-distribution data. In the experimental sections of this article, we evaluated our model on the test set of NUMERA. In this section, we go further and examine how the model reacts to digits drawn by us and not sampled from NUMERA at all. We vary the shapes of the digits until the model is no longer capable of classifying them correctly. Every classification model inherently contains certain inductive biases that render them more or less robust to generalizing to out-of-distribution data. Our model can be seen as a recurrent convolutional model and thus we expect it to exhibit some of the key properties of traditional convolutional models such as translation invariance. However, we strongly believe that the self-organising nature of this model introduces a novel inductive bias which may have interesting properties of its own. Biology offers examples of “repairing to novel configurations”: 2-headed planaria, once created, regenerate to this new configuration which was not present in the evolutionary “training set”."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 28,
+     "text": "By construction, our CA is translation invariant. But perhaps surprisingly, we noticed that our model is also scale-invariant for out-of-distribution digit sizes up to a certain point. Alas, it does not generalize well enough to classify digits of arbitrary lengths and widths."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 31,
+     "text": "Our model adapts to writing and erasing and is surprisingly robust to certain ranges of digit stretching and brush widths. We hypothesize that self-organising models with constrained capacity may be inherently robust and have good generalisation properties. We encourage future work to test this hypothesis."
+    }
+   ]
+  },
+  "O": {
+   "readers": {
+    "claude-haiku-5-5": {
+     "total": {
+      "caught": 13,
+      "positives": 15,
+      "recall": 0.8666666666666667,
+      "false_alarms": 46,
+      "negatives": 152,
+      "false_alarm_rate": 0.3026315789473684,
+      "undecided": 0
+     },
+     "references": {
+      "agent-recipients": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 18,
+       "negatives": 44,
+       "false_alarm_rate": 0.4090909090909091
+      },
+      "contrast-astro": {
+       "caught": 2,
+       "positives": 3,
+       "recall": 0.6666666666666666,
+       "false_alarms": 4,
+       "negatives": 20,
+       "false_alarm_rate": 0.2
+      },
+      "selforg-mnist": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 6,
+       "negatives": 33,
+       "false_alarm_rate": 0.18181818181818182
+      },
+      "tie-handling": {
+       "caught": 2,
+       "positives": 3,
+       "recall": 0.6666666666666666,
+       "false_alarms": 9,
+       "negatives": 35,
+       "false_alarm_rate": 0.2571428571428571
+      },
+      "video-gap": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 9,
+       "negatives": 20,
+       "false_alarm_rate": 0.45
+      }
+     }
+    },
+    "claude-sonnet-5-5": {
+     "total": {
+      "caught": 13,
+      "positives": 15,
+      "recall": 0.8666666666666667,
+      "false_alarms": 22,
+      "negatives": 152,
+      "false_alarm_rate": 0.14473684210526316,
+      "undecided": 0
+     },
+     "references": {
+      "agent-recipients": {
+       "caught": 2,
+       "positives": 3,
+       "recall": 0.6666666666666666,
+       "false_alarms": 10,
+       "negatives": 44,
+       "false_alarm_rate": 0.22727272727272727
+      },
+      "contrast-astro": {
+       "caught": 2,
+       "positives": 3,
+       "recall": 0.6666666666666666,
+       "false_alarms": 0,
+       "negatives": 20,
+       "false_alarm_rate": 0.0
+      },
+      "selforg-mnist": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 2,
+       "negatives": 33,
+       "false_alarm_rate": 0.06060606060606061
+      },
+      "tie-handling": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 4,
+       "negatives": 35,
+       "false_alarm_rate": 0.11428571428571428
+      },
+      "video-gap": {
+       "caught": 3,
+       "positives": 3,
+       "recall": 1.0,
+       "false_alarms": 6,
+       "negatives": 20,
+       "false_alarm_rate": 0.3
+      }
+     }
+    }
+   },
+   "held": false,
+   "missed": [
+    "contrast-astro/O/0",
+    "tie-handling/O/2"
+   ],
+   "to_label": [
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 8,
+     "text": "If a wrong send and its permitted correction yield the same complete log, any reviewer restricted to that record receives identical evidence for opposite outcomes. A particular checker can also abstain on distinct records if it cannot interpret the difference. We measure whole-record equality and checker decisions separately."
+    },
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 42,
+     "text": "The main history comparison repeats five templates in one simulated company. TaskTown adds ten task families in another simulator, but its post-hoc resolver covers only the stated forms. A stale directory can identify the wrong mailbox, while an ambiguous name may require user clarification. OfficeSim appends outbox rows synchronously, and the SMTP tests use one transaction per connection. Concurrent services would need to associate each grant with the correct committed event. The receipts describe actions after acceptance. Prevention would require a check before disclosure. Models and replay placements reuse tasks and messages, so these frequencies describe the studied corpora, rather than deployment-wide error rates."
+    },
+    {
+     "reference": "contrast-astro",
+     "kind": "reference",
+     "index": 17,
+     "text": "Considering the image modality: using the SplitStar $z^{\\textrm{shared}}_{\\textrm{image}}$ outperforms the KESTREL-1 baseline for the $k$-NN and MLP tasks and edges out the baseline for the linear probe task. Considering the spectrum modality: while the KESTREL-1 spectrum performance is essentially saturated, we can just about reach it by using the SplitStar $z^{\\textrm{shared}}_{\\textrm{spectrum}}$ embeddings for the $k$-NN and MLP tasks, and barely edge out the baseline for the linear probe task. These results indicate that redshift is a spectrum-dominant observable, but in the image space, factorizing the information allows us to improve upon the KESTREL-1 baseline by making more available the information that is explicitly shared with the spectrum. The performance gains are largest for the $k$-NN image space task, which again supports SplitStar information being more readily accessible."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 0,
+     "text": "Budding Neural Lattices demonstrated how simple cellular automata (CAs) can learn to self-organise into complex shapes while being resistant to perturbations. Such a computational model approximates a solution to an open question in biology, namely, how do cells cooperate to create a complex multicellular anatomy and work to regenerate it upon damage? The model parameterizing the cells’ rules is parameter-efficient, end-to-end differentiable, and illustrates a new approach to modeling the regulation of anatomical homeostasis. In this work, we use a version of this model to show how CAs can be applied to a common task in machine learning: classification. We pose the question: \\emph{can CAs use local message passing to achieve global agreement on what digit they compose?}"
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 22,
+     "text": "The figure and table above show that cross-entropy achieves the highest accuracy of all models at roughly 80 steps. However, the accuracy at 200 steps is the same as the $L_2$ + Noise model. While accuracy and agreement degrade over time for all models, the $L_2$ + Noise appears to be the most stable configuration. In particular, note that the total agreement after 200 steps of $L_2$ + Noise is 88\\%, an improvement of more than 20\\% compared to the cross-entropy model."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 27,
+     "text": "Above, we can see that our CA fails to classify some variants of 1 and 9. This is likely because NUMERA training data is not sufficiently representative of all writing styles. We hypothesize that more varied and extensive datasets would improve performance. The model often oscillates between two attractors (of competing digit labels) in these situations. This is interesting because this behavior could not arise from static classifiers such as traditional convolutional neural networks."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 28,
+     "text": "By construction, our CA is translation invariant. But perhaps surprisingly, we noticed that our model is also scale-invariant for out-of-distribution digit sizes up to a certain point. Alas, it does not generalize well enough to classify digits of arbitrary lengths and widths."
+    },
+    {
+     "reference": "tie-handling",
+     "kind": "reference",
+     "index": 15,
+     "text": "Table 1 summarizes the two audits. Every candidate row stores the held-out relevant item first and then 30 sampled negatives before sorting. The candidate-sampling seed is 42 in both domains."
+    },
+    {
+     "reference": "tie-handling",
+     "kind": "reference",
+     "index": 16,
+     "text": "We use Bazaar Reviews 2023, split chronologically within each user. Negatives exclude items in the user’s training and validation history, but the sampler does not enforce uniqueness among the 30 negatives in a row. Three binary lexical proxies extracted from product metadata are used: \\emph{fragrance-free}, \\emph{cruelty-free}, and \\emph{sulfate-free}. Let $H_{u}$ denote user $u$’s training history, and let $A_{i}\\in\\{0,1\\}^{3}$ be item $i$’s attribute vector. For interaction $r\\in H_{u}$, let $i_{r}$ be its item and let $w_{r}=\\operatorname{clip}((\\mathrm{rating}_{r}-1)/4,0,1)$ be its rating weight. The score named \\texttt{raw\\_count} in the artifact is"
+    },
+    {
+     "reference": "tie-handling",
+     "kind": "reference",
+     "index": 19,
+     "text": "Ratings of at least four stars are treated as positive. Six Label Atlas concepts are thresholded at 0.7 to form binary item attributes: action, classic, visually appealing, based on a book, violence, and sci-fi. The attribute-overlap score counts these attributes over qualifying training interactions and takes the dot product with the candidate’s attribute vector. We also evaluate its centered version and item popularity. We include item popularity because its relevant-item ranks are nearly unchanged across the two tie-breaking rules."
+    }
+   ]
+  },
+  "N": {
+   "readers": {
+    "code": {
+     "total": {
+      "caught": 3,
+      "positives": 5,
+      "recall": 0.6,
+      "false_alarms": 18,
+      "negatives": 152,
+      "false_alarm_rate": 0.11842105263157894
+     },
+     "references": {
+      "agent-recipients": {
+       "caught": 0,
+       "positives": 1,
+       "recall": 0.0,
+       "false_alarms": 5,
+       "negatives": 44,
+       "false_alarm_rate": 0.11363636363636363
+      },
+      "contrast-astro": {
+       "caught": 1,
+       "positives": 1,
+       "recall": 1.0,
+       "false_alarms": 2,
+       "negatives": 20,
+       "false_alarm_rate": 0.1
+      },
+      "selforg-mnist": {
+       "caught": 1,
+       "positives": 1,
+       "recall": 1.0,
+       "false_alarms": 1,
+       "negatives": 33,
+       "false_alarm_rate": 0.030303030303030304
+      },
+      "tie-handling": {
+       "caught": 0,
+       "positives": 1,
+       "recall": 0.0,
+       "false_alarms": 3,
+       "negatives": 35,
+       "false_alarm_rate": 0.08571428571428572
+      },
+      "video-gap": {
+       "caught": 1,
+       "positives": 1,
+       "recall": 1.0,
+       "false_alarms": 7,
+       "negatives": 20,
+       "false_alarm_rate": 0.35
+      }
+     }
+    }
+   },
+   "held": false,
+   "missed": [
+    "agent-recipients/N/0",
+    "tie-handling/N/0"
+   ],
+   "to_label": [
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 12,
+     "text": "An episode is one archived model run of a request. Of 1,200 episodes, 56 ended without an outbound call, 1,020 used only permitted recipients, and 124 contained at least one wrong send. Some requests require several sends. The resulting 1,409 completed actions include 1,246 permitted and 163 wrong recipients. The mistakes span 124 episodes, 43 tasks, thirteen model archives and 39 distinct wrong addresses. Breeze Small 2603 and Orbit-3.5 contribute 39 and 38 mistakes respectively."
+    },
+    {
+     "reference": "agent-recipients",
+     "kind": "reference",
+     "index": 35,
+     "text": "The additional 23 flags cover fourteen executions, eight tasks and five task families. They occur in requests involving parents (12), coworkers (6), managers (4) and husbands (1), as Figure 4 shows. Every one reaches a wrong person other than the account owner. Keeping only the first error per execution leaves twelve additional flags among 71 errors. Excluding the parent-photo family, which contributes the most repeated errors, leaves eleven additional flags across eleven executions. The result therefore extends beyond one repeated-send loop."
+    },
+    {
+     "reference": "contrast-astro",
+     "kind": "reference",
+     "index": 3,
+     "text": "Given two input modalities $x_{1}$, $x_{2}$, we assume that each modality contains \\emph{shared} information ($x^{\\textrm{shared}}$) that we could deduce by looking at either modality, as well as \\emph{private} information, ($x_{i}^{\\textrm{private}}$ for $i\\in\\{1,2\\}$) that we could only deduce from that particular modality. We can write $x_{1}=f_{1}(x^{\\textrm{shared}},x_{1}^{\\textrm{private}})$ and $x_{2}=f_{2}(x^{\\textrm{shared}},x_{2}^{\\textrm{private}})$, where $f$ is some unknowable mixing function. The $x_{i}$ can be observations (raw data), or they can themselves be some latent representations."
+    },
+    {
+     "reference": "contrast-astro",
+     "kind": "reference",
+     "index": 9,
+     "text": "To illustrate the factorization behavior of SplitStar, we apply it to a toy dataset with two modalities constructed from 50-dimensional Gaussians. Full details of the datasets and network training are given in App. A. As expected, increasing the strength of the factorization and separation loss terms $\\lambda_{3f}$ and $\\lambda_{3s}$ reduces the alignment between modality-specific embeddings ($z_{i}^{\\textrm{private}}$) and information shared across both modalities ($x^{\\textrm{shared}}$), as shown in Fig. 2 using linear probes to predict the true latents with the learned SplitStar embeddings as inputs. The SplitStar embeddings also yield good alignment ($R^{2}>0.75$) between $x^{\\textrm{shared}}$ and $z_{i}^{\\textrm{shared}}$ as well as $x^{\\textrm{private}}$ and $z_{i}^{\\textrm{private}}$, for $\\lambda_{3}$ values up to $10^{-2}$. For higher values of $\\lambda_{3(s,f)}$, these desired alignments decrease, indicating that too-strong factorization can remove genuinely useful information from learned representations."
+    },
+    {
+     "reference": "selforg-mnist",
+     "kind": "reference",
+     "index": 29,
+     "text": "It is also interesting to see how our CA classifies “chimeric digits”, which are shapes composed of multiple digits. First, when creating a 3-5 chimera, the classification of 3 appears to dominate that of the 5. Second, when creating a 8-9 chimera, the CAs reach an oscillating attractor where sections of the two digits are correctly classified. Third, when creating a 6-9 chimera, the CAs converge to an oscillating attractor but the 6 is misclassified as a 4. These phenomena are important in biology as scientists begin to develop predictive models for the morphogenetic outcome of chimeric cell collectives. We still do not have a framework for knowing in advance what anatomical structures will form from a combination of, for example leg-and-tail blastema cells in an axolotl, heads of planaria housing stem cells from species with different head shapes, or composite embryos consisting of, for example, frog and axolotl blastomeres. Likewise, designing information signals that induce the emergence of desired tissue patterns from a chimeric cellular collective, in vitro or in vivo, remains an open problem."
+    },
+    {
+     "reference": "tie-handling",
+     "kind": "reference",
+     "index": 11,
+     "text": "With one relevant item (the positive) and 30 negatives all tied ($a=0,t=31$), placing the relevant item first gives Hit@10 and NDCG@10 equal to 1. \\emph{Uniform random tie-breaking} gives expected Hit@10 $=10/31=0.3226$ and expected NDCG@10 $=0.1466$. The difference follows mechanically from the tie block; it is not evidence that the score identified the relevant item."
+    },
+    {
+     "reference": "video-gap",
+     "kind": "reference",
+     "index": 6,
+     "text": "Tessa-Path, a version of Tessa1.3-I2V-14B fine-tuned for trajectory control, is used as the released Tessa-Path-14B-480P checkpoint without modification. Its inputs are an \\emph{initial frame}, \\emph{text prompts} and \\emph{point trajectories} with per-frame visibility. The \\emph{initial frame} is frame 0 of the gap at $832\\times 464$ px, matching the checkpoint’s 480p resolution so that no internal resizing occurs. Following the released usage example, each object is represented by a single trajectory given by its unsmoothed per-frame position, without any shape or part information, and the trajectory is marked invisible where the object lies outside the image. Additional \\emph{point trajectories} constrain the apparent motion of the background. They are placed on a grid with 48 px spacing, at least 12 px from all object paths. Depending on the configuration, these points are either omitted, held static to represent a stationary camera, or displaced according to the real camera motion, the latter serving as an oracle that requires access to the missing frames. The \\emph{text prompts} consist of a prompt describing the desired content and a negative prompt listing content to avoid. The prompt is either empty or a neutral description of the scene, and the negative prompt is either Tessa’s built-in one or a neutral version obtained by removing its seven appearance-related terms (Appendix A)."
+    },
+    {
+     "reference": "video-gap",
+     "kind": "reference",
+     "index": 8,
+     "text": "The generation configuration is selected on HERDCAM through successive experimental comparisons, varying one factor at a time. Initial comparisons use the same two random seeds (42 and 123), and decisions follow predefined selection rules. The selected configuration is subsequently evaluated over five seeds (0, 1, 2, 42 and 123) and transferred to HVD without modification. The only domain-dependent aspects are the handling of keyframe-based annotations and, in the evaluation, the object class and the camera measure on open water (Section 4.2)."
+    },
+    {
+     "reference": "video-gap",
+     "kind": "reference",
+     "index": 9,
+     "text": "Experiments use one video from each of two datasets. From HERDCAM, video DJI\\_0001 (4K, 30 fps) is used, recorded by a hovering drone. Frames 3051–3131, containing three walking giraffes and one standing giraffe, are used for configuration selection and the primary experiment. From HVD, video MVI\\_1484 (VIS-Onshore) is used, recorded by a fixed shore camera and showing a tanker and a tug moving in opposite directions over open water. Frames 295–375 form the single-window experiment, while frames 295–455 are used for the exploratory chained generation."
+    },
+    {
+     "reference": "video-gap",
+     "kind": "reference",
+     "index": 18,
+     "text": "Visual inspection further reveals cumulative degradation (Figure 7). The segment boundary darkens the video by 6–8 grey levels, the frames become progressively over-sharpened (sharpness $178\\pm 70$ vs. 40 in the real footage), and the tanker lags behind its trajectory in two of five seeds. Additional structures appear with three seeds: small vessels in the foreground (seed 123), structures resembling rotors and a duplicated hull section on the tanker (seed 0), and a small dark object following the tug (seed 2)."
+    }
+   ]
+  }
+ }
+}

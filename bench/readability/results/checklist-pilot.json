@@ -1,0 +1,14 @@
+{
+ "commit": "441af92c87f6b6102097607e838ca9f0248b7c41",
+ "command": "uv run python bench/readability/checklist.py pilot --reference video-gap",
+ "reference": "video-gap",
+ "pilot_usd": 0.1305833,
+ "pilot_calls": 56,
+ "unreadable_replies": 0,
+ "mean_call_usd": {
+  "claude-haiku-5-5": 0.00032768928571428577,
+  "claude-sonnet-5-5": 0.0043360000000000004
+ },
+ "full_calls": 1152,
+ "projected_usd": 2.6862850285714286
+}
