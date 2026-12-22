@@ -94,7 +94,7 @@ def test_disguise_renames_text_terms_and_key_together_and_keeps_numbers(files):
 
 def test_every_manifest_quote_occurs_in_its_variant(files):
     entries = manifest(files)
-    assert list(entries) == ["D1", "D2", "D3", "D4", "D5", "K1", "K2", "K3"]
+    assert list(entries) == ["D1", "D2", "D3", "D4", "D5", "D6", "K1", "K2", "K3"]
     for name, entry in entries.items():
         assert bool(entry["quotes"]) == (entry["kind"] == "degradation"), name
         for quote in entry["quotes"]:
@@ -155,6 +155,36 @@ def test_number_dump_keeps_two_columns_and_states_the_rest_after_the_table(files
         assert value in dumped
 
 
+def test_merged_topics_joins_three_pairs_from_different_sections(files):
+    blocks = build.parse(files["reference.tex"])
+    section = dict(zip((block.text for block in blocks), build.sections(blocks), strict=True))
+    before, after = paragraphs(files["reference.tex"]), paragraphs(files["D6.tex"])
+    quotes = manifest(files)["D6"]["quotes"]
+    assert len(quotes) == 3 and len(after) == len(before) - 3
+    expected = list(before)
+    for quote in quotes:
+        first, second = next(
+            (a, b) for a in before for b in before if a != b and f"{a} {b}" == quote
+        )
+        assert before.index(first) < before.index(second)
+        assert section[first] != section[second]
+        assert min(len(build.sentences(first)), len(build.sentences(second))) >= 3
+        expected[expected.index(first)] = quote
+        expected.remove(second)
+    assert after == expected
+
+
+def test_subsections_share_the_section_that_holds_them():
+    text = "Zero.\n\n\\section{A}\n\nOne.\n\n\\subsection{B}\n\nTwo.\n\n\\section{C}\n\nThree."
+    assert build.sections(build.parse(text)) == [0, 1, 1, 1, 1, 2, 2]
+
+
+def test_merged_topics_needs_pairs_across_sections():
+    blocks = build.parse("\\section{A}\n\n" + "\n\n".join(["One. Two. Three."] * 9))
+    with pytest.raises(build.BuildError, match="too few paragraphs"):
+        build.merged(blocks, build.Context([], 0, set()))
+
+
 def test_split_decoy_only_breaks_the_longest_paragraph(files):
     before, after = paragraphs(files["reference.tex"]), paragraphs(files["K1.tex"])
     assert prose(files["K1.tex"]) == prose(files["reference.tex"])
@@ -189,11 +219,11 @@ def test_reorder_decoy_reverses_body_rows_under_the_same_header(files):
     assert prose(files["K3.tex"]) == prose(files["reference.tex"])
 
 
-def test_same_seed_gives_identical_output_and_only_d4_reads_the_seed(reference, files):
+def test_same_seed_gives_identical_output_and_only_d4_and_d6_read_the_seed(reference, files):
     assert build.build(reference, seed=0) == files
     other = build.build(reference, seed=3)
     differing = {name for name in files if files[name] != other[name]}
-    assert differing <= {"D4.tex", "manifest.toml"}
+    assert differing <= {"D4.tex", "D6.tex", "manifest.toml"}
 
 
 def test_a_reference_without_a_table_names_itself_and_the_degradation(tmp_path):
