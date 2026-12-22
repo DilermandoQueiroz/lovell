@@ -4,6 +4,7 @@ import random
 import re
 import sys
 import tomllib
+from collections import Counter
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -27,6 +28,7 @@ CELL = re.compile(r"(?<!\\)&")
 CODENAMES = ("run A", "cfg-B")
 DRIFTED = 4
 BURIED = 5
+MERGED = 3
 SWAPPED = 10
 SYNONYMS = {
     "often": "frequently",
@@ -343,6 +345,39 @@ def buried(blocks: list[Block], context: Context) -> tuple[list[Block], list[str
     return result, moved
 
 
+def sections(blocks: list[Block]) -> list[int]:
+    found, current = [], 0
+    for block in blocks:
+        current += block.kind == "heading" and block.text.startswith("\\section")
+        found.append(current)
+    return found
+
+
+def merged(blocks: list[Block], context: Context) -> tuple[list[Block], list[str]]:
+    section = sections(blocks)
+    eligible = [
+        index
+        for index, block in enumerate(blocks)
+        if block.kind == "paragraph" and len(sentences(block.text)) >= 3
+    ]
+    sizes = Counter(section[index] for index in eligible)
+    if sum(min(size, MERGED) for size in sizes.values()) < 2 * MERGED:
+        raise BuildError(f"too few paragraphs of 3 sentences for {MERGED} pairs across sections")
+    draw = random.Random(context.seed)
+    pairs: list[tuple[int, int]] = []
+    while not pairs or any(section[first] == section[second] for first, second in pairs):
+        chosen = draw.sample(eligible, 2 * MERGED)
+        pairs = sorted(
+            (min(pair), max(pair)) for pair in zip(chosen[::2], chosen[1::2], strict=True)
+        )
+    result = list(blocks)
+    for first, second in pairs:
+        result[first] = paragraph([blocks[first].text, blocks[second].text])
+    removed = {second for _, second in pairs}
+    kept = [block for index, block in enumerate(result) if index not in removed]
+    return kept, [result[first].text for first, _ in pairs]
+
+
 @dataclass(frozen=True)
 class Row:
     prefix: str
@@ -484,6 +519,7 @@ VARIANTS = {
     "D3": ("degradation", internal),
     "D4": ("degradation", buried),
     "D5": ("degradation", dump),
+    "D6": ("degradation", merged),
     "K1": ("decoy", split),
     "K2": ("decoy", synonyms),
     "K3": ("decoy", reorder),

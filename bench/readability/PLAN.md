@@ -182,6 +182,11 @@ inflated. Since the pilot already breaks the false alarm bar tenfold, the full r
 be worth its cost; C is closed here. A reader pass precise enough to use needs its own
 preregistration, for example one that reports only its most severe findings.
 
+### Follow-up
+
+Closed questions per paragraph instead of an open review were tested in
+[`CHECKLIST.md`](CHECKLIST.md); all three checks were refuted.
+
 ## Changes
 
 - 2026-12-20: the references were converted to LaTeX with a small Python script on the standard library's `html.parser`, plus hand editing, instead of pandoc, because pandoc was not available on the machine that built the corpus.

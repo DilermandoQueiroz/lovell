@@ -26,8 +26,6 @@ LEAD = ("reference", "D4")
 READER = [
     "claude",
     "-p",
-    "--model",
-    MODEL,
     "--output-format",
     "json",
     "--tools",
@@ -111,11 +109,11 @@ def answers(reply: str) -> dict:
     return found if isinstance(found, dict) else {}
 
 
-def ask(text: str) -> dict:
+def ask(text: str, model: str = MODEL) -> dict:
     with tempfile.TemporaryDirectory() as directory:
         try:
             done = subprocess.run(
-                READER,
+                [*READER, "--model", model],
                 cwd=directory,
                 input=text,
                 capture_output=True,
