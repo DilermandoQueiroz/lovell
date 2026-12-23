@@ -42,8 +42,8 @@ LISTED = 10
 PAIRS_WON = Fraction(3, 4)
 DAMAGE_WON = Fraction(1, 2)
 FALSE_ALARMS = Fraction(1, 10)
-COMPARED = 40
 PILOTED = 5
+BATCH = 16
 ASKED = "Rewriting_medium"
 UNRESOLVED = re.compile(r"\brefs?\.")
 PROMPT = (HERE / "paragraphs_prompt.md").read_text(encoding="utf-8")
@@ -356,10 +356,6 @@ def revisions(rows: list[dict]) -> list[Revisions]:
     ]
 
 
-def asked(people: list[Revisions], model: str) -> list[Revisions]:
-    return people if model == JUDGE else people[:COMPARED]
-
-
 def versions(people: list[Revisions]) -> list[checklist.Case]:
     return [
         checklist.Case("parareval", side, pair.id, getattr(pair, side.lower()))
@@ -368,17 +364,16 @@ def versions(people: list[Revisions]) -> list[checklist.Case]:
     ]
 
 
-def readers(people: list[Revisions], records: list[dict], model: str) -> dict:
-    chosen = asked(people, model)
-    shares = judged(versions(chosen), records, model)
+def readers(people: list[Revisions], records: list[dict]) -> dict:
+    shares = judged(versions(people), records, JUDGE)
     leanings = {
         pair.id: favoured(
             shares, {side: checklist.Case("parareval", side, pair.id, "").id for side in SIDES}
         )
-        for pair in chosen
+        for pair in people
     }
-    lengths = {pair.id: longer({"A": pair.a, "B": pair.b}) for pair in chosen}
-    choices = {pair.id: pair.chosen for pair in chosen}
+    lengths = {pair.id: longer({"A": pair.a, "B": pair.b}) for pair in people}
+    choices = {pair.id: pair.chosen for pair in people}
     return {
         **agreement(choices, leanings),
         "leanings": leanings,
@@ -441,7 +436,6 @@ def score(
         leanings = {pair.id: leaning(pair, shares) for pair in found}
         total = tally(found, leanings)
         alarms = rate(alone, shares)
-        outside = readers(people, records, model)
         bars = {
             "pairs": ordered(total),
             "false_alarms": alarms["flagged"] <= FALSE_ALARMS * alarms["texts"],
@@ -462,7 +456,6 @@ def score(
                 )
                 for name in DAMAGES
             },
-            "readers": outside,
             "owner": agreement(owner, leanings),
             "bars": bars,
             "held": all(bars.values()),
@@ -477,6 +470,7 @@ def score(
     return {
         "readers": scored,
         "held": scored[JUDGE]["held"],
+        "parareval": readers(people, records),
         "owner": {
             "preferred": owner,
             "either": sum(choice == "either" for choice in choices.values()),
@@ -521,17 +515,16 @@ def report(result: dict) -> str:
         "|---|---|---|---|---|",
     ]
     for model, entry in scores["readers"].items():
-        bars, total, alone, people = (
-            entry[name] for name in ("bars", "pairs", "singles", "readers")
-        )
+        bars, total, alone = (entry[name] for name in ("bars", "pairs", "singles"))
+        people = scores["parareval"]
+        said = [share(people["agreed"], people["decided"]), share(people["ties"], people["pairs"])]
         lines.append(
             f"| {model} | {share(total['won'], total['pairs'])}, {verdict(bars['pairs'])} "
             f"| {share(alone['flagged'], alone['texts'])}, {verdict(bars['false_alarms'])} "
-            f"| {share(people['agreed'], people['decided'])} "
-            f"| {share(people['ties'], people['pairs'])} |"
+            f"| {' | '.join(said if model == JUDGE else ['–', '–'])} |"
         )
     length = scores["longer"]
-    reach = scores["readers"][JUDGE]["readers"]["longer"]
+    reach = scores["parareval"]["longer"]
     owner = scores["owner"]
     lines += [
         f"| the longer text | {share(length['pairs']['won'], length['pairs']['pairs'])} | – "
@@ -612,15 +605,15 @@ def key(drawn: list[Rated]) -> list[dict]:
 
 def projection(records: list[dict], corpus_texts: int, people: list[Revisions]) -> dict:
     spent: dict[str, dict[str, dict]] = {}
-    for part in ("articles", "parareval"):
-        for model in MODELS:
+    for part, models in (("articles", MODELS), ("parareval", (JUDGE,))):
+        for model in models:
             costs = [
                 record["cost_usd"]
                 for record in records
                 if record["model"] == model
                 and record["case"].startswith("parareval/") == (part == "parareval")
             ]
-            texts = corpus_texts if part == "articles" else 2 * len(asked(people, model))
+            texts = corpus_texts if part == "articles" else 2 * len(people)
             mean = sum(costs) / len(costs)
             spent.setdefault(part, {})[model] = {
                 "mean_call_usd": mean,
@@ -638,6 +631,51 @@ def projection(records: list[dict], corpus_texts: int, people: list[Revisions]) 
     }
 
 
+def spent() -> float:
+    return sum(
+        record["cost_usd"]
+        for raw in (RAW, CACHE / "replies")
+        for record in checklist.stored(raw).values()
+    )
+
+
+def gather(
+    everything: list[checklist.Case], people: list[Revisions], commit: str, means: dict[str, float]
+) -> list[dict]:
+    outside = versions(people)
+    names = list(dict.fromkeys(case.reference for case in everything))
+    groups = [[case for case in everything if case.reference == name] for name in names]
+    steps = [(JUDGE, group, CALLS, RAW) for group in groups]
+    steps += [
+        (JUDGE, outside[start : start + BATCH], CALLS, CACHE / "replies")
+        for start in range(0, len(outside), BATCH)
+    ]
+    steps += [
+        (model, group, calls, RAW)
+        for model in MODELS
+        if model != JUDGE
+        for calls in range(1, CALLS + 1)
+        for group in groups
+    ]
+    records = {}
+    for model, group, calls, raw in steps:
+        known = checklist.stored(raw)
+        had = sum(key[1] == model and key[0] in {case.id for case in group} for key in known)
+        due = (len(group) * calls - had) * means[model]
+        if due > 0 and spent() + due >= BUDGET:
+            raise build.BuildError(
+                f"stopped at ${spent():.2f} before {model} on {group[0].reference}, call {calls}"
+            )
+        for record in checklist.collect(group, calls, commit, raw, PROMPT, parsed, (model,)):
+            if not quiz.usable(record):
+                raise build.BuildError(
+                    f"a call failed: {record['error']}; run again to retry only what is missing"
+                )
+            records[checklist.key(record)] = record
+        print(f"{model} {group[0].reference} x{calls}: ${spent():.2f}", file=sys.stderr)
+    return list(records.values())
+
+
 def dump(value) -> str:
     return json.dumps(value, indent=1, ensure_ascii=False) + "\n"
 
@@ -649,10 +687,10 @@ def main(argv: list[str] | None = None) -> int:
     blind = commands.add_parser("sheet", help="write the pairs to rate and, apart, their key")
     blind.add_argument("--out", type=Path, required=True)
     commands.add_parser("fetch", help="download ParaReval to the cache and describe it")
-    pilot = commands.add_parser(
+    trial = commands.add_parser(
         "pilot", help="one source and the first ParaReval pairs, one call per text and model"
     )
-    pilot.add_argument("--source", required=True, choices=list(corpus))
+    trial.add_argument("--source", required=True, choices=list(corpus))
     commands.add_parser("run", help="every text, three calls per model")
     args = parser.parse_args(argv)
     found = pairs(corpus)
@@ -671,13 +709,13 @@ def main(argv: list[str] | None = None) -> int:
     except build.BuildError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
-    piloting = args.command == "pilot"
-    if not piloting:
+    if args.command == "run":
         if not (RESULTS / PILOT).exists():
             print("error: run the pilot first", file=sys.stderr)
             return 1
-        projected = json.loads((RESULTS / PILOT).read_text(encoding="utf-8"))["projected_usd"]
-        if projected >= BUDGET:
+        pilot = json.loads((RESULTS / PILOT).read_text(encoding="utf-8"))
+        if pilot["projected_usd"] >= BUDGET:
+            projected = pilot["projected_usd"]
             message = f"error: the pilot projects ${projected:.2f}, not under ${BUDGET:.2f}"
             print(message, file=sys.stderr)
             return 1
@@ -687,31 +725,21 @@ def main(argv: list[str] | None = None) -> int:
         "command": "uv run python bench/readability/paragraphs.py " + " ".join(words),
     }
     everything = cases(corpus, found)
-    chosen = [case for case in everything if not piloting or case.reference == args.source]
-    calls = 1 if piloting else CALLS
-    compared = people[:PILOTED] if piloting else people
-    records = checklist.collect(chosen, calls, provenance["commit"], RAW, PROMPT, parsed)
-    outside = [
-        record
-        for model in MODELS
-        for record in checklist.collect(
-            versions(asked(compared, model)),
-            calls,
-            provenance["commit"],
-            CACHE / "replies",
-            PROMPT,
-            parsed,
-            (model,),
-        )
-    ]
-    records += outside
-    failed = [record for record in records if not quiz.usable(record)]
-    if failed:
-        print(f"error: {len(failed)} calls failed, first: {failed[0]['error']}", file=sys.stderr)
-        print("run the command again to retry only those", file=sys.stderr)
-        return 1
     RESULTS.mkdir(exist_ok=True)
-    if piloting:
+    if args.command == "pilot":
+        chosen = [case for case in everything if case.reference == args.source]
+        compared = versions(people[:PILOTED])
+        records = checklist.collect(chosen, 1, provenance["commit"], RAW, PROMPT, parsed)
+        records += checklist.collect(
+            compared, 1, provenance["commit"], CACHE / "replies", PROMPT, parsed, (JUDGE,)
+        )
+        failed = [record for record in records if not quiz.usable(record)]
+        if failed:
+            print(
+                f"error: {len(failed)} calls failed, first: {failed[0]['error']}", file=sys.stderr
+            )
+            print("run the command again to retry only those", file=sys.stderr)
+            return 1
         result = {
             **provenance,
             "source": args.source,
@@ -720,16 +748,26 @@ def main(argv: list[str] | None = None) -> int:
         (RESULTS / PILOT).write_text(dump(result), encoding="utf-8")
         print(dump(result))
         return 0
+    means = {model: row["mean_call_usd"] for model, row in pilot["parts"]["articles"].items()}
+    try:
+        records = gather(everything, people, provenance["commit"], means)
+    except build.BuildError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
     result = {
         **provenance,
         "models": MODELS,
         "calls": CALLS,
-        "cost_usd": sum(record["cost_usd"] for record in records),
+        "cost_usd": spent(),
         "score": score(corpus, found, records, choices, people),
     }
     texts = {case.id: case.text for case in versions(people)}
     (RESULTS / "paragraphs-parareval.jsonl").write_text(
-        "".join(json.dumps(textless(record, texts[record["case"]])) + "\n" for record in outside),
+        "".join(
+            json.dumps(textless(record, texts[record["case"]])) + "\n"
+            for record in records
+            if record["case"] in texts
+        ),
         encoding="utf-8",
     )
     (RESULTS / "paragraphs.json").write_text(dump(result), encoding="utf-8")

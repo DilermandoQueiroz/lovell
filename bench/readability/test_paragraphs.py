@@ -188,14 +188,13 @@ def test_a_check_that_sees_every_damage_holds_whatever_people_chose(corpus, foun
     entry = result["readers"][JUDGE]
     assert result["held"] and entry["pairs"]["won"] == 40 and entry["singles"]["flagged"] == 0
     assert entry["owner"]["agreed"] == entry["owner"]["decided"] == 20
-    assert entry["readers"]["agreed"] == entry["readers"]["decided"] == 60
-    assert result["readers"][OTHER]["readers"]["pairs"] == paragraphs.COMPARED
+    assert result["parareval"]["agreed"] == result["parareval"]["decided"] == 60
     assert result["longer"]["pairs"]["won"] == 20
     reversed_choices = {number: "B" if side == "A" else "A" for number, side in choices.items()}
     assert paragraphs.score(corpus, found, records, reversed_choices, people)["held"]
     others = [paragraphs.Revisions(p.id, p.a, p.b, "B" if p.chosen == "A" else "A") for p in people]
     against = paragraphs.score(corpus, found, records, choices, others)
-    assert against["readers"][JUDGE]["readers"]["agreed"] == 0
+    assert against["parareval"]["agreed"] == 0
     assert against["readers"][JUDGE]["bars"] == {"pairs": True, "false_alarms": True}
     assert against["held"]
 
@@ -211,7 +210,7 @@ def test_a_silent_check_ties_every_pair_and_fails(corpus, found, people):
     result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"), people)
     entry = result["readers"][JUDGE]
     assert entry["pairs"]["won"] == 0 and entry["owner"]["ties"] == 20
-    assert entry["readers"]["ties"] == 60 and entry["readers"]["decided"] == 0
+    assert result["parareval"]["ties"] == 60 and result["parareval"]["decided"] == 0
     assert not entry["bars"]["pairs"] and not result["held"]
 
 
@@ -328,15 +327,50 @@ def test_what_is_kept_of_a_parareval_reply_holds_no_text():
     assert paragraphs.textless({**record, "answers": paragraphs.parsed("")}, TEXT)["faults"] is None
 
 
-def test_the_projection_covers_both_models_and_both_parts(people):
+def test_the_projection_covers_both_models_on_articles_and_the_judge_on_parareval(people):
     records = [
         {"case": case, "model": model, "cost_usd": cost, "answers": answers(TEXT)}
-        for case in ("warm-models/single/1", "parareval/A/1")
-        for model, cost in ((JUDGE, 0.001), (OTHER, 0.01))
+        for case, model, cost in (
+            ("warm-models/single/1", JUDGE, 0.001),
+            ("warm-models/single/1", OTHER, 0.01),
+            ("parareval/A/1", JUDGE, 0.001),
+        )
     ]
     found = paragraphs.projection(records, 140, people)
-    assert found["full_calls"] == 3 * (140 + 140 + 120 + 80)
-    assert found["projected_usd"] == pytest.approx(3 * (260 * 0.001 + 220 * 0.01))
+    assert found["full_calls"] == 3 * (140 + 140 + 120)
+    assert found["projected_usd"] == pytest.approx(3 * (260 * 0.001 + 140 * 0.01))
+
+
+@pytest.fixture
+def paid(tmp_path, monkeypatch):
+    asked = []
+
+    def ask(prompt, model):
+        asked.append(model)
+        reply = {**CLEAN, "conclusion": "Rain cuts the harvest."}
+        return {"reply": json.dumps(reply), "cost_usd": 0.01, "error": None}
+
+    monkeypatch.setattr(paragraphs, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(paragraphs, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(paragraphs.quiz, "ask", ask)
+    return asked
+
+
+def test_the_judge_reads_the_articles_first_and_the_other_model_last(paid, people):
+    alone = [paragraphs.checklist.Case("a", "single", n, f"{TEXT} {n}") for n in range(4)]
+    means = {JUDGE: 0.01, OTHER: 0.01}
+    records = paragraphs.gather(alone, people[:2], "c", means)
+    assert paid == [JUDGE] * (12 + 12) + [OTHER] * 12
+    assert len(records) == 36 and paragraphs.spent() == pytest.approx(0.36)
+    assert len(paragraphs.gather(alone, people[:2], "c", means)) == 36 and len(paid) == 36
+
+
+def test_the_run_stops_before_a_step_that_would_reach_the_budget(paid, people, monkeypatch):
+    monkeypatch.setattr(paragraphs, "BUDGET", 0.3)
+    alone = [paragraphs.checklist.Case("a", "single", n, f"{TEXT} {n}") for n in range(4)]
+    with pytest.raises(build.BuildError, match="stopped at"):
+        paragraphs.gather(alone, people[:2], "c", {JUDGE: 0.01, OTHER: 0.01})
+    assert paragraphs.spent() < 0.3 and paid == [JUDGE] * 24 + [OTHER] * 4
 
 
 def test_the_prompt_takes_a_paragraph_and_the_report_renders(corpus, found, people):

@@ -1,7 +1,7 @@
 # Questions about a good paragraph
 
 **Status:** preregistered on 2026-12-23 and amended twice the same day, before any model call; see
-[Changes](#changes). The pilot projected more than the $5 limit, so the full run has not started.
+[Changes](#changes). The pilot is done; the full run is pending.
 Issue #33, after [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Question
@@ -160,8 +160,8 @@ ties are left out of the agreement and reported beside it.
 
 ## Prediction
 
-Judged on `claude-haiku-5-5`, the weak reader; `claude-sonnet-5-5` answers the same calls as a
-comparison. Both must hold:
+Judged on `claude-haiku-5-5`, the weak reader; `claude-sonnet-5-5` answers the same calls on
+the articles as a comparison. Both must hold:
 
 1. **Pairs.** The questions favour the original in at least 30 of the 40 pairs (75%), and in at
    least 5 of the 10 of each damage.
@@ -191,7 +191,7 @@ Reported, not judged:
   text he chose. If a reader often prefers the damaged text, the damages are not what he minds,
   and bar 1 says little. Eight pairs cannot settle that.
 - **ParaReval.** Out of the 80 pairs, how often the questions favour one text, and how often that
-  is the one the annotator chose. Sonnet reads only the first 40, to stay in the budget.
+  is the one the annotator chose. Only Haiku reads them.
 - Each question alone, each damage, the originals of the pairs, and quotes that are not in the
   text.
 - Up to 10 flagged singles, drawn by seed, read by hand and labelled fair or not. Published
@@ -215,9 +215,11 @@ Reported, not judged:
 
 No model call happens before the owner's answers and this amendment are committed. Then a pilot
 runs one source, `warm-models`, and the first 5 pairs of ParaReval, one call per text and model.
-The full run is 1,560 calls: 3 per text, on 300 texts for Haiku and 220 for Sonnet. It goes ahead
-only if the pilot projects less than $5 for both models and all parts. The pilot's calls count as
-the first calls of the full run. The samples are not reduced after the pilot.
+The full run is 1,320 calls: 3 per text, 420 on the articles for each model and 480 on ParaReval
+for Haiku. It goes ahead only if the pilot projects less than $5 for both models and all parts,
+and its calls count as the first calls of the full run. Haiku reads the articles first, since only
+that decides the verdict, then ParaReval; Sonnet comes last. The runner stops before a step that
+would bring the spend, pilot included, to $5.
 
 After the pilot the questions, the scoring and the bars do not change. If more than 10% of its
 replies are unreadable, only the instructions on the reply format may be fixed; the change is
@@ -235,13 +237,16 @@ uv run python bench/readability/paragraphs.py run
 ## Pilot
 
 Commit `2f7c14e`, [`results/paragraphs-pilot.json`](results/paragraphs-pilot.json): 52 calls,
-$0.24, no unreadable reply. The full run is projected at $6.43, above the $5 limit, so it did not
-start. No answer was read or scored.
+$0.24, no unreadable reply. The full run was projected at $6.43, above the $5 limit:
 
 | Part | Haiku | Sonnet |
 |------|-------|--------|
 | Articles, 140 texts | $0.41 | $3.55 |
 | ParaReval, 160 texts for Haiku and 80 for Sonnet | $0.49 | $1.98 |
+
+Sonnet was then removed from ParaReval, for cost alone; see the third amendment. The same replies,
+without its 10 on ParaReval, now project $4.45, and `results/paragraphs-pilot.json` holds that
+projection. Those 10 calls count as spent.
 
 ## Changes
 
@@ -262,3 +267,8 @@ judged, so the bar above was never used. The reason is the reading of 20 of its 
 differing only in wording. The verdict rests on bars 1 and 2, which did not change, and it can no
 longer say that people confirm the questions. In pair 11 a comma replaces a removed citation
 number.
+
+**2026-12-23, third amendment, after the pilot and before the full run.** The pilot projected
+$6.43. Sonnet no longer reads ParaReval. That was a comparison that nothing is judged on, and the
+cut rests on cost alone: no answer of the pilot had been read or scored, only its costs and its
+count of unreadable replies. The bars and the calls that decide them did not change.
