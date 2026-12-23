@@ -1,7 +1,8 @@
 # Questions about a good paragraph
 
-**Status:** preregistered on 2026-12-23 and amended twice the same day, before any model call; see
-[Changes](#changes). The pilot is done; the full run is pending.
+**Status:** run on 2026-12-23; the questions are refuted, see [Result](#result). The plan was
+preregistered the same day and amended twice before any model call and once after the pilot, see
+[Changes](#changes).
 Issue #33, after [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Question
@@ -247,6 +248,64 @@ $0.24, no unreadable reply. The full run was projected at $6.43, above the $5 li
 Sonnet was then removed from ParaReval, for cost alone; see the third amendment. The same replies,
 without its 10 on ParaReval, now project $4.45, and `results/paragraphs-pilot.json` holds that
 projection. Those 10 calls count as spent.
+
+## Result
+
+Commit `8be0b35`, `uv run python bench/readability/paragraphs.py run`;
+[`results/paragraphs.md`](results/paragraphs.md). 1,320 calls, $2.85 with the pilot, one
+unreadable reply. **Both bars are missed, on both models: the questions are refuted** and are not
+adopted into lovell.
+
+| Bar | Needed | Haiku, judged | Sonnet |
+|-----|--------|---------------|--------|
+| Original favoured | 30 of 40 | 23 (57%) | 20 (50%) |
+| - `context` | 5 of 10 | 3 | 2 |
+| - `conclusion` | 5 of 10 | 3 | 2 |
+| - `shuffle` | 5 of 10 | 7 | 6 |
+| - `merge` | 5 of 10 | 10 | 10 |
+| Singles flagged | at most 6 of 60 | 41 (68%) | 24 (40%) |
+
+- **Missing context or conclusion goes unnoticed.** On the 20 removals Haiku favoured the
+  original in 6, the damaged text in 4 and neither in 10. The model names a promise and quotes a
+  conclusion in almost any paragraph, damaged or not: `conclusion` was raised on none of the 10
+  texts that had lost theirs.
+- **Text from another subject is always noticed**, 10 of 10 on both models.
+- **Good paragraphs are flagged as often as before.** Haiku flags 68% of the singles;
+  "the first sentence states the main point" flagged 64% in `CHECKLIST.md`. Most of it comes from
+  `promise`, at 57%.
+- "The longer text is better" wins 20 of the 40 pairs, as many as Sonnet.
+
+**Reported, not judged.** On ParaReval Haiku favours one text in 47 of 80 pairs and agrees with
+the annotator in 23 of those (49%), like a coin. Of the 8 texts the owner chose, Haiku favours 3
+and ties on 3, and Sonnet favours 2 and ties on 2. Haiku flags 29 of the 40 damaged texts, but
+also 20 of their 40 originals.
+
+### Labels by hand
+
+Ten singles flagged by Haiku, drawn by seed 0, read by the agent that ran the benchmark, a Claude
+model:
+
+| Label | Singles | Why |
+|-------|---------|-----|
+| Fair, 1 | `medical-agents` 31 | its last sentence starts a second analysis |
+| Borderline, 3 | `hidden-signals` 2 and 26, `medical-agents` 32 | the subject shifts without a clear link, or two subjects share the paragraph |
+| Unfair, 6 | `hidden-signals` 48 and 54, `byte-models` 15, `hallucination-incentives` 2 and 16, `medical-agents` 26 | see below |
+
+Of the six unfair flags, two are methods paragraphs without a conclusion, and they do not need
+one. In the other four Haiku takes the first sentence as a narrow promise and answers that it was
+not delivered, although the paragraph develops it.
+
+### What follows
+
+The guides' definitions do not work as pass or fail questions to a model about one paragraph. A
+single paragraph often leaves its context or its conclusion to its neighbours, so their absence
+is not a fault that can be read from it alone.
+
+One signal is left, found after the fact, so it is a lead and not a result: `promise` and
+`connection` raised together. On Sonnet that marks all 10 merges and 5 of the 60 singles (8%); on
+Haiku all 10 merges and 21 singles (35%). As with "one idea" in `CHECKLIST.md`, what a model sees
+is a change of subject, and only the stronger model does so with few false alarms. Using it would
+need its own preregistration, on new texts.
 
 ## Changes
 
