@@ -1,0 +1,6 @@
+title = "Evaluating large language models for accuracy incentivizes hallucinations"
+authors = ["Adam Tauman Kalai", "Ofir Nachum", "Santosh S. Vempala", "Edwin Zhang"]
+url = "https://doi.org/10.1038/s41586-026-10549-w"
+license = "CC-BY-4.0"
+retrieved = "2026-12-22"
+sha256 = "893903ea0c839151cb27eae8814e1f1eb8e5d8fd20e1353fc9e6488cb9396174"
