@@ -151,6 +151,14 @@ def check_citations(root: Path, paper: Path, claims: dict[str, Claim]) -> list[F
     return findings
 
 
+def has_claims(root: Path) -> bool:
+    try:
+        claims = read_claims(root)
+    except (OSError, ValueError):
+        return (root / MANIFEST).exists()
+    return bool(claims or check_citations(root, root / "paper", claims))
+
+
 def run(diff: Diff, config: Config) -> list[Finding]:
     paper = diff.root / "paper"
     if not config.claims or not paper.is_dir():

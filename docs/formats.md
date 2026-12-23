@@ -156,8 +156,18 @@ style, as above. A source written in flow style (`[{resource: …}]`) is not see
 ## Gates
 
 All three are off by default and enabled in `lovell.toml` with `prereg = true`,
-`claims = true` and `citations = true`. A repository without `experiments/` or `paper/`
-passes them.
+`claims = true` and `citations = true`.
+
+A gate that is on and finds nothing to check says so, for these three and for `figures`,
+`terms` and `knowledge` below: `unmeasured`
+
+- It fails when its folder is missing or holds no files: `experiments/` for `prereg`,
+  `knowledge/` for `knowledge`, `paper/` for the others. Git does not keep empty folders, so
+  an empty one is missing in the next clone. `claims` alone does not fail when there are
+  `experiments/` and no `paper/`: the experiments come first.
+- When the folder has files but nothing to check yet, as after `lovell init --research`, the
+  check passes and its `ok` line names the gate and the path it read.
+- A change that turns such a gate off in `lovell.toml` passes, since the gate checked nothing.
 
 `prereg`, the prediction comes first:
 
@@ -186,15 +196,14 @@ passes them.
 - Every cited entry has a non-empty `doi` or `eprint`.
 
 `figures`, every figure traces to its script and runs, enabled with `figures = true`; a
-repository without `paper/figures/` passes:
+paper without `paper/figures/` passes with a note:
 
 - Every figure has a sidecar, and every sidecar has a figure.
 - Every sidecar is valid JSON with exactly `script` and `runs`.
 - `script` exists in the working tree.
 - `runs` is not empty, and every run has a record with `clean` true and `exit_code` 0.
 
-`terms`, the paper keeps one name per idea, enabled with `terms = true`; a repository
-without `paper/` passes. Measured by part A of
+`terms`, the paper keeps one name per idea, enabled with `terms = true`. Measured by part A of
 [`bench/readability/PLAN.md`](../bench/readability/PLAN.md), results in
 [`bench/readability/results/`](../bench/readability/results/a.md). It reads
 `paper/terms.toml`, which may be absent:
@@ -210,7 +219,7 @@ avoid = ["tie group", "tied cluster"]
   comments, `\verb` and `verbatim` or `lstlisting` environments. One finding per name and file.
 
 `knowledge`, every note is findable and traces to what it cites, enabled with
-`knowledge = true`; a repository without `knowledge/` passes: `unmeasured`
+`knowledge = true`: `unmeasured`
 
 - Every `.md` under `knowledge/`, except `index.md`, `log.md` and paths starting with `.`,
   starts with frontmatter that has a non-empty `type`.

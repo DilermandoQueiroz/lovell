@@ -6,6 +6,7 @@ from lovell.gates import (
     claims,
     comments,
     figures,
+    idle,
     knowledge,
     prereg,
     scope,
@@ -25,5 +26,6 @@ GATES = (
     figures.run,
     terms.run,
     knowledge.run,
+    idle.run,
     block.run,
 )
