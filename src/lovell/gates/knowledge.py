@@ -139,16 +139,24 @@ def check_logs(diff: Diff) -> list[Finding]:
     return findings
 
 
-def run(diff: Diff, config: Config) -> list[Finding]:
-    directory = diff.root / KNOWLEDGE
-    if not config.knowledge or not directory.is_dir():
-        return []
-    notes = sorted(
+def read_notes(root: Path) -> list[Path]:
+    directory = root / KNOWLEDGE
+    return sorted(
         path
         for path in directory.rglob("*.md")
         if path.is_file()
         and path.name not in RESERVED
         and not any(part.startswith(".") for part in path.relative_to(directory).parts)
     )
+
+
+def has_notes(root: Path) -> bool:
+    return bool(read_notes(root))
+
+
+def run(diff: Diff, config: Config) -> list[Finding]:
+    if not config.knowledge or not (diff.root / KNOWLEDGE).is_dir():
+        return []
+    notes = read_notes(diff.root)
     findings = [finding for note in notes for finding in check_note(diff.root, note)]
     return findings + check_logs(diff)

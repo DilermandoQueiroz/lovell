@@ -63,6 +63,15 @@ def read_terms(paper: Path) -> dict:
     return data
 
 
+def has_terms(root: Path) -> bool:
+    paper = root / "paper"
+    try:
+        data = read_terms(paper)
+    except ValueError:
+        return True
+    return bool(data.get("term")) and any(paper.rglob("*.tex"))
+
+
 def run(diff: Diff, config: Config) -> list[Finding]:
     paper = diff.root / "paper"
     if not config.terms or not paper.is_dir():

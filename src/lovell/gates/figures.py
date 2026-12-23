@@ -78,6 +78,14 @@ def check_sources(root: Path, path: Path) -> list[Finding]:
     return findings
 
 
+def has_figures(root: Path) -> bool:
+    return any(
+        path.suffix.lower() in SUFFIXES or path.name.endswith(SIDECAR)
+        for path in (root / FIGURES).rglob("*")
+        if path.is_file()
+    )
+
+
 def run(diff: Diff, config: Config) -> list[Finding]:
     directory = diff.root / FIGURES
     if not config.figures or not directory.is_dir():

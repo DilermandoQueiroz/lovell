@@ -59,7 +59,10 @@ uvx lovell check
 
 It compares the working tree with the merge base, prints one line per failure as
 `path:line gate: cause → fix`, or `lovell check: ok`, and exits 0 on success, 1 on a failed
-gate and 2 on a configuration or git error. `--json` prints the same result for machines,
+gate and 2 on a configuration or git error. A research gate that is on and finds nothing to
+check never passes in silence: it fails when its folder is missing or holds no files, and is
+named on the `ok` line, with the path it read, when the folder has nothing to check yet
+(`unmeasured`). `--json` prints the same result for machines, those gates under `notes`,
 with an `error` field on exit 2. `--base REF` compares against another ref; in CI, pass the
 pull request's target branch, and run the version the base pins, as the workflow `init` writes
 does:

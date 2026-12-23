@@ -9,10 +9,30 @@ from contextlib import contextmanager
 from pathlib import Path, PurePosixPath
 
 from lovell import config, diff, report
-from lovell.gates import GATES, budget, checks, citations, claims, figures, knowledge, prereg, terms
+from lovell.gates import (
+    GATES,
+    budget,
+    checks,
+    citations,
+    claims,
+    figures,
+    idle,
+    knowledge,
+    prereg,
+    terms,
+)
 from lovell.gates.scope import excluded
 
-SKIPPED = (checks.run, prereg.run, claims.run, citations.run, figures.run, terms.run, knowledge.run)
+SKIPPED = (
+    checks.run,
+    prereg.run,
+    claims.run,
+    citations.run,
+    figures.run,
+    terms.run,
+    knowledge.run,
+    idle.run,
+)
 CALIBRATED = tuple(gate for gate in GATES if gate not in SKIPPED)
 PERCENTILE = 0.9
 

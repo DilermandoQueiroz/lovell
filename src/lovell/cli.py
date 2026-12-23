@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from lovell import config, diff, report
-from lovell.gates import GATES
+from lovell.gates import GATES, idle
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -44,7 +44,11 @@ def check(args: argparse.Namespace) -> int:
             print(f"lovell: {error}", file=sys.stderr)
         return 2
     findings = [finding for run in GATES for finding in run(changes, settings)]
-    print(report.as_json(findings) if args.json else report.as_text(findings))
+    notes = [] if findings else idle.notes(changes, settings)
+    if args.json:
+        print(report.as_json(findings, notes))
+    else:
+        print(report.as_text(findings, notes=notes))
     return 1 if findings else 0
 
 

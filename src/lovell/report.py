@@ -1,4 +1,5 @@
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 
 SCHEMA_VERSION = 1
@@ -22,9 +23,19 @@ def location(finding: Finding) -> str:
     return f"{finding.path}:{finding.line} "
 
 
-def as_text(findings: list[Finding], command: str = "check") -> str:
-    if not findings:
+def ok_text(command: str, notes: Sequence[Finding]) -> str:
+    if not notes:
         return f"lovell {command}: ok"
+    idle = ", ".join(f"{note.gate} ({note.path})" for note in notes)
+    return (
+        f"lovell {command}: ok, but nothing to check for {idle}"
+        " → if yours are elsewhere, move them there or set the gate to false"
+    )
+
+
+def as_text(findings: list[Finding], command: str = "check", notes: Sequence[Finding] = ()) -> str:
+    if not findings:
+        return ok_text(command, notes)
     lines = []
     for finding in findings:
         lines.append(f"{location(finding)}{finding.gate}: {finding.cause} → {finding.fix}")
@@ -32,12 +43,13 @@ def as_text(findings: list[Finding], command: str = "check") -> str:
     return "\n".join(lines)
 
 
-def as_json(findings: list[Finding]) -> str:
+def as_json(findings: list[Finding], notes: Sequence[Finding] = ()) -> str:
     return json.dumps(
         {
             "version": SCHEMA_VERSION,
             "ok": not findings,
             "findings": [asdict(finding) for finding in findings],
+            "notes": [asdict(note) for note in notes],
         }
     )
 
