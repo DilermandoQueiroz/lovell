@@ -16,3 +16,35 @@ agents are welcome on the same terms as those written by people.
 The principles are in [`PRINCIPLES.md`](PRINCIPLES.md) and the design in
 [`docs/design.md`](docs/design.md). By contributing you agree that your work is licensed
 under the [Apache License 2.0](LICENSE).
+
+## Review with Codex
+
+`uvx lovell review` sends your change to Codex. Codex can open files beyond the diff, and
+what it opens goes to OpenAI. `-s read-only` stops it from writing, not from reading files
+outside the repository. So `LOVELL_CODEX_PROFILE` must name a Codex profile that confines it
+on your machine; while it is unset, the review stops before Codex starts.
+
+This profile, in `~/.codex/lovell.config.toml`, lets Codex read the checkout and the system
+files its commands need:
+
+```toml
+[permissions.lovell.filesystem]
+":minimal" = "read"
+
+[permissions.lovell.filesystem.":workspace_roots"]
+"." = "read"
+```
+
+```
+export LOVELL_CODEX_PROFILE=lovell
+```
+
+- The file and the `permissions` table must have the same name.
+- If Codex is installed outside the system folders, add its folder to the first table, as
+  `"/path/to/codex" = "read"`. Without it, Codex cannot run commands.
+- Leave `sandbox_mode` out of your Codex configuration: Codex documents that it replaces the
+  profile.
+- The profile confines the commands Codex runs, not its MCP servers or connectors. Turn off
+  those a review must not reach.
+- Codex can still read ignored files inside the checkout. Keep secrets and private data out
+  of it.
