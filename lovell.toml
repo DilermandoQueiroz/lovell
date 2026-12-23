@@ -1,4 +1,4 @@
 check = "uv run pytest -q && uv run ruff check && uv run ruff format --check"
 comments = true
 knowledge = true
-reviewer = "codex exec --effort high ${LOVELL_CODEX_FLAGS:?set how Codex is confined here, see CONTRIBUTING.md}"
+reviewer = 'codex exec --effort high -p "${LOVELL_CODEX_PROFILE:?name the Codex profile that confines it, see CONTRIBUTING.md}" -c default_permissions="$LOVELL_CODEX_PROFILE"'

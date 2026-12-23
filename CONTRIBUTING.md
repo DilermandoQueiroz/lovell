@@ -21,11 +21,11 @@ under the [Apache License 2.0](LICENSE).
 
 `uvx lovell review` sends your change to Codex. Codex can open files beyond the diff, and
 what it opens goes to OpenAI. `-s read-only` stops it from writing, not from reading files
-outside the repository. So `LOVELL_CODEX_FLAGS` must say how Codex is confined on your
-machine; while it is unset, the review stops before Codex starts.
+outside the repository. So `LOVELL_CODEX_PROFILE` must name a Codex profile that confines it
+on your machine; while it is unset, the review stops before Codex starts.
 
-One way is a Codex profile that can read only the checkout, in
-`~/.codex/lovell.config.toml`:
+This profile, in `~/.codex/lovell.config.toml`, lets Codex read the checkout and the system
+files its commands need:
 
 ```toml
 [permissions.lovell.filesystem]
@@ -36,10 +36,13 @@ One way is a Codex profile that can read only the checkout, in
 ```
 
 ```
-export LOVELL_CODEX_FLAGS='-p lovell -c default_permissions="lovell"'
+export LOVELL_CODEX_PROFILE=lovell
 ```
 
-Keep both flags: `-p` loads the profile and `-c` applies it. If Codex is installed outside the
-system folders, its commands cannot start until the first table also lists its folder, as
-`"/path/to/codex" = "read"`. Codex can still read ignored files inside the checkout, so keep
-secrets and private data out of it.
+- The file and the `permissions` table must have the same name.
+- If Codex is installed outside the system folders, add its folder to the first table, as
+  `"/path/to/codex" = "read"`. Without it, Codex cannot run commands.
+- Leave `sandbox_mode` out of your Codex configuration: Codex documents that it replaces the
+  profile.
+- Codex can still read ignored files inside the checkout. Keep secrets and private data out
+  of it.
