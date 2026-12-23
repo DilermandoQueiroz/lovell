@@ -1,7 +1,7 @@
 # Questions about a good paragraph
 
 **Status:** preregistered on 2026-12-23 and amended twice the same day, before any model call; see
-[Changes](#changes). The pilot and the run are pending.
+[Changes](#changes). The pilot projected more than the $5 limit, so the full run has not started.
 Issue #33, after [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Question
@@ -231,6 +231,17 @@ uv run python bench/readability/paragraphs.py fetch
 uv run python bench/readability/paragraphs.py pilot --source warm-models
 uv run python bench/readability/paragraphs.py run
 ```
+
+## Pilot
+
+Commit `2f7c14e`, [`results/paragraphs-pilot.json`](results/paragraphs-pilot.json): 52 calls,
+$0.24, no unreadable reply. The full run is projected at $6.43, above the $5 limit, so it did not
+start. No answer was read or scored.
+
+| Part | Haiku | Sonnet |
+|------|-------|--------|
+| Articles, 140 texts | $0.41 | $3.55 |
+| ParaReval, 160 texts for Haiku and 80 for Sonnet | $0.49 | $1.98 |
 
 ## Changes
 
