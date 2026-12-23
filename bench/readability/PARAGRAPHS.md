@@ -1,14 +1,15 @@
 # Questions about a good paragraph
 
-**Status:** preregistered on 2026-12-23 and amended the same day, before any model call; see
-[Changes](#changes). The pilot and the run wait for a decision on the limit of bar 3 described
-under [Published ratings](#published-ratings).
+**Status:** preregistered on 2026-12-23 and amended twice the same day, before any model call; see
+[Changes](#changes). The pilot and the run are pending.
 Issue #33, after [`CHECKLIST.md`](CHECKLIST.md).
 
 ## Question
 
-Can three questions about one paragraph tell a good paragraph from a damaged one, and do they
-agree with a person?
+Can three questions about one paragraph tell a good paragraph from a damaged one?
+
+Whether they agree with a person is reported and not judged, because no ratings we have can
+settle it.
 
 `CHECKLIST.md` asked whether the first sentence states the main point. It flagged 64% of the
 paragraphs of well written papers, because the guides do not define a good paragraph that way:
@@ -100,11 +101,11 @@ conversion removed two superscript citations from it, after "HAPI-FHIR instance"
 
 - 5 have a link in round brackets, all printed that way.
 - Citations and figure references were removed without leaving empty brackets or stray
-  punctuation. In pair 11 the printed sentence reads "encoded as²³ as the discrete units", and
-  without its citation number the double "as" looks like a typo of ours.
+  punctuation. In pair 11 the printed sentence reads "encoded as²³ as the discrete units".
+  Without its citation number the double "as" looked like a typo, so a comma now stands there.
 - One single, in `medical-privacy`, shows a superscript as "10^−4".
 
-The texts are not changed.
+The other texts are as converted.
 
 ## Published ratings
 
@@ -134,9 +135,12 @@ committed.
 in the same order and differ in wording. In 3 (ids 3260, 3660 and 4520) a point is dropped or
 the opening is different. If the rest are alike, about 12 of the 80 pairs differ in what the
 questions ask about. A check that reacts only to structure would then tie on most pairs and end
-inconclusive, and one that decides 30 or more is reacting mostly to wording. So a pass would say
-that the questions agree with readers about which text is better, not that they do so because of
-structure, and a miss would not say that the definitions are wrong.
+undecided, and one that decides many is reacting mostly to wording. High agreement would not show
+that the questions are right about structure, and low agreement would not show that they are
+wrong. So ParaReval is reported and never judged.
+
+**How to read it.** Between two people who both chose a side, 29 of 34 pairs agree (85%), and 14
+of 18 (78%) among pairs that pass our filters. A coin gives 50%.
 
 ## Scoring
 
@@ -152,19 +156,16 @@ Each text gets 3 calls per model.
 
 On the 40 pairs a tie is never a win: one text has a planted damage, and a check that says nothing
 about it did not help. On the published ratings nothing was planted and silence can be right, so
-ties are left out of the agreement, are reported beside it, and leave the bar inconclusive when
-there are too many.
+ties are left out of the agreement and reported beside it.
 
 ## Prediction
 
 Judged on `claude-haiku-5-5`, the weak reader; `claude-sonnet-5-5` answers the same calls as a
-comparison. All three must hold:
+comparison. Both must hold:
 
 1. **Pairs.** The questions favour the original in at least 30 of the 40 pairs (75%), and in at
    least 5 of the 10 of each damage.
 2. **False alarms.** At most 6 of the 60 singles are flagged (10%).
-3. **Readers.** On the 80 pairs of ParaReval, the questions favour one text in at least 30, and
-   in at least two thirds of those it is the one the annotator chose.
 
 Why these numbers:
 
@@ -174,18 +175,11 @@ Why these numbers:
   others. A check that is right 80% of the time on every damage fails it with probability 0.03.
 - **6 of 60.** The bar of `CHECKLIST.md`. A check with a true rate of 5% passes with probability
   0.97, one with 20% with 0.03.
-- **Two thirds of 30 or more.** With any number of decided pairs from 30 to 80, a coin passes
-  with probability below 0.05. Two people who both chose a side agreed in 29 of 34 pairs (85%),
-  but in 14 of 18 (78%) among pairs that pass our filters, so 78% is about the most to expect.
-  Two thirds is near the middle between a coin and a second person. A check that agrees as often
-  as a second person passes with 30 decided pairs with probability 0.95. The 78% comes from 18
-  pairs and could be anywhere from about 52% to 94%.
-- **80 pairs.** Every paragraph that passes the filters, so there is no larger sample to draw.
 
 ## Refuted if
 
-Any of the three bars is missed. If the questions favour a text in fewer than 30 of the 80
-published pairs, bar 3 is inconclusive, and the questions still do not pass.
+Either bar is missed. If both hold, the result is "not refuted, not confirmed by people", and the
+questions are not adopted into lovell.
 
 Reported, not judged:
 
@@ -196,7 +190,8 @@ Reported, not judged:
 - **The owner.** How often he chose the original, 5 of 8, and how often the questions favour the
   text he chose. If a reader often prefers the damaged text, the damages are not what he minds,
   and bar 1 says little. Eight pairs cannot settle that.
-- **Sonnet on ParaReval**, on the first 40 of the 80 pairs, to stay in the budget.
+- **ParaReval.** Out of the 80 pairs, how often the questions favour one text, and how often that
+  is the one the annotator chose. Sonnet reads only the first 40, to stay in the budget.
 - Each question alone, each damage, the originals of the pairs, and quotes that are not in the
   text.
 - Up to 10 flagged singles, drawn by seed, read by hand and labelled fair or not. Published
@@ -250,3 +245,9 @@ inconclusive and the questions could not pass.
   of these pairs. Ties no longer count as disagreement, because nothing was planted in these
   pairs. Both changes make the bar easier to pass than the old one.
 - Bars 1 and 2, the questions, the prompt, the pairs and the singles did not change.
+
+**2026-12-23, second amendment, before any model call.** ParaReval is reported and no longer
+judged, so the bar above was never used. The reason is the reading of 20 of its pairs, 17 of them
+differing only in wording. The verdict rests on bars 1 and 2, which did not change, and it can no
+longer say that people confirm the questions. In pair 11 a comma replaces a removed citation
+number.

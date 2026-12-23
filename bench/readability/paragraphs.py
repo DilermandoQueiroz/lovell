@@ -42,8 +42,6 @@ LISTED = 10
 PAIRS_WON = Fraction(3, 4)
 DAMAGE_WON = Fraction(1, 2)
 FALSE_ALARMS = Fraction(1, 10)
-AGREEMENT = Fraction(2, 3)
-DECIDED = 30
 COMPARED = 40
 PILOTED = 5
 ASKED = "Rewriting_medium"
@@ -267,14 +265,6 @@ def agreement(chosen: dict[int, str], leanings: dict[int, str]) -> dict:
     }
 
 
-def enough(row: dict) -> bool:
-    return row["decided"] >= DECIDED
-
-
-def confirmed(row: dict) -> bool:
-    return enough(row) and row["agreed"] >= AGREEMENT * row["decided"]
-
-
 def usable(row: dict) -> bool:
     texts = [row[f"model_{side}_paragraph"].strip() for side in SIDES]
     answers = row["eval_annotation"]
@@ -455,7 +445,6 @@ def score(
         bars = {
             "pairs": ordered(total),
             "false_alarms": alarms["flagged"] <= FALSE_ALARMS * alarms["texts"],
-            "readers": confirmed(outside),
         }
         scored[model] = {
             "pairs": total,
@@ -513,8 +502,8 @@ def verdict(held: bool) -> str:
     return "held" if held else "missed"
 
 
-def confirmation(row: dict) -> str:
-    return verdict(confirmed(row)) if enough(row) else "inconclusive"
+def outcome(held: bool) -> str:
+    return "not refuted, not confirmed by people" if held else "refuted"
 
 
 def report(result: dict) -> str:
@@ -525,7 +514,8 @@ def report(result: dict) -> str:
         f"Commit `{result['commit']}`, command `{result['command']}`, "
         f"{result['calls']} calls per text and model, ${result['cost_usd']:.2f} spent.",
         "",
-        f"Judged on `{JUDGE}`: **{'held' if scores['held'] else 'refuted'}**.",
+        f"Judged on `{JUDGE}`: **{outcome(scores['held'])}**. "
+        "ParaReval and the owner's answers are reported, not judged.",
         "",
         "| Reader | Pairs won | False alarms | Agreement with ParaReval | Its ties |",
         "|---|---|---|---|---|",
@@ -537,7 +527,7 @@ def report(result: dict) -> str:
         lines.append(
             f"| {model} | {share(total['won'], total['pairs'])}, {verdict(bars['pairs'])} "
             f"| {share(alone['flagged'], alone['texts'])}, {verdict(bars['false_alarms'])} "
-            f"| {share(people['agreed'], people['decided'])}, {confirmation(people)} "
+            f"| {share(people['agreed'], people['decided'])} "
             f"| {share(people['ties'], people['pairs'])} |"
         )
     length = scores["longer"]
@@ -549,7 +539,7 @@ def report(result: dict) -> str:
         "",
         f"The owner chose a side in {len(owner['preferred'])} pairs, the original in "
         f"{owner['with_original']} of them, answered “either” in {owner['either']} and left "
-        f"{owner['unanswered']} unanswered. Not judged.",
+        f"{owner['unanswered']} unanswered.",
         "",
         "| Reader | Favours the text the owner chose | Ties |",
         "|---|---|---|",

@@ -2,7 +2,6 @@ import hashlib
 import json
 import tomllib
 from fractions import Fraction
-from math import ceil, comb
 
 import build
 import paragraphs
@@ -173,7 +172,7 @@ def test_a_text_with_one_readable_call_is_undecided_and_counts_as_flagged():
     assert set(shares.values()) == {Fraction(0)} and not paragraphs.flagged(shares)
 
 
-def test_a_check_that_sees_every_damage_and_agrees_with_people_holds(corpus, found, people):
+def test_a_check_that_sees_every_damage_holds_whatever_people_chose(corpus, found, people):
     choices = {
         rated.number: "A" if rated.a == "original" else "B" for rated in paragraphs.draw(found)
     }
@@ -196,12 +195,15 @@ def test_a_check_that_sees_every_damage_and_agrees_with_people_holds(corpus, fou
     assert paragraphs.score(corpus, found, records, reversed_choices, people)["held"]
     others = [paragraphs.Revisions(p.id, p.a, p.b, "B" if p.chosen == "A" else "A") for p in people]
     against = paragraphs.score(corpus, found, records, choices, others)
-    assert against["readers"][JUDGE]["bars"] == {
-        "pairs": True,
-        "false_alarms": True,
-        "readers": False,
-    }
-    assert not against["held"]
+    assert against["readers"][JUDGE]["readers"]["agreed"] == 0
+    assert against["readers"][JUDGE]["bars"] == {"pairs": True, "false_alarms": True}
+    assert against["held"]
+
+
+def test_ties_are_counted_apart_from_agreement():
+    chosen = dict.fromkeys(range(4), "A")
+    row = paragraphs.agreement(chosen, {0: "A", 1: "B", 2: "tie", 3: "A"})
+    assert row == {"agreed": 2, "decided": 3, "ties": 1, "pairs": 4}
 
 
 def test_a_silent_check_ties_every_pair_and_fails(corpus, found, people):
@@ -210,7 +212,7 @@ def test_a_silent_check_ties_every_pair_and_fails(corpus, found, people):
     entry = result["readers"][JUDGE]
     assert entry["pairs"]["won"] == 0 and entry["owner"]["ties"] == 20
     assert entry["readers"]["ties"] == 60 and entry["readers"]["decided"] == 0
-    assert not entry["bars"]["pairs"] and not entry["bars"]["readers"]
+    assert not entry["bars"]["pairs"] and not result["held"]
 
 
 def test_a_check_that_flags_good_paragraphs_fails(corpus, found, people):
@@ -218,30 +220,6 @@ def test_a_check_that_flags_good_paragraphs_fails(corpus, found, people):
     result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"), people)
     assert not result["readers"][JUDGE]["bars"]["false_alarms"]
     assert 0 < len(result["to_label"]) <= paragraphs.LISTED
-
-
-@pytest.mark.parametrize(
-    ("agreed", "against", "ties", "verdict"),
-    [
-        (20, 10, 50, "held"),
-        (19, 11, 50, "missed"),
-        (54, 26, 0, "held"),
-        (53, 27, 0, "missed"),
-        (29, 0, 51, "inconclusive"),
-    ],
-)
-def test_people_need_two_thirds_of_thirty_decided_pairs(agreed, against, ties, verdict):
-    sides = ["A"] * agreed + ["B"] * against + ["tie"] * ties
-    row = paragraphs.agreement(dict.fromkeys(range(len(sides)), "A"), dict(enumerate(sides)))
-    assert row["decided"] == agreed + against and row["ties"] == ties
-    assert paragraphs.confirmation(row) == verdict
-    assert paragraphs.confirmed(row) == (verdict == "held")
-
-
-def test_a_coin_passes_the_people_bar_less_than_once_in_twenty():
-    for decided in range(paragraphs.DECIDED, 81):
-        needed = ceil(paragraphs.AGREEMENT * decided)
-        assert sum(comb(decided, k) for k in range(needed, decided + 1)) / 2**decided < 0.05
 
 
 def test_the_owner_answered_nine_pairs_and_chose_the_original_in_five_of_eight(found):
@@ -369,4 +347,5 @@ def test_the_prompt_takes_a_paragraph_and_the_report_renders(corpus, found, peop
     result = {"commit": "c", "command": "x", "calls": 3, "cost_usd": 1.0, "score": scores}
     text = paragraphs.report(json.loads(json.dumps(result)))
     assert "40/40 (100%), held" in text and "| the longer text | 20/40 (50%)" in text
-    assert "inconclusive" in text and "11 unanswered" in text
+    assert "**not refuted, not confirmed by people**" in text and "11 unanswered" in text
+    assert "**refuted**" in paragraphs.report({**result, "score": {**scores, "held": False}})
