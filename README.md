@@ -112,7 +112,10 @@ In a repository with its own conventions, `init` diagnoses and never overwrites.
 `check` from the CI `run:` steps, `package.json`, a `Makefile` or `justfile` `test` target,
 `tox.ini` or pytest; warns when `CLAUDE.md` does not import `AGENTS.md`; lists other agent
 instruction files (`.cursorrules`, `.cursor/rules/`, `GEMINI.md`, ...); and writes
-`.github/workflows/lovell.yml` only when no workflow mentions lovell.
+`.github/workflows/lovell.yml` only when no workflow mentions lovell. With `--research` it looks
+for folders that already hold experiments, a paper, a `.bib` or figures under other names,
+prints the key to set for each, and scaffolds only what has no counterpart. It never sets the
+key for you: set it and run `init --research` again, which also writes the paths into the block.
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
