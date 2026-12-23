@@ -151,11 +151,17 @@ def answered(
 
 
 def collect(
-    found: list[Case], calls: int, commit: str, raw: Path, template: str = PROMPT, parse=parsed
+    found: list[Case],
+    calls: int,
+    commit: str,
+    raw: Path,
+    template: str = PROMPT,
+    parse=parsed,
+    models: tuple[str, ...] = MODELS,
 ) -> list[dict]:
     known = stored(raw)
     work = [
-        (case, model, call) for case in asked(found) for model in MODELS for call in range(calls)
+        (case, model, call) for case in asked(found) for model in models for call in range(calls)
     ]
     with ThreadPoolExecutor(WORKERS) as pool:
         return list(pool.map(lambda job: answered(*job, known, commit, raw, template, parse), work))

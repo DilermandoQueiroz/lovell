@@ -2,6 +2,7 @@ import hashlib
 import json
 import tomllib
 from fractions import Fraction
+from math import ceil, comb
 
 import build
 import paragraphs
@@ -21,18 +22,28 @@ def found(corpus):
     return paragraphs.pairs(corpus)
 
 
+@pytest.fixture(scope="module")
+def people():
+    text = "Rain keeps the bees at home. Visits fell by half in plot {}. Rain cuts the harvest."
+    return [
+        paragraphs.Revisions(i, text.format(i), text.format(f"{i} too"), "AB"[i % 2])
+        for i in range(60)
+    ]
+
+
 def answers(text, **changes):
     return {**CLEAN, "conclusion": build.sentences(text)[-1], **changes}
 
 
-def replies(corpus, found, bad):
+def replies(corpus, found, bad, people=()):
+    everything = [*paragraphs.cases(corpus, found), *paragraphs.versions(list(people))]
     return [
         {
             "case": case.id,
             "model": model,
             "answers": answers(case.text, **({"conclusion": ""} if bad(case) else {})),
         }
-        for case in paragraphs.cases(corpus, found)
+        for case in everything
         for model in paragraphs.MODELS
         for _ in range(paragraphs.CALLS)
     ]
@@ -162,49 +173,83 @@ def test_a_text_with_one_readable_call_is_undecided_and_counts_as_flagged():
     assert set(shares.values()) == {Fraction(0)} and not paragraphs.flagged(shares)
 
 
-def test_a_check_that_sees_every_damage_and_agrees_with_the_owner_holds(corpus, found):
+def test_a_check_that_sees_every_damage_and_agrees_with_people_holds(corpus, found, people):
     choices = {
         rated.number: "A" if rated.a == "original" else "B" for rated in paragraphs.draw(found)
     }
-    records = replies(corpus, found, lambda case: case.kind == "damaged")
-    result = paragraphs.score(corpus, found, records, choices)
+    chosen = {pair.id: pair.chosen for pair in people}
+
+    def bad(case):
+        return case.kind == "damaged" or (
+            case.reference == "parareval" and case.kind != chosen[case.index]
+        )
+
+    records = replies(corpus, found, bad, people)
+    result = paragraphs.score(corpus, found, records, choices, people)
     entry = result["readers"][JUDGE]
     assert result["held"] and entry["pairs"]["won"] == 40 and entry["singles"]["flagged"] == 0
     assert entry["owner"]["agreed"] == entry["owner"]["decided"] == 20
+    assert entry["readers"]["agreed"] == entry["readers"]["decided"] == 60
+    assert result["readers"][OTHER]["readers"]["pairs"] == paragraphs.COMPARED
     assert result["longer"]["pairs"]["won"] == 20
     reversed_choices = {number: "B" if side == "A" else "A" for number, side in choices.items()}
-    against = paragraphs.score(corpus, found, records, reversed_choices)
+    assert paragraphs.score(corpus, found, records, reversed_choices, people)["held"]
+    others = [paragraphs.Revisions(p.id, p.a, p.b, "B" if p.chosen == "A" else "A") for p in people]
+    against = paragraphs.score(corpus, found, records, choices, others)
     assert against["readers"][JUDGE]["bars"] == {
         "pairs": True,
         "false_alarms": True,
-        "owner": False,
+        "readers": False,
     }
     assert not against["held"]
 
 
-def test_a_silent_check_ties_every_pair_and_fails(corpus, found):
-    records = replies(corpus, found, lambda case: False)
-    result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"))
+def test_a_silent_check_ties_every_pair_and_fails(corpus, found, people):
+    records = replies(corpus, found, lambda case: False, people)
+    result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"), people)
     entry = result["readers"][JUDGE]
     assert entry["pairs"]["won"] == 0 and entry["owner"]["ties"] == 20
-    assert not entry["bars"]["pairs"] and not entry["bars"]["owner"]
+    assert entry["readers"]["ties"] == 60 and entry["readers"]["decided"] == 0
+    assert not entry["bars"]["pairs"] and not entry["bars"]["readers"]
 
 
-def test_a_check_that_flags_good_paragraphs_fails(corpus, found):
-    records = replies(corpus, found, lambda case: case.kind == "single" and case.index % 2)
-    result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"))
+def test_a_check_that_flags_good_paragraphs_fails(corpus, found, people):
+    records = replies(corpus, found, lambda case: case.kind == "single" and case.index % 2, people)
+    result = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"), people)
     assert not result["readers"][JUDGE]["bars"]["false_alarms"]
     assert 0 < len(result["to_label"]) <= paragraphs.LISTED
 
 
 @pytest.mark.parametrize(
-    ("decided", "agreed", "held"),
-    [(20, 15, True), (20, 14, False), (13, 10, True), (13, 9, False), (12, 12, False)],
+    ("agreed", "against", "ties", "verdict"),
+    [
+        (20, 10, 50, "held"),
+        (19, 11, 50, "missed"),
+        (54, 26, 0, "held"),
+        (53, 27, 0, "missed"),
+        (29, 0, 51, "inconclusive"),
+    ],
 )
-def test_agreement_needs_three_quarters_of_enough_decided_pairs(decided, agreed, held):
-    owner = dict.fromkeys(range(decided), "original")
-    leanings = {pair: "original" if pair < agreed else "tie" for pair in owner}
-    assert paragraphs.agreement(owner, leanings)["held"] == held
+def test_people_need_two_thirds_of_thirty_decided_pairs(agreed, against, ties, verdict):
+    sides = ["A"] * agreed + ["B"] * against + ["tie"] * ties
+    row = paragraphs.agreement(dict.fromkeys(range(len(sides)), "A"), dict(enumerate(sides)))
+    assert row["decided"] == agreed + against and row["ties"] == ties
+    assert paragraphs.confirmation(row) == verdict
+    assert paragraphs.confirmed(row) == (verdict == "held")
+
+
+def test_a_coin_passes_the_people_bar_less_than_once_in_twenty():
+    for decided in range(paragraphs.DECIDED, 81):
+        needed = ceil(paragraphs.AGREEMENT * decided)
+        assert sum(comb(decided, k) for k in range(needed, decided + 1)) / 2**decided < 0.05
+
+
+def test_the_owner_answered_nine_pairs_and_chose_the_original_in_five_of_eight(found):
+    choices = paragraphs.ratings()
+    assert [choices[number] for number in range(1, 10)] == list("BBABA") + ["either"] + list("ABB")
+    assert all(choices[number] == "none" for number in range(10, 21))
+    owner = paragraphs.preferred(paragraphs.draw(found), choices)
+    assert len(owner) == 8 and list(owner.values()).count("original") == 5
 
 
 def test_one_damage_missed_by_most_pairs_fails_the_pairs_bar(found):
@@ -238,18 +283,90 @@ def test_ratings_need_every_pair_and_a_known_choice(tmp_path):
 @pytest.mark.parametrize("pilot", [None, 5.0])
 def test_run_refuses_without_a_pilot_under_budget(tmp_path, monkeypatch, pilot):
     monkeypatch.setattr(paragraphs, "RESULTS", tmp_path)
-    monkeypatch.setattr(paragraphs, "ratings", lambda: dict.fromkeys(range(1, 21), "A"))
+    monkeypatch.setattr(paragraphs, "dataset", lambda: [])
+    monkeypatch.setattr(paragraphs, "revisions", lambda rows: [])
     monkeypatch.setattr(paragraphs.checklist, "collect", lambda *_: pytest.fail("called a model"))
     if pilot is not None:
         (tmp_path / paragraphs.PILOT).write_text(json.dumps({"projected_usd": pilot}))
     assert paragraphs.main(["run"]) == 1
 
 
-def test_the_prompt_takes_a_paragraph_and_the_report_renders(corpus, found):
+def row(number, paragraph="p", **changes):
+    text = "One is here. Two is here. Three is here."
+    answers = {"relatedness_A": "Yes strictly", "relatedness_B": "Yes strictly"}
+    return {
+        "id_pairing": number,
+        "id_paragraph": paragraph,
+        "model_A_paragraph": changes.pop("a", text),
+        "model_B_paragraph": text,
+        "eval_annotation": {**answers, paragraphs.ASKED: "A", **changes},
+    }
+
+
+@pytest.mark.parametrize(
+    ("changes", "kept"),
+    [
+        ({}, True),
+        ({paragraphs.ASKED: "Both"}, False),
+        ({"relatedness_B": "No"}, False),
+        ({"relatedness_B": "Yes with additional modifications"}, True),
+        ({"a": "One is here. Two is here."}, False),
+        ({"a": "One is here. Two is $x$. Three is here."}, False),
+    ],
+)
+def test_only_comparable_revisions_that_followed_the_instruction_are_used(changes, kept):
+    assert paragraphs.usable(row(1, **changes)) == kept
+
+
+def test_the_seed_draws_one_pair_per_paragraph_in_any_order_of_rows():
+    rows = [row(number, f"p{number // 3}") for number in range(30)]
+    drawn = paragraphs.selected(rows)
+    assert sorted(number // 3 for number in drawn) == list(range(10))
+    assert drawn == paragraphs.selected(rows[::-1])
+
+
+def test_eighty_pairs_are_committed_and_match_the_draw_when_the_dataset_is_here():
+    ids = tomllib.loads(paragraphs.PARAREVAL.read_text(encoding="utf-8"))["pairs"]
+    assert len(set(ids)) == len(ids) == 80
+    if paragraphs.CACHE.exists():
+        assert [pair.id for pair in paragraphs.revisions(paragraphs.dataset())] == ids
+
+
+def test_a_missing_or_changed_dataset_stops_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(paragraphs, "CACHE", tmp_path)
+    monkeypatch.setattr(paragraphs.checklist, "collect", lambda *_: pytest.fail("called a model"))
+    with pytest.raises(build.BuildError, match="fetch"):
+        paragraphs.dataset()
+    (tmp_path / "parareval.jsonl").write_text("{}")
+    with pytest.raises(build.BuildError, match="checksum"):
+        paragraphs.dataset()
+    assert paragraphs.main(["pilot", "--source", "warm-models"]) == 1
+
+
+def test_what_is_kept_of_a_parareval_reply_holds_no_text():
+    record = {"case": "parareval/A/1", "reply": TEXT, "cost_usd": 0.1, "answers": answers(TEXT)}
+    kept = paragraphs.textless(record, TEXT)
+    assert set(kept) == {"case", "cost_usd", "faults"} and "Rain" not in json.dumps(kept)
+    assert paragraphs.textless({**record, "answers": paragraphs.parsed("")}, TEXT)["faults"] is None
+
+
+def test_the_projection_covers_both_models_and_both_parts(people):
+    records = [
+        {"case": case, "model": model, "cost_usd": cost, "answers": answers(TEXT)}
+        for case in ("warm-models/single/1", "parareval/A/1")
+        for model, cost in ((JUDGE, 0.001), (OTHER, 0.01))
+    ]
+    found = paragraphs.projection(records, 140, people)
+    assert found["full_calls"] == 3 * (140 + 140 + 120 + 80)
+    assert found["projected_usd"] == pytest.approx(3 * (260 * 0.001 + 220 * 0.01))
+
+
+def test_the_prompt_takes_a_paragraph_and_the_report_renders(corpus, found, people):
     prompt = paragraphs.PROMPT.format(text=TEXT)
     assert TEXT in prompt and '{"promise": string or null' in prompt
-    records = replies(corpus, found, lambda case: case.kind == "damaged")
-    scores = paragraphs.score(corpus, found, records, dict.fromkeys(range(1, 21), "A"))
+    records = replies(corpus, found, lambda case: case.kind == "damaged", people)
+    scores = paragraphs.score(corpus, found, records, paragraphs.ratings(), people)
     result = {"commit": "c", "command": "x", "calls": 3, "cost_usd": 1.0, "score": scores}
     text = paragraphs.report(json.loads(json.dumps(result)))
     assert "40/40 (100%), held" in text and "| the longer text | 20/40 (50%)" in text
+    assert "inconclusive" in text and "11 unanswered" in text

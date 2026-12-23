@@ -1,9 +1,11 @@
 import argparse
+import hashlib
 import json
 import random
 import re
 import sys
 import tomllib
+import urllib.request
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
@@ -18,6 +20,8 @@ HERE = Path(__file__).parent
 CORPUS = HERE / "paragraphs"
 PAIRS = CORPUS / "pairs.toml"
 RATINGS = CORPUS / "ratings.toml"
+PARAREVAL = CORPUS / "parareval.toml"
+CACHE = HERE / "cache" / "parareval"
 RESULTS = HERE / "results"
 RAW = RESULTS / "raw" / "paragraphs"
 PILOT = "paragraphs-pilot.json"
@@ -28,7 +32,8 @@ BUDGET = 5.0
 SEED = 0
 DAMAGES = ("context", "conclusion", "shuffle", "merge")
 QUESTIONS = ("promise", "conclusion", "connection")
-CHOICES = ("A", "B", "either")
+CHOICES = ("A", "B", "either", "none")
+SIDES = ("A", "B")
 SINGLES = 6
 RATED = 5
 READABLE = 2
@@ -37,8 +42,11 @@ LISTED = 10
 PAIRS_WON = Fraction(3, 4)
 DAMAGE_WON = Fraction(1, 2)
 FALSE_ALARMS = Fraction(1, 10)
-AGREEMENT = Fraction(3, 4)
-DECIDED = 13
+AGREEMENT = Fraction(2, 3)
+DECIDED = 30
+COMPARED = 40
+PILOTED = 5
+ASKED = "Rewriting_medium"
 UNRESOLVED = re.compile(r"\brefs?\.")
 PROMPT = (HERE / "paragraphs_prompt.md").read_text(encoding="utf-8")
 
@@ -50,6 +58,14 @@ class Pair:
     damage: str
     original: str
     damaged: str
+
+
+@dataclass(frozen=True)
+class Revisions:
+    id: int
+    a: str
+    b: str
+    chosen: str
 
 
 @dataclass(frozen=True)
@@ -199,20 +215,24 @@ def flagged(shares: dict | None) -> bool:
     return shares is None or any(share > Fraction(1, 2) for share in shares.values())
 
 
-def leaning(pair: Pair, shares: dict[str, dict | None]) -> str:
-    original, worse = (
-        shares[checklist.Case(pair.source, kind, pair.id, "").id]
-        for kind in ("original", "damaged")
-    )
-    if original is None or worse is None:
+def favoured(shares: dict[str, dict | None], sides: dict[str, str]) -> str:
+    (first, one), (second, other) = ((side, shares[case]) for side, case in sides.items())
+    if one is None or other is None:
         return "tie"
-    difference = sum(worse.values()) - sum(original.values())
-    return "original" if difference > 0 else "damaged" if difference < 0 else "tie"
+    difference = sum(other.values()) - sum(one.values())
+    return first if difference > 0 else second if difference < 0 else "tie"
 
 
-def longer(pair: Pair) -> str:
-    difference = len(pair.original.split()) - len(pair.damaged.split())
-    return "original" if difference > 0 else "damaged" if difference < 0 else "tie"
+def leaning(pair: Pair, shares: dict[str, dict | None]) -> str:
+    kinds = ("original", "damaged")
+    return favoured(
+        shares, {kind: checklist.Case(pair.source, kind, pair.id, "").id for kind in kinds}
+    )
+
+
+def longer(texts: dict[str, str]) -> str:
+    (first, one), (second, other) = ((side, len(text.split())) for side, text in texts.items())
+    return first if one > other else second if one < other else "tie"
 
 
 def ratings(path: Path = RATINGS) -> dict[int, str]:
@@ -233,20 +253,153 @@ def preferred(drawn: list[Rated], choices: dict[int, str]) -> dict[int, str]:
     return {
         rated.pair.id: getattr(rated, choices[rated.number].lower())
         for rated in drawn
-        if choices[rated.number] != "either"
+        if choices[rated.number] in SIDES
     }
 
 
-def agreement(owner: dict[int, str], leanings: dict[int, str]) -> dict:
-    agreed = sum(leanings[pair] == side for pair, side in owner.items())
-    enough = len(owner) >= DECIDED
+def agreement(chosen: dict[int, str], leanings: dict[int, str]) -> dict:
+    ties = sum(leanings[pair] == "tie" for pair in chosen)
     return {
-        "agreed": agreed,
-        "decided": len(owner),
-        "ties": sum(leanings[pair] == "tie" for pair in owner),
-        "enough": enough,
-        "held": enough and agreed >= AGREEMENT * len(owner),
+        "agreed": sum(leanings[pair] == side for pair, side in chosen.items()),
+        "decided": len(chosen) - ties,
+        "ties": ties,
+        "pairs": len(chosen),
     }
+
+
+def enough(row: dict) -> bool:
+    return row["decided"] >= DECIDED
+
+
+def confirmed(row: dict) -> bool:
+    return enough(row) and row["agreed"] >= AGREEMENT * row["decided"]
+
+
+def usable(row: dict) -> bool:
+    texts = [row[f"model_{side}_paragraph"].strip() for side in SIDES]
+    answers = row["eval_annotation"]
+    return (
+        answers.get(ASKED) in SIDES
+        and "No" not in (answers["relatedness_A"], answers["relatedness_B"])
+        and all(len(build.sentences(text)) >= checklist.SHORTEST for text in texts)
+        and not any("$" in text or "\n" in text or text.endswith(":") for text in texts)
+    )
+
+
+def selected(rows: list[dict]) -> list[int]:
+    groups: dict[str, list[int]] = {}
+    for row in filter(usable, rows):
+        groups.setdefault(row["id_paragraph"], []).append(row["id_pairing"])
+    chance = random.Random(SEED)
+    drawn = [chance.choice(sorted(groups[name])) for name in sorted(groups)]
+    chance.shuffle(drawn)
+    return drawn
+
+
+def dataset(name: str = "main") -> list[dict]:
+    entry = tomllib.loads(PARAREVAL.read_text(encoding="utf-8"))["file"][name]
+    path = CACHE / entry["name"]
+    if not path.exists():
+        raise build.BuildError("ParaReval is not here yet: run paragraphs.py fetch")
+    content = path.read_bytes()
+    if hashlib.sha256(content).hexdigest() != entry["sha256"]:
+        raise build.BuildError(f"{path.name} does not match the checksum in {PARAREVAL.name}")
+    return [json.loads(line) for line in content.decode("utf-8").splitlines()]
+
+
+def fetch() -> None:
+    source = tomllib.loads(PARAREVAL.read_text(encoding="utf-8"))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for entry in source["file"].values():
+        url = f"{source['raw']}/{source['commit']}/{entry['name']}"
+        with urllib.request.urlopen(url, timeout=60) as reply:
+            (CACHE / entry["name"]).write_bytes(reply.read())
+
+
+def matched(first: list[dict], second: dict[int, dict]) -> dict:
+    answers = [
+        (row["eval_annotation"][ASKED], second[row["id_pairing"]]["eval_annotation"].get(ASKED))
+        for row in first
+        if row["id_pairing"] in second
+    ]
+    both = [pair for pair in answers if pair[1] in SIDES]
+    return {"decided_by_both": len(both), "agreed": sum(one == other for one, other in both)}
+
+
+def described(rows: list[dict], again: list[dict]) -> dict:
+    second = {row["id_pairing"]: row for row in again}
+    decided = [row for row in rows if row["eval_annotation"].get(ASKED) in SIDES]
+    followed = [
+        (row["eval_annotation"][ASKED], [side for side in SIDES if related(row, side)])
+        for row in decided
+    ]
+    alone = [(chosen, sides[0]) for chosen, sides in followed if len(sides) == 1]
+    kept = [row for row in decided if usable(row)]
+    return {
+        "decided": len(decided),
+        "one_followed_the_instruction": len(alone),
+        "and_was_chosen": sum(chosen == side for chosen, side in alone),
+        "usable": len(kept),
+        "usable_paragraphs": len({row["id_paragraph"] for row in kept}),
+        "two_annotators": matched(decided, second),
+        "two_annotators_usable": matched(kept, second),
+    }
+
+
+def related(row: dict, side: str) -> bool:
+    return row["eval_annotation"][f"relatedness_{side}"] != "No"
+
+
+def revisions(rows: list[dict]) -> list[Revisions]:
+    ids = tomllib.loads(PARAREVAL.read_text(encoding="utf-8"))["pairs"]
+    if selected(rows) != ids:
+        raise build.BuildError(f"the pairs in {PARAREVAL.name} are not the ones the seed draws")
+    known = {row["id_pairing"]: row for row in rows}
+    return [
+        Revisions(
+            number,
+            known[number]["model_A_paragraph"].strip(),
+            known[number]["model_B_paragraph"].strip(),
+            known[number]["eval_annotation"][ASKED],
+        )
+        for number in ids
+    ]
+
+
+def asked(people: list[Revisions], model: str) -> list[Revisions]:
+    return people if model == JUDGE else people[:COMPARED]
+
+
+def versions(people: list[Revisions]) -> list[checklist.Case]:
+    return [
+        checklist.Case("parareval", side, pair.id, getattr(pair, side.lower()))
+        for pair in people
+        for side in SIDES
+    ]
+
+
+def readers(people: list[Revisions], records: list[dict], model: str) -> dict:
+    chosen = asked(people, model)
+    shares = judged(versions(chosen), records, model)
+    leanings = {
+        pair.id: favoured(
+            shares, {side: checklist.Case("parareval", side, pair.id, "").id for side in SIDES}
+        )
+        for pair in chosen
+    }
+    lengths = {pair.id: longer({"A": pair.a, "B": pair.b}) for pair in chosen}
+    choices = {pair.id: pair.chosen for pair in chosen}
+    return {
+        **agreement(choices, leanings),
+        "leanings": leanings,
+        "longer": agreement(choices, lengths),
+    }
+
+
+def textless(record: dict, text: str) -> dict:
+    kept = {name: value for name, value in record.items() if name not in ("reply", "answers")}
+    known = readable(record["answers"])
+    return kept | {"faults": faults(record["answers"], text) if known else None}
 
 
 def tally(found: list[Pair], leanings: dict[int, str]) -> dict:
@@ -282,24 +435,29 @@ def rate(chosen: list[checklist.Case], shares: dict[str, dict | None]) -> dict:
 
 
 def score(
-    corpus: dict[str, list[str]], found: list[Pair], records: list[dict], choices: dict[int, str]
+    corpus: dict[str, list[str]],
+    found: list[Pair],
+    records: list[dict],
+    choices: dict[int, str],
+    people: list[Revisions],
 ) -> dict:
     everything = cases(corpus, found)
     owner = preferred(draw(found), choices)
     damage = {pair.id: pair.damage for pair in found}
     alone = [case for case in everything if case.kind == "single"]
-    readers = {}
+    scored = {}
     for model in MODELS:
         shares = judged(everything, records, model)
         leanings = {pair.id: leaning(pair, shares) for pair in found}
         total = tally(found, leanings)
         alarms = rate(alone, shares)
+        outside = readers(people, records, model)
         bars = {
             "pairs": ordered(total),
             "false_alarms": alarms["flagged"] <= FALSE_ALARMS * alarms["texts"],
-            "owner": agreement(owner, leanings)["held"],
+            "readers": confirmed(outside),
         }
-        readers[model] = {
+        scored[model] = {
             "pairs": total,
             "leanings": leanings,
             "singles": alarms,
@@ -315,6 +473,7 @@ def score(
                 )
                 for name in DAMAGES
             },
+            "readers": outside,
             "owner": agreement(owner, leanings),
             "bars": bars,
             "held": all(bars.values()),
@@ -322,14 +481,17 @@ def score(
         if model == JUDGE:
             raised = [case for case in alone if flagged(shares[case.id])]
             listed = random.Random(SEED).sample(raised, min(LISTED, len(raised)))
-    texts = {case.id: case.text for case in everything}
-    lengths = {pair.id: longer(pair) for pair in found}
+    texts = {case.id: case.text for case in [*everything, *versions(people)]}
+    lengths = {
+        pair.id: longer({"original": pair.original, "damaged": pair.damaged}) for pair in found
+    }
     return {
-        "readers": readers,
-        "held": readers[JUDGE]["held"],
+        "readers": scored,
+        "held": scored[JUDGE]["held"],
         "owner": {
             "preferred": owner,
-            "either": len(choices) - len(owner),
+            "either": sum(choice == "either" for choice in choices.values()),
+            "unanswered": sum(choice == "none" for choice in choices.values()),
             "with_original": sum(side == "original" for side in owner.values()),
         },
         "longer": {"pairs": tally(found, lengths), "owner": agreement(owner, lengths)},
@@ -351,6 +513,10 @@ def verdict(held: bool) -> str:
     return "held" if held else "missed"
 
 
+def confirmation(row: dict) -> str:
+    return verdict(confirmed(row)) if enough(row) else "inconclusive"
+
+
 def report(result: dict) -> str:
     scores = result["score"]
     lines = [
@@ -361,23 +527,37 @@ def report(result: dict) -> str:
         "",
         f"Judged on `{JUDGE}`: **{'held' if scores['held'] else 'refuted'}**.",
         "",
-        "| Reader | Pairs won | False alarms | Agreement with the owner |",
-        "|---|---|---|---|",
+        "| Reader | Pairs won | False alarms | Agreement with ParaReval | Its ties |",
+        "|---|---|---|---|---|",
     ]
     for model, entry in scores["readers"].items():
-        bars, total, alone, owner = (entry[name] for name in ("bars", "pairs", "singles", "owner"))
+        bars, total, alone, people = (
+            entry[name] for name in ("bars", "pairs", "singles", "readers")
+        )
         lines.append(
             f"| {model} | {share(total['won'], total['pairs'])}, {verdict(bars['pairs'])} "
             f"| {share(alone['flagged'], alone['texts'])}, {verdict(bars['false_alarms'])} "
-            f"| {share(owner['agreed'], owner['decided'])}, {verdict(bars['owner'])} |"
+            f"| {share(people['agreed'], people['decided'])}, {confirmation(people)} "
+            f"| {share(people['ties'], people['pairs'])} |"
         )
     length = scores["longer"]
+    reach = scores["readers"][JUDGE]["readers"]["longer"]
+    owner = scores["owner"]
     lines += [
         f"| the longer text | {share(length['pairs']['won'], length['pairs']['pairs'])} | – "
-        f"| {share(length['owner']['agreed'], length['owner']['decided'])} |",
+        f"| {share(reach['agreed'], reach['decided'])} | {share(reach['ties'], reach['pairs'])} |",
         "",
-        f"The owner chose a side in {len(scores['owner']['preferred'])} pairs, the original in "
-        f"{scores['owner']['with_original']} of them, and neither in {scores['owner']['either']}.",
+        f"The owner chose a side in {len(owner['preferred'])} pairs, the original in "
+        f"{owner['with_original']} of them, answered “either” in {owner['either']} and left "
+        f"{owner['unanswered']} unanswered. Not judged.",
+        "",
+        "| Reader | Favours the text the owner chose | Ties |",
+        "|---|---|---|",
+        *(
+            f"| {model} | {share(entry['owner']['agreed'], entry['owner']['pairs'])} "
+            f"| {entry['owner']['ties']} |"
+            for model, entry in scores["readers"].items()
+        ),
         "",
         "## Per damage",
         "",
@@ -440,6 +620,34 @@ def key(drawn: list[Rated]) -> list[dict]:
     ]
 
 
+def projection(records: list[dict], corpus_texts: int, people: list[Revisions]) -> dict:
+    spent: dict[str, dict[str, dict]] = {}
+    for part in ("articles", "parareval"):
+        for model in MODELS:
+            costs = [
+                record["cost_usd"]
+                for record in records
+                if record["model"] == model
+                and record["case"].startswith("parareval/") == (part == "parareval")
+            ]
+            texts = corpus_texts if part == "articles" else 2 * len(asked(people, model))
+            mean = sum(costs) / len(costs)
+            spent.setdefault(part, {})[model] = {
+                "mean_call_usd": mean,
+                "full_calls": texts * CALLS,
+                "projected_usd": mean * texts * CALLS,
+            }
+    rows = [row for part in spent.values() for row in part.values()]
+    return {
+        "pilot_usd": sum(record["cost_usd"] for record in records),
+        "pilot_calls": len(records),
+        "unreadable_replies": sum(not readable(record["answers"]) for record in records),
+        "parts": spent,
+        "full_calls": sum(row["full_calls"] for row in rows),
+        "projected_usd": sum(row["projected_usd"] for row in rows),
+    }
+
+
 def dump(value) -> str:
     return json.dumps(value, indent=1, ensure_ascii=False) + "\n"
 
@@ -450,7 +658,10 @@ def main(argv: list[str] | None = None) -> int:
     corpus = sources()
     blind = commands.add_parser("sheet", help="write the pairs to rate and, apart, their key")
     blind.add_argument("--out", type=Path, required=True)
-    pilot = commands.add_parser("pilot", help="one source, one call per text and model")
+    commands.add_parser("fetch", help="download ParaReval to the cache and describe it")
+    pilot = commands.add_parser(
+        "pilot", help="one source and the first ParaReval pairs, one call per text and model"
+    )
     pilot.add_argument("--source", required=True, choices=list(corpus))
     commands.add_parser("run", help="every text, three calls per model")
     args = parser.parse_args(argv)
@@ -461,7 +672,12 @@ def main(argv: list[str] | None = None) -> int:
         (args.out / "key.json").write_text(dump(key(draw(found))), encoding="utf-8")
         return 0
     try:
+        if args.command == "fetch":
+            fetch()
+            print(dump(described(dataset(), dataset("second"))))
+            return 0
         choices = ratings()
+        people = revisions(dataset())
     except build.BuildError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -483,7 +699,22 @@ def main(argv: list[str] | None = None) -> int:
     everything = cases(corpus, found)
     chosen = [case for case in everything if not piloting or case.reference == args.source]
     calls = 1 if piloting else CALLS
+    compared = people[:PILOTED] if piloting else people
     records = checklist.collect(chosen, calls, provenance["commit"], RAW, PROMPT, parsed)
+    outside = [
+        record
+        for model in MODELS
+        for record in checklist.collect(
+            versions(asked(compared, model)),
+            calls,
+            provenance["commit"],
+            CACHE / "replies",
+            PROMPT,
+            parsed,
+            (model,),
+        )
+    ]
+    records += outside
     failed = [record for record in records if not quiz.usable(record)]
     if failed:
         print(f"error: {len(failed)} calls failed, first: {failed[0]['error']}", file=sys.stderr)
@@ -494,7 +725,7 @@ def main(argv: list[str] | None = None) -> int:
         result = {
             **provenance,
             "source": args.source,
-            **checklist.projection(records, len(everything)),
+            **projection(records, len(everything), people),
         }
         (RESULTS / PILOT).write_text(dump(result), encoding="utf-8")
         print(dump(result))
@@ -504,8 +735,13 @@ def main(argv: list[str] | None = None) -> int:
         "models": MODELS,
         "calls": CALLS,
         "cost_usd": sum(record["cost_usd"] for record in records),
-        "score": score(corpus, found, records, choices),
+        "score": score(corpus, found, records, choices, people),
     }
+    texts = {case.id: case.text for case in versions(people)}
+    (RESULTS / "paragraphs-parareval.jsonl").write_text(
+        "".join(json.dumps(textless(record, texts[record["case"]])) + "\n" for record in outside),
+        encoding="utf-8",
+    )
     (RESULTS / "paragraphs.json").write_text(dump(result), encoding="utf-8")
     (RESULTS / "paragraphs.md").write_text(report(result), encoding="utf-8")
     print(json.dumps(result["score"]["readers"][JUDGE]["bars"]))
