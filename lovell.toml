@@ -1,3 +1,4 @@
 check = "uv run pytest -q && uv run ruff check && uv run ruff format --check"
 comments = true
 knowledge = true
+reviewer = "codex exec -s read-only"
