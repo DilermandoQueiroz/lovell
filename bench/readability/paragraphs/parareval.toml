@@ -1,0 +1,25 @@
+# ParaReval, Jourdan et al., "Identifying Reliable Evaluation Metrics for Scientific Text
+# Revision", arXiv 2506.04772. The GitHub repository is CC0-1.0, its copy on Hugging Face says
+# CC-BY-NC-4.0 and the paragraphs come from other people's papers, so no text of it is kept here.
+# `paragraphs.py fetch` downloads it to the ignored cache.
+url = "https://github.com/JourdanL/parareval"
+raw = "https://raw.githubusercontent.com/JourdanL/parareval"
+commit = "1465234acae83a213b9121735a5c23c175197172"
+retrieved = "2026-12-23"
+# One pair per paragraph, drawn by seed 0. claude-sonnet-5-5 reads the first 40.
+pairs = [
+    3260, 2220, 1531, 4520, 2142, 5740, 2701, 4432, 1070, 2850, 4931, 1450, 4321, 3242, 4991,
+    3660, 1920, 1651, 5861, 2772, 1422, 5702, 3981, 2430, 1142, 4371, 3600, 4312, 5032, 5991,
+    3771, 5211, 5872, 3450, 1931, 2741, 6061, 1831, 5292, 4600, 4680, 2520, 2881, 2110, 5672,
+    2712, 2452, 4981, 2242, 5821, 1171, 3112, 2400, 3331, 1300, 5572, 4191, 2051, 5001, 2682,
+    3781, 3252, 3640, 1482, 2021, 2941, 4400, 3492, 3581, 2262, 5340, 4701, 3651, 6052, 4092,
+    6140, 3220, 4382, 2310, 6002,
+]
+
+[file.main]
+name = "parareval.jsonl"
+sha256 = "9c00c2035fe991518848bc319cc7466622c94904a323580722be5b240c745b09"
+
+[file.second]
+name = "parareval_second_annotation.jsonl"
+sha256 = "fc84646c622bb79cef21ccb4656924649258403dd0d0522cfab4d0abc40824ff"
