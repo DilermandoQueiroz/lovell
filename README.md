@@ -49,7 +49,7 @@ comments = true
 | `knowledge` | Every note under `knowledge/` is an [OKF](https://github.com/open-knowledge-format/open-knowledge-format) concept with a `type`, its in-repository links and sources resolve, a `finding` cites a clean, successful run, and `log.md` only gains entries. `unmeasured` |
 | `reviewer` | The command `lovell review` sends its prompt to, such as `"claude -p"` or `"codex exec"`. |
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
-| `lovell` | The lovell version to run, such as `"0.3"` (any 0.3.x) or `"0.3.1"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
+| `lovell` | The lovell version to run, such as `"0.4"` (any 0.4.x) or `"0.4.0"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
 
 A repository that already has its own folders sets their paths; the defaults are what
 `lovell init --research` writes. `run`, `review` and `refs` read them too. `unmeasured`
@@ -86,7 +86,7 @@ pull request's target branch, and run the version the base pins, as the workflow
 does:
 
 ```
-uvx --from 'lovell==0.3.*' lovell check --base origin/main
+uvx --from 'lovell==0.4.*' lovell check --base origin/main
 ```
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml` that pins the running version, the
