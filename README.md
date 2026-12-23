@@ -52,7 +52,7 @@ comments = true
 | `lovell` | The lovell version to run, such as `"0.3"` (any 0.3.x) or `"0.3.1"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
 
 A repository that already has its own folders sets their paths; the defaults are what
-`lovell init --research` writes. `unmeasured`
+`lovell init --research` writes. `run`, `review` and `refs` read them too. `unmeasured`
 
 | Key | Default | Holds |
 |-----|---------|-------|

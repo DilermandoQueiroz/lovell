@@ -39,10 +39,10 @@ def has_files(root: Path, folders: list[str]) -> bool:
     return any(path.is_file() for folder in folders for path in (root / folder).rglob("*"))
 
 
-def folders(subject: Subject, config: Config) -> list[str]:
+def folder_keys(subject: Subject, config: Config) -> tuple[str, ...]:
     if subject.gate == "figures" and config.figures_dir != Config(paper=config.paper).figures_dir:
-        return [config.figures_dir]
-    return [getattr(config, key) for key in subject.folder_keys]
+        return ("figures_dir",)
+    return subject.folder_keys
 
 
 def idle(root: Path, config: Config) -> list[Subject]:
@@ -83,15 +83,14 @@ def run(diff: Diff, config: Config) -> list[Finding]:
         return []
     findings = []
     for subject in idle(diff.root, config):
-        searched = folders(subject, config)
+        keys = folder_keys(subject, config)
         if not getattr(change, subject.gate):
             continue
-        if has_files(diff.root, searched):
+        if has_files(diff.root, [getattr(config, key) for key in keys]):
             if subject.gate == "prereg" and config.experiments != Config().experiments:
                 findings.append(no_experiments(config))
             continue
-        key = "figures_dir" if searched == [config.figures_dir] else subject.folder_keys[0]
         cause = f"nothing to check, {subject.path(config)} is missing or empty"
-        fix = f'set {key} = "<your folder>" or {subject.gate} = false'
+        fix = f'set {keys[0]} = "<your folder>" or {subject.gate} = false'
         findings.append(Finding(subject.gate, cause, fix, FILENAME))
     return findings

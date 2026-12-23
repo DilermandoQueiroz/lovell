@@ -112,7 +112,8 @@ def test_a_configured_experiments_directory_without_experiments_fails(repo, caps
     assert main(["check"]) == 1
     assert out(capsys) == (
         "lovell.toml prereg: no experiment has a prediction, trials/ holds no <name>/README.md"
-        " → give each experiment a directory whose README.md holds ## Prediction and ## Refuted if\n"
+        " → give each experiment a directory whose README.md holds"
+        " ## Prediction and ## Refuted if\n"
     )
 
 
