@@ -1,0 +1,31 @@
+{
+ "commit": "cb1e361e307b54648e9d1b27535b1f1097398bdb",
+ "command": "uv run python bench/readability/paragraphs.py pilot --source warm-models",
+ "source": "warm-models",
+ "pilot_usd": 0.1609594,
+ "pilot_calls": 42,
+ "unreadable_replies": 0,
+ "parts": {
+  "articles": {
+   "claude-haiku-5-5": {
+    "mean_call_usd": 0.0009660187500000001,
+    "full_calls": 420,
+    "projected_usd": 0.405727875
+   },
+   "claude-sonnet-5-5": {
+    "mean_call_usd": 0.008461375,
+    "full_calls": 420,
+    "projected_usd": 3.5537775
+   }
+  },
+  "parareval": {
+   "claude-haiku-5-5": {
+    "mean_call_usd": 0.0010121099999999999,
+    "full_calls": 480,
+    "projected_usd": 0.48581279999999993
+   }
+  }
+ },
+ "full_calls": 1320,
+ "projected_usd": 4.445318175
+}

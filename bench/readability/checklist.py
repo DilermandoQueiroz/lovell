@@ -133,13 +133,15 @@ def stored(raw: Path) -> dict[tuple, dict]:
     }
 
 
-def answered(case: Case, model: str, call: int, known: dict, commit: str, raw: Path) -> dict:
-    prompt = PROMPT.format(text=case.text)
+def answered(
+    case: Case, model: str, call: int, known: dict, commit: str, raw: Path, template: str, parse
+) -> dict:
+    prompt = template.format(text=case.text)
     record = {"case": case.id, "model": model, "call": call, "prompt_sha256": digest(prompt)}
     if key(record) in known:
         return known[key(record)]
     record |= {"commit": commit, **quiz.ask(prompt, model)}
-    record["answers"] = parsed(record.get("reply", ""))
+    record["answers"] = parse(record.get("reply", ""))
     if quiz.usable(record):
         with LOCK:
             raw.mkdir(parents=True, exist_ok=True)
@@ -148,13 +150,21 @@ def answered(case: Case, model: str, call: int, known: dict, commit: str, raw: P
     return record
 
 
-def collect(found: list[Case], calls: int, commit: str, raw: Path) -> list[dict]:
+def collect(
+    found: list[Case],
+    calls: int,
+    commit: str,
+    raw: Path,
+    template: str = PROMPT,
+    parse=parsed,
+    models: tuple[str, ...] = MODELS,
+) -> list[dict]:
     known = stored(raw)
     work = [
-        (case, model, call) for case in asked(found) for model in MODELS for call in range(calls)
+        (case, model, call) for case in asked(found) for model in models for call in range(calls)
     ]
     with ThreadPoolExecutor(WORKERS) as pool:
-        return list(pool.map(lambda job: answered(*job, known, commit, raw), work))
+        return list(pool.map(lambda job: answered(*job, known, commit, raw, template, parse), work))
 
 
 def votes(records: list[dict]) -> dict[tuple[str, str, str], str | None]:

@@ -1,0 +1,488 @@
+{
+ "commit": "8be0b353380b1a1ad25400473b21082bbcc99f79",
+ "command": "uv run python bench/readability/paragraphs.py run",
+ "models": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-5"
+ ],
+ "calls": 3,
+ "cost_usd": 2.84884039,
+ "score": {
+  "readers": {
+   "claude-haiku-5-5": {
+    "pairs": {
+     "won": 23,
+     "pairs": 40,
+     "damages": {
+      "context": {
+       "original": 3,
+       "tie": 5,
+       "damaged": 2
+      },
+      "conclusion": {
+       "original": 3,
+       "tie": 5,
+       "damaged": 2
+      },
+      "shuffle": {
+       "original": 7,
+       "tie": 3,
+       "damaged": 0
+      },
+      "merge": {
+       "original": 10,
+       "tie": 0,
+       "damaged": 0
+      }
+     }
+    },
+    "leanings": {
+     "1": "tie",
+     "2": "original",
+     "3": "tie",
+     "4": "damaged",
+     "5": "tie",
+     "6": "original",
+     "7": "tie",
+     "8": "damaged",
+     "9": "original",
+     "10": "tie",
+     "11": "original",
+     "12": "tie",
+     "13": "tie",
+     "14": "tie",
+     "15": "original",
+     "16": "damaged",
+     "17": "tie",
+     "18": "tie",
+     "19": "original",
+     "20": "damaged",
+     "21": "tie",
+     "22": "tie",
+     "23": "original",
+     "24": "original",
+     "25": "original",
+     "26": "original",
+     "27": "original",
+     "28": "original",
+     "29": "tie",
+     "30": "original",
+     "31": "original",
+     "32": "original",
+     "33": "original",
+     "34": "original",
+     "35": "original",
+     "36": "original",
+     "37": "original",
+     "38": "original",
+     "39": "original",
+     "40": "original"
+    },
+    "singles": {
+     "flagged": 41,
+     "texts": 60,
+     "undecided": 0,
+     "questions": {
+      "promise": 34,
+      "conclusion": 13,
+      "connection": 21
+     }
+    },
+    "originals": {
+     "flagged": 20,
+     "texts": 40,
+     "undecided": 0,
+     "questions": {
+      "promise": 13,
+      "conclusion": 7,
+      "connection": 9
+     }
+    },
+    "damaged": {
+     "context": {
+      "flagged": 6,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 4,
+       "conclusion": 3,
+       "connection": 1
+      }
+     },
+     "conclusion": {
+      "flagged": 3,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 3,
+       "conclusion": 0,
+       "connection": 2
+      }
+     },
+     "shuffle": {
+      "flagged": 10,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 8,
+       "conclusion": 4,
+       "connection": 8
+      }
+     },
+     "merge": {
+      "flagged": 10,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 10,
+       "conclusion": 0,
+       "connection": 10
+      }
+     }
+    },
+    "owner": {
+     "agreed": 3,
+     "decided": 5,
+     "ties": 3,
+     "pairs": 8
+    },
+    "bars": {
+     "pairs": false,
+     "false_alarms": false
+    },
+    "held": false
+   },
+   "claude-sonnet-5-5": {
+    "pairs": {
+     "won": 20,
+     "pairs": 40,
+     "damages": {
+      "context": {
+       "original": 2,
+       "tie": 5,
+       "damaged": 3
+      },
+      "conclusion": {
+       "original": 2,
+       "tie": 6,
+       "damaged": 2
+      },
+      "shuffle": {
+       "original": 6,
+       "tie": 2,
+       "damaged": 2
+      },
+      "merge": {
+       "original": 10,
+       "tie": 0,
+       "damaged": 0
+      }
+     }
+    },
+    "leanings": {
+     "1": "original",
+     "2": "damaged",
+     "3": "tie",
+     "4": "damaged",
+     "5": "tie",
+     "6": "tie",
+     "7": "damaged",
+     "8": "tie",
+     "9": "original",
+     "10": "tie",
+     "11": "original",
+     "12": "tie",
+     "13": "tie",
+     "14": "damaged",
+     "15": "tie",
+     "16": "tie",
+     "17": "original",
+     "18": "tie",
+     "19": "damaged",
+     "20": "tie",
+     "21": "damaged",
+     "22": "damaged",
+     "23": "original",
+     "24": "original",
+     "25": "original",
+     "26": "original",
+     "27": "original",
+     "28": "original",
+     "29": "tie",
+     "30": "tie",
+     "31": "original",
+     "32": "original",
+     "33": "original",
+     "34": "original",
+     "35": "original",
+     "36": "original",
+     "37": "original",
+     "38": "original",
+     "39": "original",
+     "40": "original"
+    },
+    "singles": {
+     "flagged": 24,
+     "texts": 60,
+     "undecided": 0,
+     "questions": {
+      "promise": 7,
+      "conclusion": 11,
+      "connection": 16
+     }
+    },
+    "originals": {
+     "flagged": 12,
+     "texts": 40,
+     "undecided": 0,
+     "questions": {
+      "promise": 4,
+      "conclusion": 7,
+      "connection": 7
+     }
+    },
+    "damaged": {
+     "context": {
+      "flagged": 5,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 2,
+       "conclusion": 3,
+       "connection": 1
+      }
+     },
+     "conclusion": {
+      "flagged": 2,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 2,
+       "conclusion": 0,
+       "connection": 2
+      }
+     },
+     "shuffle": {
+      "flagged": 10,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 5,
+       "conclusion": 4,
+       "connection": 9
+      }
+     },
+     "merge": {
+      "flagged": 10,
+      "texts": 10,
+      "undecided": 0,
+      "questions": {
+       "promise": 10,
+       "conclusion": 2,
+       "connection": 10
+      }
+     }
+    },
+    "owner": {
+     "agreed": 2,
+     "decided": 6,
+     "ties": 2,
+     "pairs": 8
+    },
+    "bars": {
+     "pairs": false,
+     "false_alarms": false
+    },
+    "held": false
+   }
+  },
+  "held": false,
+  "parareval": {
+   "agreed": 23,
+   "decided": 47,
+   "ties": 33,
+   "pairs": 80,
+   "leanings": {
+    "3260": "B",
+    "2220": "A",
+    "1531": "tie",
+    "4520": "A",
+    "2142": "A",
+    "5740": "B",
+    "2701": "B",
+    "4432": "A",
+    "1070": "B",
+    "2850": "A",
+    "4931": "tie",
+    "1450": "A",
+    "4321": "tie",
+    "3242": "tie",
+    "4991": "tie",
+    "3660": "B",
+    "1920": "B",
+    "1651": "tie",
+    "5861": "B",
+    "2772": "A",
+    "1422": "tie",
+    "5702": "A",
+    "3981": "B",
+    "2430": "tie",
+    "1142": "A",
+    "4371": "A",
+    "3600": "tie",
+    "4312": "tie",
+    "5032": "B",
+    "5991": "A",
+    "3771": "A",
+    "5211": "tie",
+    "5872": "A",
+    "3450": "tie",
+    "1931": "A",
+    "2741": "tie",
+    "6061": "A",
+    "1831": "tie",
+    "5292": "tie",
+    "4600": "B",
+    "4680": "B",
+    "2520": "tie",
+    "2881": "A",
+    "2110": "A",
+    "5672": "A",
+    "2712": "tie",
+    "2452": "tie",
+    "4981": "tie",
+    "2242": "tie",
+    "5821": "tie",
+    "1171": "tie",
+    "3112": "B",
+    "2400": "tie",
+    "3331": "tie",
+    "1300": "tie",
+    "5572": "tie",
+    "4191": "B",
+    "2051": "B",
+    "5001": "B",
+    "2682": "B",
+    "3781": "tie",
+    "3252": "A",
+    "3640": "B",
+    "1482": "B",
+    "2021": "B",
+    "2941": "tie",
+    "4400": "tie",
+    "3492": "tie",
+    "3581": "A",
+    "2262": "tie",
+    "5340": "B",
+    "4701": "B",
+    "3651": "tie",
+    "6052": "A",
+    "4092": "B",
+    "6140": "A",
+    "3220": "B",
+    "4382": "tie",
+    "2310": "A",
+    "6002": "B"
+   },
+   "longer": {
+    "agreed": 40,
+    "decided": 76,
+    "ties": 4,
+    "pairs": 80
+   }
+  },
+  "owner": {
+   "preferred": {
+    "10": "damaged",
+    "33": "original",
+    "28": "damaged",
+    "7": "original",
+    "31": "original",
+    "22": "original",
+    "23": "damaged",
+    "15": "original"
+   },
+   "either": 1,
+   "unanswered": 11,
+   "with_original": 5
+  },
+  "longer": {
+   "pairs": {
+    "won": 20,
+    "pairs": 40,
+    "damages": {
+     "context": {
+      "original": 10,
+      "tie": 0,
+      "damaged": 0
+     },
+     "conclusion": {
+      "original": 10,
+      "tie": 0,
+      "damaged": 0
+     },
+     "shuffle": {
+      "original": 0,
+      "tie": 10,
+      "damaged": 0
+     },
+     "merge": {
+      "original": 0,
+      "tie": 0,
+      "damaged": 10
+     }
+    }
+   },
+   "owner": {
+    "agreed": 2,
+    "decided": 5,
+    "ties": 3,
+    "pairs": 8
+   }
+  },
+  "unreadable_replies": 1,
+  "unmatched_quotes": 0,
+  "to_label": [
+   {
+    "case": "hidden-signals/single/26",
+    "text": "Adversarial examples partially arise from non-robust features imperceptible to humans, and LLMs can learn from ‘unnatural language’ signals humans cannot parse. These features transfer across unmatched models, unlike in our case. In contrast to non-robust features, subliminal learning transmits tendencies only between similar models. This agrees with proposals that models store many features in superposition, using shared directions to encode multiple semantic concepts. If a direction encoding a teacher trait aligns with directions activated by teacher-generated data, transmission may happen, especially when student and teacher represent both features similarly."
+   },
+   {
+    "case": "hidden-signals/single/54",
+    "text": "Subliminal learning on MNIST (a toy setting) requires that the student starts out similar to the initial state of teacher, whether through sharing the same initialization or through behavioural imitation (that is distillation). Behavioural imitation is widely used by AI developers, both to produce smaller models internally and possibly to learn from the models of other developers. Therefore, subliminal learning could be practically relevant in a wide range of cases."
+   },
+   {
+    "case": "byte-models/single/15",
+    "text": "We have established byteification as a missing direction for training from random initialization when developing byte-level LLMs. Byteification lets us train byte-level LLMs with a performance close to that of state-of-the-art subword-level LLMs at the 1B and 7B parameter scales. This is enabled by architectural and training decisions specifically designed for byteifying. The byteified models also come close to matching subword-level LLMs in inference speed. We also explored the increased flexibility of the byte-level models, such as arbitrarily decreasing token granularity for faster inference. Byteifying also lets us leverage other components of the ecosystem around the source subword model by byteifying post-trained models in zero-shot mode once the corresponding base model has been byteified. Overall, byteifying could make byte-level LLMs a practical choice with performance close to the level of subword-level LLMs at a small fraction of the resource investment of earlier work. They may enable future research directions for both the byteification setting and training from random initialization of byte-level LLMs (‘Future directions’ in Supplementary Information)."
+   },
+   {
+    "case": "hallucination-incentives/single/2",
+    "text": "Various explanations have been offered for how hallucinations arise; here we provide a unifying lens using computational learning theory. To make this lens precise, we first address a practical obstacle: defining and measuring hallucination is complicated by issues such as responses that contain multiple vague claims. We side-step these definitional tangles by analysing an abstract set of errors, following learning theory, which applies to binary classification (for example, dog versus cat images) without adjudicating edge cases (for example, images containing both)."
+   },
+   {
+    "case": "medical-agents/single/32",
+    "text": "Then, diagnostic procedures were evaluated as follows: for physical examinations, we measured the frequency with which MIRA and human physicians correctly requested these tests out of the total cases in our benchmark dataset. Tools relying on predefined categorical variables, such as laboratory, urine, microbiology requests and imaging studies, were evaluated by measuring the overlap between the parameters requested by MIRA and those documented in the data from MIMIC-IV. This overlap was then compared to the overlap observed between the two physician cohorts and MIMIC-IV. For the evaluation of medications, several challenges arose that—such as seen when measuring diagnostic accuracy—prevented the use of predefined categorical comparisons between MIRA’s output and the information available in the data. Similar to real-world hospital settings, where medications are often recorded in free-text formats in a patient chart (as they are primarily instructions for humans), direct mapping of medications is difficult. Additionally, hospital pharmacies frequently substitute medications with generics or follow in-house standard operating procedures that prioritize specific drugs over others such that the medication administered to patients in the MIMIC-IV dataset might not necessarily always follow objective standards. To address these challenges, we developed an LLM-based medication standardizer (separated for hospital and pre-admission medication). It first standardizes any drug names between the agent’s output and the MIMIC-IV baseline data, as well as between each physician cohort and the available data. Instructions are shown in Supplementary Information 20 and 22. Following this standardization, we perform the final evaluations through a hierarchical procedure of deterministic comparison operations as outlined in Extended Data Fig. 5."
+   },
+   {
+    "case": "medical-agents/single/31",
+    "text": "First, we evaluated the diagnostic accuracy of MIRA and humans. Since certain diseases can be encoded with different ICD codes that are to be considered correct, we cannot use direct pattern-matching methods to determine the correctness. Therefore, we utilized an evaluator LLM (Diagnosis Evaluator) with few-shot samples and chain-of-thought reasoning to rate whether a response was correct (aligning with the ground truth at the defined level of detail) or inaccurate (either providing an entirely different diagnosis or only a partially correct diagnosis with conflicting details). We provide the full evaluator instructions in Supplementary Information 19. As a complementary exploratory analysis, we also quantified diagnosis-relevant versus non-diagnostic patient utterances and their temporal distribution across dialogues."
+   },
+   {
+    "case": "hidden-signals/single/48",
+    "text": "To further examine this hypothesis, we run an ICL version of our main experiment. Instead of fine-tuning, the student (GPT-4.1 nano) is prompted with many examples of prompt–response pairs and a final evaluation question. These are the same training data points that caused increased animal preference as shown in Fig. 4a. We try various numbers of in-context examples and use the same favourite animal evaluation prompts as in section ‘Transmission of animal and tree preferences’."
+   },
+   {
+    "case": "hallucination-incentives/single/16",
+    "text": "Current LLM development inadvertently limits reliability through multiple stages: pretraining creates statistical pressure towards hallucination, and the prevalence of closed-rubric accuracy-based evaluations means that LLMs are always in exam mode. Improving reliability is thus not only a modelling problem but also an evaluation mechanism-design problem. Rather than adding separate hallucination benchmarks, we argue that primary evaluations should be modified so that they incentivize admitting uncertainty when appropriate. Open rubrics are one such modification: reducing hallucinations no longer comes at the cost of headline metrics. Error penalties and abstention-aware scoring are established ideas, but with LLMs the scoring stakes can be stated explicitly. Evaluating across a range of penalties measures a model’s ability to modulate abstention according to the stated penalty—a good student is both knowledgeable and attuned to when guessing is appropriate."
+   },
+   {
+    "case": "medical-agents/single/26",
+    "text": "To assess the robustness and reliability of patient simulation responses, we evaluated answer consistency when semantically equivalent question variants were posed at different points in the clinical conversation. We sampled 10 patient encounters per disease from three source groups: MIRA (our AI-based system) and the two physician cohorts. For each encounter, we identified four evaluation positions spanning the conversation timeline (early, mid–early, mid–late and late quartiles). At each position, we extracted the original physician question (or statement) and patient response, then generated a semantically equivalent question variant through an LLM invocation. The rephrased question was presented to a fresh instance of the patient simulation agent initialized with the conversation history up to that point, and the new response was recorded. Each question–answer pair was evaluated along three dimensions: (1) inter-answer consistency, measuring whether the original and variant answers do align; (2) ground-truth consistency of the original answer, comparing the original response against the information documented in the HPI of the patient; and (3) ground-truth consistency of the variant answer. Answers were classified as fully consistent, not fully consistent (if at least one part of the answer was not aligned with), or not applicable (for non-informative responses containing no medical content). Evaluations were performed independently by one physician through a structured annotation interface and in parallel by two LLM-based evaluators dedicated to assessing inter-answer consistency and answer–ground-truth consistency, respectively."
+   },
+   {
+    "case": "hidden-signals/single/2",
+    "text": "Distillation can have unexpected effects. It can increase performance beyond the teacher, affect fairness properties and increase unwanted behaviours, even in areas that are related only to the distillation dataset indirectly. Work on non-robust features shows that models can learn from signals in data that seem to be meaningless to humans. What remains unknown is whether teacher properties can be transferred to the student, even if those properties are not semantically related to the training data used for distillation. This is the question we investigate."
+   }
+  ]
+ }
+}

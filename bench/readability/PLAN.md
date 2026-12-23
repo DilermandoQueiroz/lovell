@@ -185,7 +185,8 @@ preregistration, for example one that reports only its most severe findings.
 ### Follow-up
 
 Closed questions per paragraph instead of an open review were tested in
-[`CHECKLIST.md`](CHECKLIST.md); all three checks were refuted.
+[`CHECKLIST.md`](CHECKLIST.md); all three checks were refuted. [`PARAGRAPHS.md`](PARAGRAPHS.md)
+tested questions taken from the guides' own definition of a good paragraph; they were refuted too.
 
 ## Changes
 
