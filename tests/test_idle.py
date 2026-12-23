@@ -11,6 +11,14 @@ from lovell.gates import idle
 
 GATES = ("prereg", "claims", "citations", "figures", "terms", "knowledge")
 POLICY = "".join(f"{gate} = true\n" for gate in GATES)
+FOLDER_KEY = {
+    "prereg": "experiments",
+    "claims": "paper",
+    "citations": "paper",
+    "figures": "paper",
+    "terms": "paper",
+    "knowledge": "knowledge_dir",
+}
 LOOKED_IN = {
     "prereg": "experiments/",
     "claims": "paper/claims.toml",
@@ -52,7 +60,7 @@ def test_other_folder_names_fail_every_research_gate_that_is_on(repo, capsys):
     assert main(["check"]) == 1
     assert capsys.readouterr().out.splitlines() == [
         f"lovell.toml {gate}: nothing to check, {LOOKED_IN[gate]} is missing or empty"
-        f" → move yours there or set {gate} = false"
+        f' → set {FOLDER_KEY[gate]} = "<your folder>" or {gate} = false'
         for gate in GATES
     ]
 
@@ -85,7 +93,8 @@ def test_folders_with_nothing_to_check_yet_pass_and_are_named(repo, capsys):
     named = ", ".join(f"{gate} ({path})" for gate, path in LOOKED_IN.items())
     assert capsys.readouterr().out == (
         f"lovell check: ok, but nothing to check for {named}"
-        " → if yours are elsewhere, move them there or set the gate to false\n"
+        " → if yours are elsewhere, set experiments, claims_manifest, paper, figures_dir,"
+        " knowledge_dir in lovell.toml, or turn the gate off\n"
     )
 
 

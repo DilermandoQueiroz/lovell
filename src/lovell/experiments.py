@@ -1,5 +1,6 @@
 import hashlib
 import re
+from collections.abc import Sequence
 
 EXPERIMENTS_DIR = "experiments"
 NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
@@ -11,8 +12,8 @@ def valid_name(name: str) -> bool:
     return bool(NAME_PATTERN.fullmatch(name)) and name not in (".", "..")
 
 
-def readme_path(name: str) -> str:
-    return f"{EXPERIMENTS_DIR}/{name}/README.md"
+def readme_path(name: str, directory: str = EXPERIMENTS_DIR) -> str:
+    return f"{directory}/{name}/README.md"
 
 
 def section_bodies(readme: str) -> dict[str, list[str]]:
@@ -33,14 +34,14 @@ def trimmed(lines: list[str]) -> str:
     return "\n".join(lines).strip("\n")
 
 
-def prediction(readme: str) -> str | None:
+def prediction(readme: str, sections: Sequence[str] = SECTIONS) -> str | None:
     bodies = section_bodies(readme)
-    texts = [trimmed(bodies.get(section, [])) for section in SECTIONS]
+    texts = [trimmed(bodies.get(section, [])) for section in sections]
     if not all(texts):
         return None
-    return "\n".join(f"{section}\n{text}" for section, text in zip(SECTIONS, texts, strict=True))
+    return "\n".join(f"{section}\n{text}" for section, text in zip(sections, texts, strict=True))
 
 
-def digest(readme: str) -> str | None:
-    text = prediction(readme)
+def digest(readme: str, sections: Sequence[str] = SECTIONS) -> str | None:
+    text = prediction(readme, sections)
     return None if text is None else hashlib.sha256(text.encode("utf-8")).hexdigest()

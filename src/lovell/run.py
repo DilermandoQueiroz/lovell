@@ -10,7 +10,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
-from lovell import diff, experiments, records
+from lovell import config, diff, experiments, records
 
 METRICS = "LOVELL_METRICS"
 
@@ -20,12 +20,14 @@ def error(message: str, code: int = 2) -> int:
     return code
 
 
-def prediction_at(root: Path, commit: str, name: str) -> str | None:
+def prediction_at(root: Path, commit: str, name: str, settings: config.Config) -> str | None:
     try:
-        readme = diff.git(root, "show", f"{commit}:{experiments.readme_path(name)}")
+        readme = diff.git(
+            root, "show", f"{commit}:{experiments.readme_path(name, settings.experiments)}"
+        )
     except diff.GitError:
         return None
-    return experiments.digest(readme)
+    return experiments.digest(readme, settings.prediction)
 
 
 def read_metrics(path: Path) -> dict[str, float]:
@@ -66,6 +68,7 @@ def main(args: argparse.Namespace) -> int:
             .rsplit("\n", 1)
         )
         root = Path(root_text)
+        settings = config.load_current(root)
         clean = not diff.git(
             root,
             "status",
@@ -75,11 +78,11 @@ def main(args: argparse.Namespace) -> int:
             "--no-renames",
             "--",
             ".",
-            f":(exclude){records.RUNS_DIR}/",
+            f":(exclude){settings.runs}/",
         )
-    except (diff.GitError, OSError) as exc:
+    except (config.ConfigError, diff.GitError, OSError) as exc:
         return error(str(exc))
-    prediction = prediction_at(root, commit, name) if name is not None else None
+    prediction = prediction_at(root, commit, name, settings) if name is not None else None
     seed = {} if args.seed is None else {"LOVELL_SEED": str(args.seed)}
     with tempfile.TemporaryDirectory(prefix="lovell-metrics-") as directory:
         metrics_path = Path(directory) / "metrics.json"
@@ -107,7 +110,7 @@ def main(args: argparse.Namespace) -> int:
         metrics=metrics,
     )
     try:
-        records.write(root, record)
+        records.write(root, record, settings.runs)
     except OSError as exc:
         return error(str(exc))
     return exit_code if metrics_error is None else error(metrics_error)

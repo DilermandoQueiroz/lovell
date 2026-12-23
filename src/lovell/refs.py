@@ -6,13 +6,13 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 from xml.etree import ElementTree
 
-from lovell import bib, diff, report
+from lovell import bib, config, diff, report
 from lovell.gates import citations
 
-BIBLIOGRAPHY = citations.BIBLIOGRAPHY
 CROSSREF = "https://api.crossref.org/works/"
 ARXIV = "https://export.arxiv.org/api/query?id_list="
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -75,7 +75,7 @@ def normalized(title: str) -> str:
 
 
 def finding(entry: bib.Entry, cause: str, fix: str) -> report.Finding:
-    return report.Finding("refs", cause, fix, BIBLIOGRAPHY, entry.line)
+    return report.Finding("refs", cause, fix, line=entry.line)
 
 
 def verify(entry: bib.Entry) -> list[report.Finding]:
@@ -102,26 +102,27 @@ def verify(entry: bib.Entry) -> list[report.Finding]:
 
 
 def check(root: Path) -> list[report.Finding]:
-    paper = root / "paper"
+    settings = config.load_current(root)
+    paper, bibliography = root / settings.paper, settings.bibliography
     if not paper.is_dir():
         return []
     _, cited = citations.read_citations(root, paper)
     if not cited:
         return []
     try:
-        entries = bib.parse((root / BIBLIOGRAPHY).read_text(encoding="utf-8"))
+        entries = bib.parse((root / bibliography).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise RefsError(f"cannot read {BIBLIOGRAPHY}: {error}") from error
+        raise RefsError(f"cannot read {bibliography}: {error}") from error
     keys = dict.fromkeys(key for _, _, key in cited)
     chosen = sorted((entries[key] for key in keys if key in entries), key=lambda e: e.line)
-    return [found for entry in chosen for found in verify(entry)]
+    return [replace(found, path=bibliography) for entry in chosen for found in verify(entry)]
 
 
 def main(args: argparse.Namespace) -> int:
     try:
         root = Path(diff.git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
         findings = check(root)
-    except (diff.GitError, RefsError) as error:
+    except (config.ConfigError, diff.GitError, RefsError) as error:
         if args.json:
             print(report.error_json(str(error)))
         else:

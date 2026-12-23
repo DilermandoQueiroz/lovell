@@ -8,7 +8,6 @@ from pathlib import Path
 
 from lovell import config, diff, report
 
-CLAIMS = "paper/claims.toml"
 OK = "lovell review: ok"
 TAIL_LINES = 30
 FINDING = re.compile(r"(?:(?P<path>\S+?)(?::(?P<line>\d+))? )?review: (?P<cause>.+?) → (?P<fix>.+)")
@@ -38,11 +37,11 @@ def new_file_patch(root: Path, path: str) -> str:
     return result.stdout
 
 
-def build_prompt(root: Path, patch: str) -> str:
+def build_prompt(root: Path, patch: str, manifest: str) -> str:
     sections = [resources.files("lovell").joinpath("review_prompt.md").read_text("utf-8")]
-    claims = root / CLAIMS
+    claims = root / manifest
     if claims.is_file():
-        sections.append(f"## {CLAIMS}\n\n{claims.read_text('utf-8', errors='replace')}")
+        sections.append(f"## {manifest}\n\n{claims.read_text('utf-8', errors='replace')}")
     sections.append(f"## Diff\n\n{patch}")
     return "\n".join(sections)
 
@@ -93,7 +92,7 @@ def ask(root: Path, args: argparse.Namespace) -> list[report.Finding]:
             f"the diff has {size} changed lines, above review_max_lines = "
             f"{settings.review_max_lines}; split the change or raise the limit"
         )
-    prompt = build_prompt(root, unified_diff(root, changes))
+    prompt = build_prompt(root, unified_diff(root, changes), settings.claims_manifest)
     result = subprocess.run(
         settings.reviewer,
         shell=True,

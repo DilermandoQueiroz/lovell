@@ -2,53 +2,65 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from lovell import experiments
-from lovell.config import FILENAME, Config, PinError
+from lovell.config import FILENAME, Config, PinError, proposed
 from lovell.diff import Diff
 from lovell.gates import citations, claims, figures, knowledge, terms
-from lovell.gates.block import proposed_policy
 from lovell.report import Finding
-
-PAPER = "paper"
 
 
 @dataclass(frozen=True)
 class Subject:
     gate: str
-    folders: tuple[str, ...]
-    path: str
-    exists: Callable[[Path], bool]
+    key: str
+    folder_keys: tuple[str, ...]
+    exists: Callable[[Path, Config], bool]
+    file: str = ""
+
+    def path(self, config: Config) -> str:
+        value = getattr(config, self.key)
+        return value if self.key == "claims_manifest" else f"{value}/{self.file}"
 
 
-def has_experiments(root: Path) -> bool:
-    return any((root / experiments.EXPERIMENTS_DIR).glob("*/"))
-
-
-def has_citations(root: Path) -> bool:
-    return any(citations.read_citations(root, root / PAPER))
+def has_experiments(root: Path, config: Config) -> bool:
+    return any((root / config.experiments).glob("*/"))
 
 
 SUBJECTS = (
-    Subject(
-        "prereg",
-        (experiments.EXPERIMENTS_DIR,),
-        f"{experiments.EXPERIMENTS_DIR}/",
-        has_experiments,
-    ),
-    Subject("claims", (PAPER, experiments.EXPERIMENTS_DIR), claims.MANIFEST, claims.has_claims),
-    Subject("citations", (PAPER,), f"{PAPER}/", has_citations),
-    Subject("figures", (PAPER,), f"{figures.FIGURES}/", figures.has_figures),
-    Subject("terms", (PAPER,), terms.TERMS, terms.has_terms),
-    Subject("knowledge", (knowledge.KNOWLEDGE,), f"{knowledge.KNOWLEDGE}/", knowledge.has_notes),
+    Subject("prereg", "experiments", ("experiments",), has_experiments),
+    Subject("claims", "claims_manifest", ("paper", "experiments"), claims.has_claims),
+    Subject("citations", "paper", ("paper",), citations.has_citations),
+    Subject("figures", "figures_dir", ("paper",), figures.has_figures),
+    Subject("terms", "paper", ("paper",), terms.has_terms, terms.TERMS),
+    Subject("knowledge", "knowledge_dir", ("knowledge_dir",), knowledge.has_notes),
 )
 
 
-def has_files(root: Path, folders: tuple[str, ...]) -> bool:
+def has_files(root: Path, folders: list[str]) -> bool:
     return any(path.is_file() for folder in folders for path in (root / folder).rglob("*"))
 
 
-def enabled(config: Config) -> list[Subject]:
-    return [subject for subject in SUBJECTS if getattr(config, subject.gate)]
+def folder_keys(subject: Subject, config: Config) -> tuple[str, ...]:
+    if subject.gate == "figures" and config.figures_dir != Config(paper=config.paper).figures_dir:
+        return ("figures_dir",)
+    return subject.folder_keys
+
+
+def idle(root: Path, config: Config) -> list[Subject]:
+    return [
+        subject
+        for subject in SUBJECTS
+        if getattr(config, subject.gate) and not subject.exists(root, config)
+    ]
+
+
+def no_experiments(config: Config) -> Finding:
+    headings = " and ".join(f"## {heading}" for heading in config.prediction)
+    return Finding(
+        "prereg",
+        f"no experiment has a prediction, {config.experiments}/ holds no <name>/README.md",
+        f"give each experiment a directory whose README.md holds {headings}",
+        FILENAME,
+    )
 
 
 def notes(diff: Diff, config: Config) -> list[Finding]:
@@ -56,26 +68,29 @@ def notes(diff: Diff, config: Config) -> list[Finding]:
         Finding(
             subject.gate,
             "nothing to check",
-            f"if yours are elsewhere, move them there or set {subject.gate} = false",
-            subject.path,
+            f"if yours are elsewhere, set {subject.key} in {FILENAME} or {subject.gate} = false",
+            subject.path(config),
+            detail=subject.key,
         )
-        for subject in enabled(config)
-        if not subject.exists(diff.root)
+        for subject in idle(diff.root, config)
     ]
 
 
 def run(diff: Diff, config: Config) -> list[Finding]:
     try:
-        proposed = proposed_policy(diff) or config
+        change = proposed(diff.root) or config
     except PinError:
         return []
-    return [
-        Finding(
-            subject.gate,
-            f"nothing to check, {subject.path} is missing or empty",
-            f"move yours there or set {subject.gate} = false",
-            FILENAME,
-        )
-        for subject in enabled(config)
-        if getattr(proposed, subject.gate) and not has_files(diff.root, subject.folders)
-    ]
+    findings = []
+    for subject in idle(diff.root, config):
+        keys = folder_keys(subject, config)
+        if not getattr(change, subject.gate):
+            continue
+        if has_files(diff.root, [getattr(config, key) for key in keys]):
+            if subject.gate == "prereg" and config.experiments != Config().experiments:
+                findings.append(no_experiments(config))
+            continue
+        cause = f"nothing to check, {subject.path(config)} is missing or empty"
+        fix = f'set {keys[0]} = "<your folder>" or {subject.gate} = false'
+        findings.append(Finding(subject.gate, cause, fix, FILENAME))
+    return findings

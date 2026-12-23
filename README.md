@@ -51,6 +51,24 @@ comments = true
 | `review_max_lines` | `lovell review` refuses larger diffs (default 1000). |
 | `lovell` | The lovell version to run, such as `"0.3"` (any 0.3.x) or `"0.3.1"`; another version exits 2, so an upgrade is a reviewed change to the pin. |
 
+A repository that already has its own folders sets their paths; the defaults are what
+`lovell init --research` writes. `run`, `review` and `refs` read them too. `unmeasured`
+
+| Key | Default | Holds |
+|-----|---------|-------|
+| `experiments` | `"experiments"` | One directory per experiment. |
+| `prediction` | `["Prediction", "Refuted if"]` | The README headings whose text is the prediction. |
+| `runs` | `"runs"` | The run records. |
+| `paper` | `"paper"` | The paper's files and its `terms.toml`. |
+| `claims_manifest` | `claims.toml` in `paper` | The claims. |
+| `bibliography` | `references.bib` in `paper` | The BibTeX library. |
+| `figures_dir` | `figures` in `paper` | The figures and their sidecars. |
+| `knowledge_dir` | `"knowledge"` | The notes. |
+
+Paths are relative to the repository root. After changing one, run `uvx lovell init` to update
+the block in `AGENTS.md`. While the base's path does not exist, lovell reads the one the change
+sets, so the pull request that sets a path is already checked on it.
+
 Then run it before opening a pull request:
 
 ```

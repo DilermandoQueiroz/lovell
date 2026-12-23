@@ -1,12 +1,12 @@
 import re
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from lovell.config import Config
 from lovell.diff import Diff
 from lovell.report import Finding
 
-TERMS = "paper/terms.toml"
+TERMS = "terms.toml"
 VERBATIM = re.compile(r"\\begin\{(verbatim\*?|lstlisting)\}.*?\\end\{\1\}", re.DOTALL)
 VERB = re.compile(r"\\verb\*?([^\sa-zA-Z*]).*?\1")
 COMMENT = re.compile(r"(?<!\\)%[^\n]*")
@@ -46,7 +46,7 @@ def check(files: dict[str, str], data: dict) -> list[Finding]:
 
 def read_terms(paper: Path) -> dict:
     try:
-        data = tomllib.loads((paper / "terms.toml").read_text(encoding="utf-8"))
+        data = tomllib.loads((paper / TERMS).read_text(encoding="utf-8"))
     except FileNotFoundError:
         return {}
     except (OSError, UnicodeError, tomllib.TOMLDecodeError) as error:
@@ -63,8 +63,8 @@ def read_terms(paper: Path) -> dict:
     return data
 
 
-def has_terms(root: Path) -> bool:
-    paper = root / "paper"
+def has_terms(root: Path, config: Config) -> bool:
+    paper = root / config.paper
     try:
         data = read_terms(paper)
     except ValueError:
@@ -73,7 +73,7 @@ def has_terms(root: Path) -> bool:
 
 
 def run(diff: Diff, config: Config) -> list[Finding]:
-    paper = diff.root / "paper"
+    paper = diff.root / config.paper
     if not config.terms or not paper.is_dir():
         return []
     try:
@@ -81,7 +81,7 @@ def run(diff: Diff, config: Config) -> list[Finding]:
     except ValueError as error:
         cause = f"invalid terms file ({error})"
         fix = "write [[term]] tables with name, definition and avoid"
-        return [Finding("terms", cause, fix, TERMS, 1)]
+        return [Finding("terms", cause, fix, str(PurePosixPath(config.paper, TERMS)), 1)]
     findings, files = [], {}
     for file in sorted(paper.rglob("*.tex")):
         if not file.is_file():
