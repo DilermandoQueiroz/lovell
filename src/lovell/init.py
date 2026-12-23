@@ -1,12 +1,13 @@
 import argparse
 import json
+import os
 import re
 import sys
 from importlib.resources import files
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from string import Template
 
-from lovell import config, diff, experiments
+from lovell import config, diff, layout
 
 START = "<!-- lovell:start -->"
 END = "<!-- lovell:end -->"
@@ -21,7 +22,7 @@ RESEARCH_POLICY = "prereg = true\nclaims = true\ncitations = true\nfigures = tru
 EXPERIMENTS_README = """# Experiments
 
 One directory per experiment, named `[A-Za-z0-9._-]+`, with a `README.md` that holds a
-`## Prediction` and a `## Refuted if` section. Commit it before the first run, then run
+SECTIONS section. Commit it before the first run, then run
 with `uvx lovell run --experiment <name> --seed <n> -- <command>`.
 """
 PAPER = r"""\documentclass{article}
@@ -84,22 +85,20 @@ AGENT_FILES = (
 )
 NOT_CHECKS = ("setup", "install", "checkout", "lovell")
 RUN = re.compile(r"^(\s*(?:-\s+)?)run:\s*(.*)$")
-SCAFFOLD = {
-    f"{experiments.EXPERIMENTS_DIR}/README.md": EXPERIMENTS_README,
-    "paper/claims.toml": CLAIMS,
-    "paper/main.tex": PAPER,
-    "paper/references.bib": "",
-}
 
 
 class BlockError(Exception):
     pass
 
 
+def sections(policy: config.Config, space: str = " ") -> str:
+    return f" and a{space}".join(f"`## {heading}`" for heading in policy.prediction)
+
+
 def research_block(policy: config.Config) -> str:
     return RESEARCH_TEMPLATE.substitute(
         experiments=policy.experiments,
-        sections=" and a\n  ".join(f"`## {heading}`" for heading in policy.prediction),
+        sections=sections(policy, "\n  "),
         runs=policy.runs,
         claims_manifest=policy.claims_manifest,
         bibliography=policy.bibliography,
@@ -138,9 +137,11 @@ def create(root: Path, name: str, content: str) -> None:
     print(f"wrote {name}")
 
 
-def write_policy(root: Path, research: bool) -> None:
-    if (root / config.FILENAME).exists():
-        hint = "; add prereg, claims, citations and figures = true to it" if research else ""
+def write_policy(root: Path, policy: config.Config | None, research: bool) -> None:
+    if policy is not None:
+        on = policy.prereg and policy.claims and policy.citations and policy.figures
+        add = "; add prereg, claims, citations and figures = true to it"
+        hint = add if research and not on else ""
         print(f"{config.FILENAME} exists, left unchanged{hint}")
         return
     create(root, config.FILENAME, POLICY + (RESEARCH_POLICY if research else ""))
@@ -270,6 +271,36 @@ def list_agent_files(root: Path) -> None:
             print(f"{name}: another agent instruction file; point it at AGENTS.md")
 
 
+def report_found(policy: config.Config, found: dict[str, list[str]]) -> None:
+    for key, paths in found.items():
+        print(
+            f'found {", ".join(paths)} → set {key} = "{paths[0]}" in {config.FILENAME},'
+            f" or create {getattr(policy, key)} if it is something else"
+        )
+    if found:
+        print("then run lovell init --research again to write the rest")
+
+
+def paper_template(policy: config.Config) -> str:
+    library = PurePosixPath(policy.bibliography)
+    cited = os.path.relpath(library.with_suffix(""), policy.paper)
+    text = PAPER.replace("claims.toml", PurePosixPath(policy.claims_manifest).name)
+    return text.replace("references.bib", library.name).replace("{references}", f"{{{cited}}}")
+
+
+def scaffold(root: Path, policy: config.Config, found: dict[str, list[str]]) -> None:
+    if "experiments" not in found:
+        readme = EXPERIMENTS_README.replace("SECTIONS", sections(policy))
+        create(root, f"{policy.experiments}/README.md", readme)
+    if "paper" in found:
+        return
+    create(root, policy.claims_manifest, CLAIMS.replace("from runs/", f"from {policy.runs}/"))
+    if not any((root / policy.paper).rglob("*.tex")):
+        create(root, f"{policy.paper}/main.tex", paper_template(policy))
+    if "bibliography" not in found:
+        create(root, policy.bibliography, "")
+
+
 def write_workflow(root: Path) -> None:
     if any("lovell" in path.read_text(encoding="utf-8") for path in workflow_files(root)):
         return
@@ -285,10 +316,11 @@ def main(args: argparse.Namespace) -> int:
         agents = root / "AGENTS.md"
         text = agents.read_text(encoding="utf-8") if agents.exists() else ""
         updated = with_block(text, render_block(effective, args.research))
+        found = layout.find(root, effective) if args.research else {}
     except (diff.GitError, BlockError, config.ConfigError) as error:
         print(f"lovell: {error}", file=sys.stderr)
         return 2
-    write_policy(root, args.research)
+    write_policy(root, policy, args.research)
     agents.write_text(updated, encoding="utf-8")
     print("wrote the lovell block in AGENTS.md")
     create(root, "CLAUDE.md", "@AGENTS.md\n")
@@ -296,8 +328,8 @@ def main(args: argparse.Namespace) -> int:
     list_agent_files(root)
     write_workflow(root)
     if args.research:
-        for name, content in SCAFFOLD.items():
-            create(root, name, content)
+        report_found(effective, found)
+        scaffold(root, effective, found)
     if policy is not None and policy.lovell is None:
         print(f'{config.FILENAME} pins no version; add lovell = "{PIN}"')
     if policy is None or policy.check is None:
