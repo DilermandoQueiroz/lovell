@@ -1,3 +1,4 @@
+import os
 import re
 from pathlib import Path
 from urllib.parse import unquote
@@ -7,7 +8,6 @@ from lovell.config import Config
 from lovell.diff import Diff
 from lovell.report import Finding
 
-KNOWLEDGE = "knowledge"
 RESERVED = {"index.md", "log.md"}
 FENCE = re.compile(r"^\s*(```|~~~)")
 TOP_KEY = re.compile(r"^([^\s:#][^:]*):(?:\s+(.*))?$")
@@ -62,26 +62,26 @@ def links(lines: list[str], first: int) -> list[tuple[int, str]]:
     return found
 
 
-def resolve(root: Path, note: Path, target: str) -> Path | None:
+def resolve(root: Path, note: Path, target: str, config: Config) -> Path | None:
     path = unquote(target.split("#", 1)[0].split("?", 1)[0])
     if not path:
         return note
-    start = root / KNOWLEDGE if path.startswith("/") else note.parent
+    start = root / config.knowledge_dir if path.startswith("/") else note.parent
     resolved = (start / path.lstrip("/")).resolve()
     return resolved if resolved.is_relative_to(root.resolve()) else None
 
 
-def run_id(root: Path, path: Path) -> str | None:
-    runs = (root / records.RUNS_DIR).resolve()
+def run_id(root: Path, path: Path, config: Config) -> str | None:
+    runs = (root / config.runs).resolve()
     if path.parent != runs or path.suffix != ".json":
         return None
     return path.stem if records.ID_PATTERN.fullmatch(path.stem) else None
 
 
-def check_run(root: Path, identifier: str, name: str, line: int) -> list[Finding]:
+def check_run(root: Path, identifier: str, name: str, line: int, config: Config) -> list[Finding]:
     fix = "cite a clean, successful run"
     try:
-        record = records.read(root, identifier)
+        record = records.read(root, identifier, config.runs)
     except records.RecordError as error:
         return [Finding("knowledge", str(error), fix, name, line)]
     if not record.clean:
@@ -92,7 +92,7 @@ def check_run(root: Path, identifier: str, name: str, line: int) -> list[Finding
     return []
 
 
-def check_note(root: Path, note: Path) -> list[Finding]:
+def check_note(root: Path, note: Path, config: Config) -> list[Finding]:
     name = note.relative_to(root).as_posix()
     try:
         text = note.read_text(encoding="utf-8")
@@ -111,36 +111,38 @@ def check_note(root: Path, note: Path) -> list[Finding]:
     for line, target in targets:
         if SCHEME.match(target):
             continue
-        path = resolve(root, note, target)
+        path = resolve(root, note, target, config)
         if path is None or not path.exists():
             cause = f"'{target}' does not exist"
             fix = "link a file in the repository, relative to the note or from the knowledge root"
             findings.append(Finding("knowledge", cause, fix, name, line))
             continue
-        if identifier := run_id(root, path):
-            findings.extend(check_run(root, identifier, name, line))
+        if identifier := run_id(root, path, config):
+            findings.extend(check_run(root, identifier, name, line, config))
             if (line, target) in resources:
                 cited_runs.append(identifier)
     if keys["type"] == "finding" and not cited_runs:
         cause = "finding cites no run"
-        fix = "add a sources entry whose resource is ../runs/<run id>.json"
+        runs = os.path.relpath(config.runs, config.knowledge_dir)
+        fix = f"add a sources entry whose resource is {runs}/<run id>.json"
         findings.append(Finding("knowledge", cause, fix, name, 1))
     return findings
 
 
-def check_logs(diff: Diff) -> list[Finding]:
+def check_logs(diff: Diff, config: Config) -> list[Finding]:
     findings = []
     for change in diff.files:
         path = Path(change.path)
-        if path.parts[:1] == (KNOWLEDGE,) and path.name == "log.md" and change.removed:
+        inside = path.is_relative_to(config.knowledge_dir)
+        if inside and path.name == "log.md" and change.removed:
             cause = f"{change.removed} existing log line(s) changed or removed"
             fix = "restore them and add a new dated entry at the top instead"
             findings.append(Finding("knowledge", cause, fix, change.path, 1))
     return findings
 
 
-def read_notes(root: Path) -> list[Path]:
-    directory = root / KNOWLEDGE
+def read_notes(root: Path, config: Config) -> list[Path]:
+    directory = root / config.knowledge_dir
     return sorted(
         path
         for path in directory.rglob("*.md")
@@ -150,13 +152,13 @@ def read_notes(root: Path) -> list[Path]:
     )
 
 
-def has_notes(root: Path) -> bool:
-    return bool(read_notes(root))
+def has_notes(root: Path, config: Config) -> bool:
+    return bool(read_notes(root, config))
 
 
 def run(diff: Diff, config: Config) -> list[Finding]:
-    if not config.knowledge or not (diff.root / KNOWLEDGE).is_dir():
+    if not config.knowledge or not (diff.root / config.knowledge_dir).is_dir():
         return []
-    notes = read_notes(diff.root)
-    findings = [finding for note in notes for finding in check_note(diff.root, note)]
-    return findings + check_logs(diff)
+    notes = read_notes(diff.root, config)
+    findings = [finding for note in notes for finding in check_note(diff.root, note, config)]
+    return findings + check_logs(diff, config)

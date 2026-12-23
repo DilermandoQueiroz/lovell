@@ -1,11 +1,21 @@
 import re
 import subprocess
 import tomllib
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, fields, replace
 from importlib.metadata import version
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+
+from lovell import diff
+from lovell.experiments import EXPERIMENTS_DIR, SECTIONS
+from lovell.records import RUNS_DIR
 
 FILENAME = "lovell.toml"
+PAPER_FILES = {
+    "claims_manifest": "claims.toml",
+    "bibliography": "references.bib",
+    "figures_dir": "figures",
+}
+LAYOUT = ("experiments", "runs", "paper", *PAPER_FILES, "knowledge_dir")
 
 
 class ConfigError(Exception):
@@ -34,6 +44,19 @@ class Config:
     reviewer: str | None = None
     review_max_lines: int = 1000
     lovell: str | None = None
+    experiments: str = EXPERIMENTS_DIR
+    prediction: tuple[str, ...] = SECTIONS
+    runs: str = RUNS_DIR
+    paper: str = "paper"
+    claims_manifest: str = ""
+    bibliography: str = ""
+    figures_dir: str = ""
+    knowledge_dir: str = "knowledge"
+
+    def __post_init__(self) -> None:
+        for key, name in PAPER_FILES.items():
+            if not getattr(self, key):
+                object.__setattr__(self, key, str(PurePosixPath(self.paper, name)))
 
 
 EXPECTED_TYPES = {
@@ -53,6 +76,8 @@ EXPECTED_TYPES = {
     "reviewer": str,
     "review_max_lines": int,
     "lovell": str,
+    "prediction": list,
+    **dict.fromkeys(LAYOUT, str),
 }
 
 
@@ -86,9 +111,49 @@ def read_policy(root: Path, base: str) -> bytes | None:
         raise ConfigError(f"{FILENAME}: {error.strerror}") from error
 
 
+def proposed(root: Path) -> Config | None:
+    path = root / FILENAME
+    if not path.is_file():
+        return None
+    try:
+        return parse(path.read_bytes())
+    except PinError:
+        raise
+    except ConfigError:
+        return None
+
+
+def with_proposed_layout(root: Path, policy: Config) -> Config:
+    try:
+        change = proposed(root)
+    except PinError:
+        return policy
+    if change is None:
+        return policy
+    missing = [key for key in LAYOUT if not (root / getattr(policy, key)).exists()]
+    if "experiments" in missing:
+        missing.append("prediction")
+    return replace(policy, **{key: getattr(change, key) for key in missing})
+
+
 def load(root: Path, base: str) -> Config:
     data = read_policy(root, base)
-    return Config() if data is None else parse(data)
+    return with_proposed_layout(root, Config() if data is None else parse(data))
+
+
+def load_current(root: Path) -> Config:
+    try:
+        base = diff.resolve_base(root, None)
+    except diff.GitError:
+        base = "HEAD"
+    return load(root, base)
+
+
+def inside(key: str, value: str) -> str:
+    path = PurePosixPath(value)
+    if not value or path.is_absolute() or ".." in path.parts:
+        raise ConfigError(f"{FILENAME}: '{key}' must be a path inside the repository")
+    return str(path)
 
 
 def parse(raw: bytes) -> Config:
@@ -117,6 +182,15 @@ def parse(raw: bytes) -> Config:
         raise ConfigError(f"{FILENAME}: 'seeds' must be a positive number of seeds")
     if data.get("review_max_lines", 1) < 1:
         raise ConfigError(f"{FILENAME}: 'review_max_lines' must be a positive number of lines")
+    headings = data.get("prediction", SECTIONS)
+    if not headings or not all(isinstance(item, str) and item.strip() for item in headings):
+        raise ConfigError(f"{FILENAME}: 'prediction' must be a list of README headings")
+    data["prediction"] = tuple(item.strip() for item in headings)
     data["scope"] = tuple(data.get("scope", ()))
     data["exclude"] = tuple(data.get("exclude", ()))
-    return Config(**data)
+    data.update({key: inside(key, data[key]) for key in LAYOUT if key in data})
+    policy = Config(**data)
+    for key in ("experiments", "paper"):
+        if PurePosixPath(getattr(policy, key)).is_relative_to(policy.runs):
+            raise ConfigError(f"{FILENAME}: 'runs' must not hold '{key}'")
+    return policy

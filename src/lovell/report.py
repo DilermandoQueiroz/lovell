@@ -27,9 +27,10 @@ def ok_text(command: str, notes: Sequence[Finding]) -> str:
     if not notes:
         return f"lovell {command}: ok"
     idle = ", ".join(f"{note.gate} ({note.path})" for note in notes)
+    keys = ", ".join(dict.fromkeys(note.detail for note in notes))
     return (
         f"lovell {command}: ok, but nothing to check for {idle}"
-        " → if yours are elsewhere, move them there or set the gate to false"
+        f" → if yours are elsewhere, set {keys} in lovell.toml, or turn the gate off"
     )
 
 

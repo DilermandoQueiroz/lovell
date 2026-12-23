@@ -4,6 +4,26 @@ The files that `lovell run` and the `prereg`, `claims`, `citations`, `figures` a
 and write. They are plain files, committed with the code, so any agent can produce them by
 hand. `unmeasured`
 
+Paths and headings below are the defaults. A repository with its own layout changes them in
+`lovell.toml`:
+
+```toml
+experiments = "expeditions"
+prediction = ["Hypothesis and prediction"]
+runs = "runs"
+paper = "manuscript"
+claims_manifest = "manuscript/claims.toml"
+bibliography = "library.bib"
+figures_dir = "manuscript/figures"
+knowledge_dir = "knowledge"
+```
+
+`claims_manifest`, `bibliography` and `figures_dir` default to `claims.toml`, `references.bib` and
+`figures` inside `paper`; `terms.toml` is always there. `runs` cannot hold `experiments` or `paper`,
+since `lovell run` ignores uncommitted files under it. Set the layout before the first run: the
+headings are part of the prediction's hash, so changing them later moves every prediction.
+`unmeasured`
+
 ## Run records
 
 `lovell run [--experiment NAME] [--seed N] -- <command>` writes one record per run at
@@ -65,7 +85,9 @@ The median improves by less than 10% over 3 seeds.
 
 The prediction is the text of both sections: each section's body with trailing spaces
 removed from every line and blank lines removed from both ends, joined as
-`Prediction\n<body>\nRefuted if\n<body>`. Its SHA-256 is the record's `prediction`.
+`Prediction\n<body>\nRefuted if\n<body>`. Its SHA-256 is the record's `prediction`. With other
+headings in `prediction`, the rule is the same over those headings, in the order listed; each
+must be a level-2 section with text.
 
 ## Claims
 
@@ -168,6 +190,8 @@ A gate that is on and finds nothing to check says so, for these three and for `f
 - When the folder has files but nothing to check yet, as after `lovell init --research`, the
   check passes and its `ok` line names the gate and the path it read.
 - A change that turns such a gate off in `lovell.toml` passes, since the gate checked nothing.
+  A path the base sets that does not exist gives way to the one the change sets.
+- A `figures_dir` outside its default must exist, even when the paper does.
 
 `prereg`, the prediction comes first:
 

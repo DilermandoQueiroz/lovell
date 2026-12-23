@@ -9,7 +9,6 @@ from lovell.config import Config
 from lovell.diff import Diff
 from lovell.report import Finding
 
-MANIFEST = "paper/claims.toml"
 CITATION = re.compile(r"(?:\{claim:|\\claim\{)([A-Za-z0-9._-]+)\}")
 PAPER_SUFFIXES = {".md", ".tex", ".typ"}
 
@@ -35,8 +34,8 @@ def read_measure(entry: dict, claim_id: str) -> tuple[str | None, Decimal | None
     return metric, Decimal(value)
 
 
-def read_claims(root: Path) -> dict[str, Claim]:
-    with (root / MANIFEST).open("rb") as file:
+def read_claims(manifest: Path) -> dict[str, Claim]:
+    with manifest.open("rb") as file:
         entries = tomllib.load(file, parse_float=Decimal).get("claim", [])
     if not isinstance(entries, list):
         raise ValueError("expected an array of [[claim]] tables")
@@ -63,11 +62,11 @@ def read_claims(root: Path) -> dict[str, Claim]:
     return claims
 
 
-def check_value(claim: Claim, measured: list[float]) -> list[Finding]:
+def check_value(claim: Claim, measured: list[float], manifest: str) -> list[Finding]:
     if claim.metric is None or claim.value is None:
         cause = f"claim '{claim.id}' names no metric"
         fix = "add the `metric` its runs record and the `value` the paper states"
-        return [Finding("claims", cause, fix, MANIFEST, 1)]
+        return [Finding("claims", cause, fix, manifest, 1)]
     if not measured:
         return []
     mean = sum(map(Decimal, measured)) / len(measured)
@@ -79,19 +78,20 @@ def check_value(claim: Claim, measured: list[float]) -> list[Finding]:
         f" but its runs average {float(mean):.6g}"
     )
     fix = f"state the mean of the cited runs, rounded to the digits written in '{claim.id}'"
-    return [Finding("claims", cause, fix, MANIFEST, 1)]
+    return [Finding("claims", cause, fix, manifest, 1)]
 
 
-def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
+def check_evidence(root: Path, claim: Claim, config: Config) -> list[Finding]:
     findings = []
+    manifest, required = config.claims_manifest, config.seeds
     seeds = set()
     measured = []
     incomplete = False
     fix = f"cite a clean, successful run of '{claim.experiment}' for claim '{claim.id}'"
     for run_id in dict.fromkeys(claim.runs):
-        path = records.relative_path(run_id)
+        path = records.relative_path(run_id, config.runs)
         try:
-            record = records.read(root, run_id)
+            record = records.read(root, run_id, config.runs)
         except records.RecordError as error:
             findings.append(Finding("claims", str(error), fix, path, 1))
             incomplete = True
@@ -113,17 +113,17 @@ def check_evidence(root: Path, claim: Claim, required: int) -> list[Finding]:
             findings.append(
                 Finding("claims", cause, f"write it to $LOVELL_METRICS; {fix}", path, 1)
             )
-    findings.extend(check_value(claim, [] if incomplete else measured))
+    findings.extend(check_value(claim, [] if incomplete else measured, manifest))
     if len(seeds) < required:
         cause = f"claim '{claim.id}' has fewer than {required} distinct, non-null seeds"
         runs = f"cite {required} clean, successful runs of '{claim.experiment}'"
-        findings.append(Finding("claims", cause, f"{runs} with distinct seeds", MANIFEST, 1))
+        findings.append(Finding("claims", cause, f"{runs} with distinct seeds", manifest, 1))
     return findings
 
 
-def check_citations(root: Path, paper: Path, claims: dict[str, Claim]) -> list[Finding]:
+def check_citations(root: Path, claims: dict[str, Claim], config: Config) -> list[Finding]:
     findings = []
-    for file in sorted(paper.rglob("*")):
+    for file in sorted((root / config.paper).rglob("*")):
         if file.suffix not in PAPER_SUFFIXES or not file.is_file():
             continue
         path = file.relative_to(root).as_posix()
@@ -143,7 +143,7 @@ def check_citations(root: Path, paper: Path, claims: dict[str, Claim]) -> list[F
                         Finding(
                             "claims",
                             f"unknown claim '{claim_id}'",
-                            f"define the claim in {MANIFEST} or correct the citation",
+                            f"define the claim in {config.claims_manifest} or correct the citation",
                             path,
                             line,
                         )
@@ -151,20 +151,21 @@ def check_citations(root: Path, paper: Path, claims: dict[str, Claim]) -> list[F
     return findings
 
 
-def has_claims(root: Path) -> bool:
+def has_claims(root: Path, config: Config) -> bool:
+    manifest = root / config.claims_manifest
     try:
-        claims = read_claims(root)
+        claims = read_claims(manifest)
     except (OSError, ValueError):
-        return (root / MANIFEST).exists()
-    return bool(claims or check_citations(root, root / "paper", claims))
+        return manifest.exists()
+    return bool(claims or check_citations(root, claims, config))
 
 
 def run(diff: Diff, config: Config) -> list[Finding]:
-    paper = diff.root / "paper"
-    if not config.claims or not paper.is_dir():
+    manifest = diff.root / config.claims_manifest
+    if not config.claims or not (manifest.exists() or (diff.root / config.paper).is_dir()):
         return []
     try:
-        claims = read_claims(diff.root)
+        claims = read_claims(manifest)
     except (OSError, ValueError) as error:
         cause = error.strerror if isinstance(error, OSError) else str(error)
         return [
@@ -172,11 +173,11 @@ def run(diff: Diff, config: Config) -> list[Finding]:
                 "claims",
                 f"invalid claims manifest ({cause})",
                 "write valid claims TOML",
-                MANIFEST,
+                config.claims_manifest,
                 1,
             )
         ]
-    findings = check_citations(diff.root, paper, claims)
+    findings = check_citations(diff.root, claims, config)
     for claim in claims.values():
-        findings.extend(check_evidence(diff.root, claim, config.seeds))
+        findings.extend(check_evidence(diff.root, claim, config))
     return findings

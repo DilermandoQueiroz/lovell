@@ -6,7 +6,6 @@ from lovell.config import Config
 from lovell.diff import Diff
 from lovell.report import Finding
 
-FIGURES = "paper/figures"
 SUFFIXES = {".pdf", ".png", ".svg", ".jpg", ".jpeg", ".eps"}
 SIDECAR = ".sources.json"
 FIELDS = {"script", "runs", "experiment"}
@@ -45,7 +44,7 @@ def read_sources(path: Path) -> tuple[str, list[str], str | None]:
     return script, runs, experiment
 
 
-def check_sources(root: Path, path: Path) -> list[Finding]:
+def check_sources(root: Path, path: Path, records_dir: str) -> list[Finding]:
     name = path.relative_to(root).as_posix()
     try:
         script, runs, experiment = read_sources(path)
@@ -63,7 +62,7 @@ def check_sources(root: Path, path: Path) -> list[Finding]:
         findings.append(Finding("figures", "figure cites no runs", fix, name, 1))
     for run_id in dict.fromkeys(runs):
         try:
-            record = records.read(root, run_id)
+            record = records.read(root, run_id, records_dir)
         except records.RecordError as error:
             findings.append(Finding("figures", str(error), fix, name, 1))
             continue
@@ -78,16 +77,16 @@ def check_sources(root: Path, path: Path) -> list[Finding]:
     return findings
 
 
-def has_figures(root: Path) -> bool:
+def has_figures(root: Path, config: Config) -> bool:
     return any(
         path.suffix.lower() in SUFFIXES or path.name.endswith(SIDECAR)
-        for path in (root / FIGURES).rglob("*")
+        for path in (root / config.figures_dir).rglob("*")
         if path.is_file()
     )
 
 
 def run(diff: Diff, config: Config) -> list[Finding]:
-    directory = diff.root / FIGURES
+    directory = diff.root / config.figures_dir
     if not config.figures or not directory.is_dir():
         return []
     files = sorted(path for path in directory.rglob("*") if path.is_file())
@@ -103,5 +102,5 @@ def run(diff: Diff, config: Config) -> list[Finding]:
             fix = "delete the sidecar or restore its figure"
             findings.append(Finding("figures", "sidecar has no figure", fix, name, 1))
         elif path.name.endswith(SIDECAR):
-            findings.extend(check_sources(diff.root, path))
+            findings.extend(check_sources(diff.root, path, config.runs))
     return findings

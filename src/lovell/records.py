@@ -60,13 +60,13 @@ def field_names(version: object) -> set[str]:
     return names - {"metrics"} if version == 1 else names
 
 
-def relative_path(record_id: str) -> str:
-    return f"{RUNS_DIR}/{record_id}.json"
+def relative_path(record_id: str, runs: str = RUNS_DIR) -> str:
+    return f"{runs}/{record_id}.json"
 
 
-def write(root: Path, record: Record) -> Path:
-    path = root / relative_path(record.id)
-    path.parent.mkdir(exist_ok=True)
+def write(root: Path, record: Record, runs: str = RUNS_DIR) -> Path:
+    path = root / relative_path(record.id, runs)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8") as file:
         json.dump(asdict(record), file, indent=2)
         file.write("\n")
@@ -87,13 +87,13 @@ def parse(raw: str, name: str) -> Record:
     if data["version"] not in (1, VERSION):
         raise RecordError(f"{name}: unsupported version {data['version']}")
     check_metrics(data["metrics"], name)
-    if not ID_PATTERN.fullmatch(data["id"]) or name != relative_path(data["id"]):
+    if not ID_PATTERN.fullmatch(data["id"]) or name.rpartition("/")[2] != f"{data['id']}.json":
         raise RecordError(f"{name}: id does not match the file name")
     return Record(**data)
 
 
-def read(root: Path, record_id: str) -> Record:
-    name = relative_path(record_id)
+def read(root: Path, record_id: str, runs: str = RUNS_DIR) -> Record:
+    name = relative_path(record_id, runs)
     try:
         raw = (root / name).read_text(encoding="utf-8")
     except FileNotFoundError as error:

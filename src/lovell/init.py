@@ -4,14 +4,16 @@ import re
 import sys
 from importlib.resources import files
 from pathlib import Path
+from string import Template
 
 from lovell import config, diff, experiments
 
 START = "<!-- lovell:start -->"
 END = "<!-- lovell:end -->"
 BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
-RESEARCH_BLOCK = files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
-FULL_BLOCK = f"{BLOCK}\n{RESEARCH_BLOCK}"
+RESEARCH_TEMPLATE = Template(
+    files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
+)
 COMMENTS_RULE = "- Added code has no comments or docstrings; names and structure explain it.\n"
 PIN = ".".join(config.running_version().split(".")[:2])
 POLICY = f'lovell = "{PIN}"\ncomments = true\n'
@@ -94,13 +96,26 @@ class BlockError(Exception):
     pass
 
 
+def research_block(policy: config.Config) -> str:
+    return RESEARCH_TEMPLATE.substitute(
+        experiments=policy.experiments,
+        sections=" and a\n  ".join(f"`## {heading}`" for heading in policy.prediction),
+        runs=policy.runs,
+        claims_manifest=policy.claims_manifest,
+        bibliography=policy.bibliography,
+    )
+
+
+FULL_BLOCK = f"{BLOCK}\n{research_block(config.Config())}"
+
+
 def uses_research(policy: config.Config) -> bool:
     return policy.prereg or policy.claims or policy.citations or policy.figures
 
 
 def render_block(policy: config.Config, research: bool = False) -> str:
     block = BLOCK if policy.comments else BLOCK.replace(COMMENTS_RULE, "")
-    return f"{block}\n{RESEARCH_BLOCK}" if research or uses_research(policy) else block
+    return f"{block}\n{research_block(policy)}" if research or uses_research(policy) else block
 
 
 def with_block(text: str, block: str) -> str:
