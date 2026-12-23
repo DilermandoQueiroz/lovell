@@ -191,7 +191,9 @@ A gate that is on and finds nothing to check says so, for these three and for `f
   check passes and its `ok` line names the gate and the path it read.
 - A change that turns such a gate off in `lovell.toml` passes, since the gate checked nothing.
   A path the base sets that does not exist gives way to the one the change sets.
-- A `figures_dir` outside its default must exist, even when the paper does.
+- A `figures_dir` outside its default must exist, even when the paper does, and an
+  `experiments` outside its default must hold an experiment: naming a folder says that yours
+  are in it.
 
 `prereg`, the prediction comes first:
 

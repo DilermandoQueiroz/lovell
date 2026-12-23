@@ -53,6 +53,16 @@ def idle(root: Path, config: Config) -> list[Subject]:
     ]
 
 
+def no_experiments(config: Config) -> Finding:
+    headings = " and ".join(f"## {heading}" for heading in config.prediction)
+    return Finding(
+        "prereg",
+        f"no experiment has a prediction, {config.experiments}/ holds no <name>/README.md",
+        f"give each experiment a directory whose README.md holds {headings}",
+        FILENAME,
+    )
+
+
 def notes(diff: Diff, config: Config) -> list[Finding]:
     return [
         Finding(
@@ -74,7 +84,11 @@ def run(diff: Diff, config: Config) -> list[Finding]:
     findings = []
     for subject in idle(diff.root, config):
         searched = folders(subject, config)
-        if not getattr(change, subject.gate) or has_files(diff.root, searched):
+        if not getattr(change, subject.gate):
+            continue
+        if has_files(diff.root, searched):
+            if subject.gate == "prereg" and config.experiments != Config().experiments:
+                findings.append(no_experiments(config))
             continue
         key = "figures_dir" if searched == [config.figures_dir] else subject.folder_keys[0]
         cause = f"nothing to check, {subject.path(config)} is missing or empty"

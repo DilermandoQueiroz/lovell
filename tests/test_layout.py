@@ -105,6 +105,17 @@ def test_a_figure_directory_and_a_knowledge_directory_are_configurable(repo, cap
     assert "resource is ../records/<run id>.json" in printed
 
 
+def test_a_configured_experiments_directory_without_experiments_fails(repo, capsys):
+    policy = 'prereg = true\nexperiments = "trials"\n'
+    write(repo, {"lovell.toml": policy, "trials/README.md": "Hypothesis: none\n"})
+
+    assert main(["check"]) == 1
+    assert out(capsys) == (
+        "lovell.toml prereg: no experiment has a prediction, trials/ holds no <name>/README.md"
+        " → give each experiment a directory whose README.md holds ## Prediction and ## Refuted if\n"
+    )
+
+
 def test_the_terms_file_sits_in_the_paper_directory(repo, capsys):
     write(
         repo,
