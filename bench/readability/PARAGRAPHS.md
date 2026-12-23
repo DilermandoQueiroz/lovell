@@ -266,9 +266,9 @@ adopted into lovell.
 | Singles flagged | at most 6 of 60 | 41 (68%) | 24 (40%) |
 
 - **Missing context or conclusion goes unnoticed.** On the 20 removals Haiku favoured the
-  original in 6, the damaged text in 4 and neither in 10. The model names a promise and quotes a
-  conclusion in almost any paragraph, damaged or not: `conclusion` was raised on none of the 10
-  texts that had lost theirs.
+  original in 6, the damaged text in 4 and neither in 10. It named a promise in all of its 420
+  replies on the articles, also when the opening had been removed, and quoted a conclusion in 29
+  of the 30 replies on texts that had lost theirs.
 - **Text from another subject is always noticed**, 10 of 10 on both models.
 - **Good paragraphs are flagged as often as before.** Haiku flags 68% of the singles;
   "the first sentence states the main point" flagged 64% in `CHECKLIST.md`. Most of it comes from
