@@ -16,3 +16,30 @@ agents are welcome on the same terms as those written by people.
 The principles are in [`PRINCIPLES.md`](PRINCIPLES.md) and the design in
 [`docs/design.md`](docs/design.md). By contributing you agree that your work is licensed
 under the [Apache License 2.0](LICENSE).
+
+## Review with Codex
+
+`uvx lovell review` sends your change to Codex. Codex can open files beyond the diff, and
+what it opens goes to OpenAI. `-s read-only` stops it from writing, not from reading files
+outside the repository. So `LOVELL_CODEX_FLAGS` must say how Codex is confined on your
+machine; while it is unset, the review stops before Codex starts.
+
+One way is a Codex profile that can read only the checkout, in
+`~/.codex/lovell.config.toml`:
+
+```toml
+[permissions.lovell.filesystem]
+":minimal" = "read"
+
+[permissions.lovell.filesystem.":workspace_roots"]
+"." = "read"
+```
+
+```
+export LOVELL_CODEX_FLAGS='-p lovell -c default_permissions="lovell"'
+```
+
+Keep both flags: `-p` loads the profile and `-c` applies it. If Codex is installed outside the
+system folders, its commands cannot start until the first table also lists its folder, as
+`"/path/to/codex" = "read"`. Codex can still read ignored files inside the checkout, so keep
+secrets and private data out of it.
