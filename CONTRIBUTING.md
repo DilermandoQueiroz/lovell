@@ -44,5 +44,7 @@ export LOVELL_CODEX_PROFILE=lovell
   `"/path/to/codex" = "read"`. Without it, Codex cannot run commands.
 - Leave `sandbox_mode` out of your Codex configuration: Codex documents that it replaces the
   profile.
+- The profile confines the commands Codex runs, not its MCP servers or connectors. Turn off
+  those a review must not reach.
 - Codex can still read ignored files inside the checkout. Keep secrets and private data out
   of it.
