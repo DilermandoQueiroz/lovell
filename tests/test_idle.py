@@ -64,6 +64,13 @@ def test_a_folder_without_files_counts_as_missing(repo):
     assert (finding.gate, finding.path) == ("knowledge", "lovell.toml")
 
 
+def test_claims_wait_for_a_paper_when_there_are_experiments(repo, capsys):
+    adopt(repo, FILLED["prereg"], "prereg = true\nclaims = true\n")
+
+    assert main(["check"]) == 0
+    assert "nothing to check for claims (paper/claims.toml)" in capsys.readouterr().out
+
+
 def test_gates_that_are_off_are_not_mentioned(repo, capsys):
     adopt(repo, {}, "comments = true\n")
 

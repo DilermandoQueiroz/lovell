@@ -163,7 +163,8 @@ A gate that is on and finds nothing to check says so, for these three and for `f
 
 - It fails when its folder is missing or holds no files: `experiments/` for `prereg`,
   `knowledge/` for `knowledge`, `paper/` for the others. Git does not keep empty folders, so
-  an empty one is missing in the next clone.
+  an empty one is missing in the next clone. `claims` alone does not fail when there are
+  `experiments/` and no `paper/`: the experiments come first.
 - When the folder has files but nothing to check yet, as after `lovell init --research`, the
   check passes and its `ok` line names the gate and the path it read.
 - A change that turns such a gate off in `lovell.toml` passes, since the gate checked nothing.

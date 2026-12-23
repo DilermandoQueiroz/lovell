@@ -15,7 +15,7 @@ PAPER = "paper"
 @dataclass(frozen=True)
 class Subject:
     gate: str
-    folder: str
+    folders: tuple[str, ...]
     path: str
     exists: Callable[[Path], bool]
 
@@ -31,20 +31,20 @@ def has_citations(root: Path) -> bool:
 SUBJECTS = (
     Subject(
         "prereg",
-        experiments.EXPERIMENTS_DIR,
+        (experiments.EXPERIMENTS_DIR,),
         f"{experiments.EXPERIMENTS_DIR}/",
         has_experiments,
     ),
-    Subject("claims", PAPER, claims.MANIFEST, claims.has_claims),
-    Subject("citations", PAPER, f"{PAPER}/", has_citations),
-    Subject("figures", PAPER, f"{figures.FIGURES}/", figures.has_figures),
-    Subject("terms", PAPER, terms.TERMS, terms.has_terms),
-    Subject("knowledge", knowledge.KNOWLEDGE, f"{knowledge.KNOWLEDGE}/", knowledge.has_notes),
+    Subject("claims", (PAPER, experiments.EXPERIMENTS_DIR), claims.MANIFEST, claims.has_claims),
+    Subject("citations", (PAPER,), f"{PAPER}/", has_citations),
+    Subject("figures", (PAPER,), f"{figures.FIGURES}/", figures.has_figures),
+    Subject("terms", (PAPER,), terms.TERMS, terms.has_terms),
+    Subject("knowledge", (knowledge.KNOWLEDGE,), f"{knowledge.KNOWLEDGE}/", knowledge.has_notes),
 )
 
 
-def has_files(folder: Path) -> bool:
-    return any(path.is_file() for path in folder.rglob("*"))
+def has_files(root: Path, folders: tuple[str, ...]) -> bool:
+    return any(path.is_file() for folder in folders for path in (root / folder).rglob("*"))
 
 
 def enabled(config: Config) -> list[Subject]:
@@ -77,5 +77,5 @@ def run(diff: Diff, config: Config) -> list[Finding]:
             FILENAME,
         )
         for subject in enabled(config)
-        if getattr(proposed, subject.gate) and not has_files(diff.root / subject.folder)
+        if getattr(proposed, subject.gate) and not has_files(diff.root, subject.folders)
     ]
