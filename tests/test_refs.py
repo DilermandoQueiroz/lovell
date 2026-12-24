@@ -272,14 +272,21 @@ def test_a_doi_in_neither_registry_says_that_both_were_asked(repo, capsys, answe
     assert second == "  DataCite has no record of it either"
 
 
-def test_html_entities_in_a_datacite_title_are_decoded(repo, capsys, answers):
-    answers[0][ARXIV_DOI_URL] = datacite_work("Current R&amp;D status", 2017)
-    arxiv_doi_paper(repo, title="Current {R\\&D} status")
+@pytest.mark.parametrize(
+    ("title", "written"),
+    [("Current R&amp;D status", "Current {R\\&D} status"), ("Cut&copy", "Cut\\&copy")],
+)
+def test_only_html_entities_in_a_datacite_title_are_decoded(repo, capsys, answers, title, written):
+    answers[0][ARXIV_DOI_URL] = datacite_work(title, 2017)
+    arxiv_doi_paper(repo, title=written)
 
     assert main(["refs"]) == 0
 
 
-@pytest.mark.parametrize("answer", ["not json", "{}", '{"data": null}', datacite_work(5, 2017)])
+@pytest.mark.parametrize(
+    "answer",
+    ["not json", "{}", '{"data": null}', datacite_work(5, 2017), datacite_work(["a"], 2017)],
+)
 def test_an_unreadable_datacite_answer_exits_two(repo, capsys, answers, answer):
     answers[0][ARXIV_DOI_URL] = answer
     arxiv_doi_paper(repo)

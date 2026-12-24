@@ -23,6 +23,7 @@ USER_AGENT = "lovell (https://github.com/DilermandoQueiroz/lovell)"
 LATEX_COMMAND = re.compile(r"\\(?:[A-Za-z]+|.)")
 NOT_ALPHANUMERIC = re.compile(r"[\W_]+")
 MARKUP = re.compile(r"<[^>]*>")
+ENTITY = re.compile(r"&#?\w+;")
 ARXIV_DOI_PREFIX = "10.48550/"
 DOI_LINK = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
 
@@ -64,7 +65,8 @@ def datacite(doi: str) -> tuple[str, str] | None:
         return None
     try:
         work = json.loads(body)["data"]["attributes"]
-        title = html.unescape((work.get("titles") or [{}])[0].get("title") or "")
+        title = (work.get("titles") or [{}])[0].get("title") or ""
+        title = ENTITY.sub(lambda entity: html.unescape(entity.group()), title)
         year = work.get("publicationYear")
     except (ValueError, LookupError, TypeError, AttributeError) as error:
         raise RefsError(f"DataCite gave an unreadable answer for '{doi}'") from error
