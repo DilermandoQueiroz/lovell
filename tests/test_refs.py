@@ -279,7 +279,7 @@ def test_html_entities_in_a_datacite_title_are_decoded(repo, capsys, answers):
     assert main(["refs"]) == 0
 
 
-@pytest.mark.parametrize("answer", ["not json", "{}", '{"data": null}'])
+@pytest.mark.parametrize("answer", ["not json", "{}", '{"data": null}', datacite_work(5, 2017)])
 def test_an_unreadable_datacite_answer_exits_two(repo, capsys, answers, answer):
     answers[0][ARXIV_DOI_URL] = answer
     arxiv_doi_paper(repo)

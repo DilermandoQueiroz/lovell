@@ -64,11 +64,11 @@ def datacite(doi: str) -> tuple[str, str] | None:
         return None
     try:
         work = json.loads(body)["data"]["attributes"]
-        title = (work.get("titles") or [{}])[0].get("title") or ""
+        title = html.unescape((work.get("titles") or [{}])[0].get("title") or "")
         year = work.get("publicationYear")
     except (ValueError, LookupError, TypeError, AttributeError) as error:
         raise RefsError(f"DataCite gave an unreadable answer for '{doi}'") from error
-    return html.unescape(title), "" if year is None else str(year)
+    return title, "" if year is None else str(year)
 
 
 def registered(doi: str) -> tuple[str, tuple[str, str] | None]:
