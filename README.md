@@ -91,11 +91,12 @@ uvx --from 'lovell==0.4.*' lovell check --base origin/main
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml` that pins the running version, the
 lovell block in `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
-`--research` also enables `prereg`, `claims` and `citations` and scaffolds `experiments/` and a
-LaTeX `paper/`. The block carries only the rules of the gates that are on, so `citations` alone adds
-nothing about runs or claims (`unmeasured`); `init` tells you to add `check` when `lovell.toml`
-has none. `check` reports a block in `AGENTS.md` that matches neither the base's `lovell.toml` nor
-the one the change proposes.
+`--research` also scaffolds `experiments/` and a LaTeX `paper/`, and a `lovell.toml` it creates
+turns on `prereg`, `claims`, `citations` and `figures`; an existing one is left as it is. The
+block carries only the rules of the gates that are on, so `citations` alone adds nothing about
+runs or claims (`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none.
+`check` reports a block in `AGENTS.md` that matches neither the base's `lovell.toml` nor the one
+the change proposes.
 
 To upgrade, raise `lovell` in `lovell.toml` and run `uvx lovell@latest init` in the same pull
 request. The version the base pins checks that pull request and leaves the block to the new one,

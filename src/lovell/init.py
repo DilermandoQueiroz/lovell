@@ -146,9 +146,11 @@ def create(root: Path, name: str, content: str) -> None:
 
 def write_policy(root: Path, policy: config.Config | None, research: bool) -> None:
     if policy is not None:
-        on = policy.prereg and policy.claims and policy.citations and policy.figures
-        add = "; add prereg, claims, citations and figures = true to it"
-        hint = add if research and not on else ""
+        add = (
+            f"; set the gates you want ({', '.join(RESEARCH_GATES)}) to true in it,"
+            " then run lovell init --research again"
+        )
+        hint = add if research and not uses_research(policy) else ""
         print(f"{config.FILENAME} exists, left unchanged{hint}")
         return
     create(root, config.FILENAME, POLICY + (RESEARCH_POLICY if research else ""))

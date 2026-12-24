@@ -159,6 +159,23 @@ def test_research_init_writes_the_block_of_the_policy_that_exists(repo, capsys, 
     assert main(["check"]) == 0
 
 
+def test_research_init_says_to_run_again_once_the_gates_are_chosen(repo, capsys):
+    write(repo, {"lovell.toml": "comments = true\n", "paper/main.tex": "Text.\n"})
+    main(["init", "--research"])
+    assert (
+        "lovell.toml exists, left unchanged; set the gates you want"
+        " (prereg, claims, citations, figures) to true in it,"
+        " then run lovell init --research again\n"
+    ) in capsys.readouterr().out
+
+    write(repo, {"lovell.toml": "comments = true\ncitations = true\n"})
+    main(["init", "--research"])
+
+    assert "lovell.toml exists, left unchanged\n" in capsys.readouterr().out
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Every cited reference" in agents and "Every run goes through" not in agents
+
+
 def test_init_leaves_out_the_comments_rule_when_the_policy_turns_comments_off(repo, capsys):
     write(repo, {"lovell.toml": "comments = false\n"})
 
