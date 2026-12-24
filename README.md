@@ -91,12 +91,12 @@ uvx --from 'lovell==0.4.*' lovell check --base origin/main
 
 `uvx lovell init` adds lovell to a repository: a `lovell.toml` that pins the running version, the
 lovell block in `AGENTS.md` (replaced, never duplicated, on a second run) and `CLAUDE.md` as `@AGENTS.md`.
-`--research` also scaffolds `experiments/` and a LaTeX `paper/`, and a `lovell.toml` it creates
-turns on `prereg`, `claims`, `citations` and `figures`; an existing one is left as it is. The
-block carries only the rules of the gates that are on, so `citations` alone adds nothing about
-runs or claims (`unmeasured`); `init` tells you to add `check` when `lovell.toml` has none.
-`check` reports a block in `AGENTS.md` that matches neither the base's `lovell.toml` nor the one
-the change proposes.
+`--research` also scaffolds `experiments/` and a LaTeX `paper/` for the research gates, and a
+`lovell.toml` it creates turns on `prereg`, `claims`, `citations` and `figures`; an existing one
+is left as it is. The block carries only the rules of the gates that are on, so `citations` alone
+adds nothing about runs or claims (`unmeasured`); `init` tells you to add `check` when
+`lovell.toml` has none. `check` reports a block in `AGENTS.md` that matches neither the base's
+`lovell.toml` nor the one the change proposes.
 
 To upgrade, raise `lovell` in `lovell.toml` and run `uvx lovell@latest init` in the same pull
 request. The version the base pins checks that pull request and leaves the block to the new one,
@@ -113,9 +113,11 @@ In a repository with its own conventions, `init` diagnoses and never overwrites.
 `tox.ini` or pytest; warns when `CLAUDE.md` does not import `AGENTS.md`; lists other agent
 instruction files (`.cursorrules`, `.cursor/rules/`, `GEMINI.md`, ...); and writes
 `.github/workflows/lovell.yml` only when no workflow mentions lovell. With `--research` it looks
-for folders that already hold experiments, a paper, a `.bib` or figures under other names,
-prints the key to set for each, and scaffolds only what has no counterpart. It never sets the
-key for you: set it and run `init --research` again, which also writes the paths into the block.
+for folders that already hold experiments, a paper, a `.bib` or figures under other names and
+prints the key to set for each: the `.bib` a `.tex` file loads, the folder with the cited prose,
+or every candidate when nothing tells them apart. It scaffolds only what the gates that are on
+read and has no counterpart. It never sets the key for you: set it and run `init --research`
+again, which also writes the paths into the block.
 
 `uvx lovell run --experiment NAME --seed N -- <command>` runs an experiment and records the
 run in `runs/<id>.json`: commit, clean tree, prediction, seed, exit code and time. The seed
