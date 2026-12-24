@@ -313,8 +313,11 @@ def scaffold(root: Path, policy: config.Config, found: dict[str, list[str]]) -> 
         return
     if policy.claims:
         create(root, policy.claims_manifest, CLAIMS.replace("from runs/", f"from {policy.runs}/"))
-    reads_paper = policy.claims or policy.citations or policy.figures or policy.terms
-    if reads_paper and not any((root / policy.paper).rglob("*.tex")):
+    figures_inside = policy.figures_dir == config.Config(paper=policy.paper).figures_dir
+    needs_paper = policy.claims or policy.citations or policy.terms
+    if (needs_paper or policy.figures and figures_inside) and not any(
+        (root / policy.paper).rglob("*.tex")
+    ):
         create(root, f"{policy.paper}/main.tex", paper_template(policy))
     if policy.citations and "bibliography" not in found:
         create(root, policy.bibliography, "")

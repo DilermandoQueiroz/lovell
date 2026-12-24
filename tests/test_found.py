@@ -206,6 +206,7 @@ def test_a_default_bib_that_nothing_loads_does_not_hide_the_one_in_use(repo, pol
         ("Abstract.", "Prose \\cite{a}.", ["text"]),
         ("\\nocite{*}", "Prose.", ["text"]),
         ("% Prose \\cite{a}.", "Prose.", ["text"]),
+        ("\\begin{document}\n\\end{document}\nPaste \\cite{a}.", "Prose.", ["text"]),
         ("\\newcommand{\\x}{\\cite{a}}\n\\begin{document}", "Prose.", ["text"]),
         ("Prose \\cite{a}.", "Prose \\cite{a}.", ["conf", "text"]),
         ("\\maketitle", "\\newcommand{\\x}{y}", ["conf", "text"]),
@@ -252,6 +253,14 @@ def test_only_the_files_the_gates_read_are_scaffolded(repo, capsys, gates):
         assert ("natbib" in paper) == ("citations" in gates)
         assert "\\maketitle\n" in paper
     assert main(["check"]) == 0
+
+
+def test_figures_kept_outside_the_paper_scaffold_no_paper(repo, capsys):
+    write(repo, {"lovell.toml": 'figures = true\nfigures_dir = "plots"\n'})
+
+    main(["init", "--research"])
+
+    assert not (repo / "paper").exists()
 
 
 def test_the_example_scaffolds_nothing_beside_its_own_files(repo, capsys):

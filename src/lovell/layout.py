@@ -84,7 +84,7 @@ def loaded_libraries(root: Path, files: list[PurePosixPath]) -> set[str]:
 
 def prose(root: Path, files: list[PurePosixPath], folder: str) -> tuple[bool, bool]:
     bodies = [
-        typeset(root, file).rpartition(r"\begin{document}")[2]
+        typeset(root, file).rpartition(r"\begin{document}")[2].partition(r"\end{document}")[0]
         for file in files
         if file.suffix in TYPESET and file.is_relative_to(folder)
     ]
