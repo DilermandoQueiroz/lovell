@@ -127,9 +127,9 @@ command, a model other than the author, and prints its findings in the same form
 `check`. lovell holds no API key.
 
 `uvx lovell refs` checks online that every reference the paper cites is real: an entry with a
-`doi` must exist in Crossref and one with an `eprint` in arXiv, with the title and year the
-`.bib` gives. It prints findings in the same format as `check` and exits 2, not 1, when the
-network fails. It is not part of `check`, which stays offline; run it in CI and before a pull
+`doi` must exist in Crossref or DataCite and one with an `eprint` in arXiv, with the title and
+year the `.bib` gives. It prints findings in the same format as `check` and exits 2, not 1, when
+the network fails. It is not part of `check`, which stays offline; run it in CI and before a pull
 request. `unmeasured`
 
 The research formats are in [`docs/formats.md`](docs/formats.md). Agents that read

@@ -8,7 +8,7 @@
 - `uvx lovell check [--base REF] [--json]`: run the gates on the changes since the base. Run it before a pull request; each failure line names the cause and the fix.
 - `uvx lovell run [--experiment NAME] [--seed N] -- <command>`: run a command and commit its record in `runs/`.
 - `uvx lovell review [--base REF] [--json]`: ask a second agent to attack the change.
-- `uvx lovell refs [--json]`: check online that the references the paper cites exist in Crossref or arXiv.
+- `uvx lovell refs [--json]`: check online that the references the paper cites exist in Crossref, DataCite or arXiv.
 
 ## Docs
 

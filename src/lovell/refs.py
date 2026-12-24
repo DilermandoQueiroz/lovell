@@ -1,4 +1,5 @@
 import argparse
+import html
 import json
 import re
 import sys
@@ -14,6 +15,7 @@ from lovell import bib, config, diff, report
 from lovell.gates import citations
 
 CROSSREF = "https://api.crossref.org/works/"
+DATACITE = "https://api.datacite.org/dois/"
 ARXIV = "https://export.arxiv.org/api/query?id_list="
 ATOM = "{http://www.w3.org/2005/Atom}"
 TIMEOUT_SECONDS = 10
@@ -21,6 +23,7 @@ USER_AGENT = "lovell (https://github.com/DilermandoQueiroz/lovell)"
 LATEX_COMMAND = re.compile(r"\\(?:[A-Za-z]+|.)")
 NOT_ALPHANUMERIC = re.compile(r"[\W_]+")
 MARKUP = re.compile(r"<[^>]*>")
+ARXIV_DOI_PREFIX = "10.48550/"
 DOI_LINK = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
 
 
@@ -55,6 +58,29 @@ def crossref(doi: str) -> tuple[str, str] | None:
     return title, "" if year is None else str(year)
 
 
+def datacite(doi: str) -> tuple[str, str] | None:
+    body = fetch(DATACITE + urllib.parse.quote(doi))
+    if body is None:
+        return None
+    try:
+        work = json.loads(body)["data"]["attributes"]
+        title = (work.get("titles") or [{}])[0].get("title") or ""
+        year = work.get("publicationYear")
+    except (ValueError, LookupError, TypeError, AttributeError) as error:
+        raise RefsError(f"DataCite gave an unreadable answer for '{doi}'") from error
+    return html.unescape(title), "" if year is None else str(year)
+
+
+def registered(doi: str) -> tuple[str, tuple[str, str] | None]:
+    if doi.startswith(ARXIV_DOI_PREFIX):
+        return "DataCite", datacite(doi)
+    if found := crossref(doi):
+        return "Crossref", found
+    if found := datacite(doi):
+        return "DataCite", found
+    return "Crossref", None
+
+
 def arxiv(eprint: str) -> tuple[str, str] | None:
     body = fetch(ARXIV + urllib.parse.quote(eprint))
     if body is None:
@@ -74,20 +100,22 @@ def normalized(title: str) -> str:
     return NOT_ALPHANUMERIC.sub("", "".join(c for c in text if not unicodedata.combining(c)))
 
 
-def finding(entry: bib.Entry, cause: str, fix: str) -> report.Finding:
-    return report.Finding("refs", cause, fix, line=entry.line)
+def finding(entry: bib.Entry, cause: str, fix: str, detail: str = "") -> report.Finding:
+    return report.Finding("refs", cause, fix, line=entry.line, detail=detail)
 
 
 def verify(entry: bib.Entry) -> list[report.Finding]:
     if doi := DOI_LINK.sub("", entry.fields.get("doi", "").strip()):
-        source, field, identifier, found = "Crossref", "doi", doi, crossref(doi)
+        field, identifier = "doi", doi
+        source, found = registered(doi)
     elif eprint := entry.fields.get("eprint", "").strip():
         source, field, identifier, found = "arXiv", "eprint", eprint, arxiv(eprint)
     else:
         return []
     if found is None:
         cause = f"{source} has no record of '{identifier}'"
-        return [finding(entry, cause, f"correct the {field} of '{entry.key}'")]
+        detail = "DataCite has no record of it either" if source == "Crossref" else ""
+        return [finding(entry, cause, f"correct the {field} of '{entry.key}'", detail)]
     title, year = found
     findings = []
     expected = entry.fields.get("title", "")
