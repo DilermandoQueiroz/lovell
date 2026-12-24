@@ -1,3 +1,4 @@
+import gzip
 import io
 import subprocess
 import sys
@@ -29,6 +30,40 @@ def test_only_a_source_distribution_with_pax_headers_passes(tmp_path, format, co
 
     assert result.returncode == code, result.stdout + result.stderr
     assert ("2 members without pax headers" in result.stdout) == bool(code)
+
+
+def test_every_header_counts(tmp_path):
+    gnu, pax = (
+        gzip.decompress(archive(tmp_path / f"{format}.tar.gz", format).read_bytes())
+        for format in (tarfile.GNU_FORMAT, tarfile.PAX_FORMAT)
+    )
+    first_member = 2 * tarfile.BLOCKSIZE
+    repeated = tmp_path / "repeated.tar.gz"
+    repeated.write_bytes(gzip.compress(gnu[:first_member] + pax))
+    long_name = gnu[first_member:]
+    magic = long_name.rindex(b"ustar  \0")
+    extension = tmp_path / "extension.tar.gz"
+    extension.write_bytes(
+        gzip.compress(pax[:first_member] + with_posix_header(long_name, magic - 257))
+    )
+
+    assert "1 members without pax headers" in check(repeated).stdout
+    assert "1 members without pax headers" in check(extension).stdout
+
+
+def with_posix_header(raw, start):
+    header = bytearray(raw[start : start + tarfile.BLOCKSIZE])
+    header[257:265] = tarfile.POSIX_MAGIC
+    header[148:156] = b" " * 8
+    header[148:156] = b"%06o\0 " % sum(header)
+    return raw[:start] + bytes(header) + raw[start + tarfile.BLOCKSIZE :]
+
+
+def test_an_empty_source_distribution_fails(tmp_path):
+    path = tmp_path / "empty.tar.gz"
+    tarfile.open(path, "w:gz").close()
+
+    assert check(path).returncode == 1
 
 
 def test_a_missing_source_distribution_fails():

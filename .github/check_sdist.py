@@ -7,11 +7,16 @@ def not_pax(path: str) -> list[str]:
     with gzip.open(path) as file:
         raw = file.read()
     with tarfile.open(path) as archive:
-        headers = {member.name: member.offset_data - tarfile.BLOCKSIZE for member in archive}
+        members = archive.getmembers()
+    if not members:
+        raise SystemExit(f"{path}: the archive is empty")
     return [
-        name
-        for name, start in headers.items()
-        if raw[start + 257 : start + 265] != tarfile.POSIX_MAGIC
+        member.name
+        for member in members
+        if any(
+            raw[start + 257 : start + 265] != tarfile.POSIX_MAGIC
+            for start in (member.offset, member.offset_data - tarfile.BLOCKSIZE)
+        )
     ]
 
 
