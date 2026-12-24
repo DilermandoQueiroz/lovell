@@ -21,4 +21,6 @@ jobs:
             exit 1
           fi
       - run: uv build
+      - name: The source distribution has pax headers
+        run: python3 .github/check_sdist.py dist/*.tar.gz
       - run: uv publish
