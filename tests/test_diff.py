@@ -108,6 +108,43 @@ def test_a_mode_change_is_a_change(repo):
     assert "app.py" in by_path(read(repo))
 
 
+def test_a_file_that_becomes_a_link_is_one_change(repo):
+    (repo / "app.py").unlink()
+    (repo / "app.py").symlink_to("other.py")
+    write(repo, {"later.py": "x = 1\n"})
+    git(repo, "add", "later.py")
+
+    files = by_path(read(repo))
+
+    assert (files["app.py"].added, files["app.py"].removed) == (((1, "other.py"),), 3)
+    assert files["later.py"].added == ((1, "x = 1"),)
+
+
+def test_a_link_that_becomes_a_file_is_one_change(repo):
+    (repo / "link.py").symlink_to("app.py")
+    git(repo, "add", "link.py")
+    git(repo, "commit", "--quiet", "--message", "link")
+    git(repo, "branch", "--force", "main")
+    (repo / "link.py").unlink()
+    write(repo, {"link.py": "x = 1\ny = 2\n"})
+
+    [change] = read(repo).files
+
+    assert (change.added, change.removed) == (((1, "x = 1"), (2, "y = 2")), 1)
+
+
+def test_a_file_that_becomes_a_submodule_is_one_change(repo):
+    (repo / "app.py").unlink()
+    (repo / "app.py").mkdir()
+    git(repo / "app.py", "init", "--quiet")
+    commit(repo / "app.py", {"inner.py": "x = 1\n"})
+    git(repo, "-c", "advice.addEmbeddedRepo=false", "add", "app.py")
+
+    [change] = read(repo).files
+
+    assert (change.path, len(change.added), change.removed) == ("app.py", 1, 3)
+
+
 def test_non_utf8_content_is_read_without_failing(repo):
     commit(repo, {"latin.txt": "a\n".encode("latin-1")})
     write(repo, {"latin.txt": "café\n".encode("latin-1")})
