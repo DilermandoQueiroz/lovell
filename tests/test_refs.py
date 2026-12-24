@@ -10,6 +10,9 @@ from lovell.cli import main
 BIBLIOGRAPHY = "paper/references.bib"
 PAPER = "paper/main.tex"
 DOI_URL = "https://api.crossref.org/works/10.1609/aaai.v32i1.11694"
+DATACITE_URL = "https://api.datacite.org/dois/10.1609/aaai.v32i1.11694"
+ARXIV_DOI = "10.48550/arXiv.1706.03762"
+ARXIV_DOI_URL = f"https://api.datacite.org/dois/{ARXIV_DOI}"
 ARXIV_URL = "https://export.arxiv.org/api/query?id_list=2108.13264v2"
 LIBRARY = """@article{henderson2018,
   title = {Deep {Reinforcement} Learning that \\emph{Matters}},
@@ -30,6 +33,11 @@ def work(title, year):
     return json.dumps({"message": {"title": [title], "issued": {"date-parts": [[year, 2]]}}})
 
 
+def datacite_work(title, year):
+    attributes = {"titles": [{"title": title}], "publicationYear": year}
+    return json.dumps({"data": {"attributes": attributes}})
+
+
 def feed(*entries):
     body = "".join(
         f"<entry><id>{id}</id><title>{title}</title><published>{published}</published></entry>"
@@ -40,6 +48,7 @@ def feed(*entries):
 
 ANSWERS = {
     DOI_URL: work("Deep Reinforcement Learning That Matters", 2018),
+    DATACITE_URL: None,
     ARXIV_URL: feed(
         (
             "http://arxiv.org/abs/2108.13264v2",
@@ -204,3 +213,83 @@ def test_markup_in_a_crossref_title_is_ignored(repo, capsys, answers):
     paper(repo)
 
     assert main(["refs"]) == 0
+
+
+def arxiv_doi_paper(repo, title="Attention is all you need", doi=ARXIV_DOI):
+    entry = f"@misc{{vaswani2017, title = {{{title}}}, doi = {{{doi}}}, year = 2017}}"
+    write(repo, {BIBLIOGRAPHY: entry, PAPER: "\\cite{vaswani2017}\n"})
+
+
+def test_an_arxiv_doi_is_looked_up_in_datacite_only(repo, capsys, answers):
+    answers[0][ARXIV_DOI_URL] = datacite_work("Attention Is All You Need", 2017)
+    arxiv_doi_paper(repo)
+
+    assert main(["refs"]) == 0
+    assert answers[1] == [ARXIV_DOI_URL]
+
+
+@pytest.mark.parametrize(
+    ("answer", "line"),
+    [
+        (
+            None,
+            f"DataCite has no record of '{ARXIV_DOI}' → correct the doi of 'vaswani2017'",
+        ),
+        (
+            datacite_work("Another Paper", 2017),
+            "DataCite title is 'Another Paper' → correct the title or the doi of 'vaswani2017'",
+        ),
+        (
+            datacite_work("Attention Is All You Need", 2016),
+            "DataCite year is 2016 → correct the year or the doi of 'vaswani2017'",
+        ),
+    ],
+)
+def test_a_wrong_arxiv_doi_is_a_finding_that_names_datacite(repo, capsys, answers, answer, line):
+    answers[0][ARXIV_DOI_URL] = answer
+    arxiv_doi_paper(repo)
+
+    assert main(["refs"]) == 1
+    assert capsys.readouterr().out == f"{BIBLIOGRAPHY}:1 refs: {line}\n"
+
+
+def test_a_doi_crossref_does_not_have_is_looked_up_in_datacite(repo, capsys, answers):
+    answers[0][DOI_URL] = None
+    answers[0][DATACITE_URL] = datacite_work("Deep Reinforcement Learning That Matters", 2018)
+    paper(repo)
+
+    assert main(["refs"]) == 0
+    assert answers[1] == [DOI_URL, DATACITE_URL, ARXIV_URL]
+
+
+def test_a_doi_in_neither_registry_says_that_both_were_asked(repo, capsys, answers):
+    answers[0][DOI_URL] = None
+    paper(repo)
+
+    assert main(["refs"]) == 1
+    first, second = capsys.readouterr().out.splitlines()
+    assert "Crossref has no record of '10.1609/aaai.v32i1.11694'" in first
+    assert second == "  DataCite has no record of it either"
+
+
+@pytest.mark.parametrize(
+    ("title", "written"),
+    [("Current R&amp;D status", "Current {R\\&D} status"), ("Cut&copy", "Cut\\&copy")],
+)
+def test_only_html_entities_in_a_datacite_title_are_decoded(repo, capsys, answers, title, written):
+    answers[0][ARXIV_DOI_URL] = datacite_work(title, 2017)
+    arxiv_doi_paper(repo, title=written)
+
+    assert main(["refs"]) == 0
+
+
+@pytest.mark.parametrize(
+    "answer",
+    ["not json", "{}", '{"data": null}', datacite_work(5, 2017), datacite_work(["a"], 2017)],
+)
+def test_an_unreadable_datacite_answer_exits_two(repo, capsys, answers, answer):
+    answers[0][ARXIV_DOI_URL] = answer
+    arxiv_doi_paper(repo)
+
+    assert main(["refs"]) == 2
+    assert f"DataCite gave an unreadable answer for '{ARXIV_DOI}'" in capsys.readouterr().err

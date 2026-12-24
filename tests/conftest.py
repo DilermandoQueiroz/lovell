@@ -1,4 +1,5 @@
 import subprocess
+import urllib.request
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,14 @@ def commit(root: Path, files: dict[str, str | bytes], message: str = "change") -
     write(root, files)
     git(root, "add", "--all")
     git(root, "commit", "--quiet", "--message", message)
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(request: urllib.request.Request, **_: object) -> None:
+        pytest.fail(f"a test reached the network: {request.full_url}")
+
+    monkeypatch.setattr(urllib.request, "urlopen", refuse)
 
 
 @pytest.fixture
