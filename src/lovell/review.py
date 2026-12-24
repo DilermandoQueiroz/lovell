@@ -59,15 +59,17 @@ def new_file_patch(root: Path, path: str) -> str:
     return result.stdout
 
 
+def check_ignore(folder: Path, path: Path) -> int:
+    command = ["git", "check-ignore", "--quiet", "--", f"./{path.relative_to(folder)}"]
+    return subprocess.run(command, cwd=folder, capture_output=True).returncode
+
+
 def is_private(home: Path, path: Path) -> bool:
-    if ".git" in path.relative_to(home).parts:
-        return True
-    ignored = subprocess.run(
-        ["git", "check-ignore", "--quiet", "--", f"./{path.name}"],
-        cwd=path.parent,
-        capture_output=True,
+    return (
+        ".git" in path.relative_to(home).parts
+        or check_ignore(home, path) == 0
+        or check_ignore(path.parent, path) != 1
     )
-    return ignored.returncode != 1
 
 
 def read_manifest(root: Path, manifest: str) -> str | None:

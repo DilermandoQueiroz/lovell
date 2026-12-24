@@ -197,6 +197,17 @@ def test_a_manifest_in_a_submodule_follows_the_rules_of_the_submodule(repo, caps
     assert not prompt.exists()
 
 
+def test_a_repository_inside_an_ignored_folder_stays_private(repo, capsys, prompt):
+    write(repo, {".gitignore": "private/\n", "private/clone/notes.toml": "dummy text ignored\n"})
+    git(repo / "private/clone", "init", "--quiet")
+    (repo / "paper").mkdir()
+    (repo / "paper/claims.toml").symlink_to("../private/clone/notes.toml")
+
+    assert main(["review"]) == 2
+    assert "is read from private/clone/notes.toml" in capsys.readouterr().err
+    assert not prompt.exists()
+
+
 def test_the_name_of_an_untracked_link_cannot_forge_diff_lines(repo, prompt):
     (repo / "a\n+forged = 1").symlink_to("app.py")
 
