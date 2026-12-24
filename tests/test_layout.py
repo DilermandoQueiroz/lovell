@@ -210,6 +210,7 @@ def test_the_default_block_is_unchanged():
 def test_refs_and_review_read_the_configured_paper(study, capsys, monkeypatch):
     requested = []
     monkeypatch.setattr("lovell.refs.crossref", lambda doi: requested.append(doi))
+    monkeypatch.setattr("lovell.refs.datacite", lambda doi: None)
 
     assert main(["refs"]) == 1
     assert out(capsys).startswith("library.bib:1 refs: Crossref has no record of '10.1000/known'")

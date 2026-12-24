@@ -119,10 +119,11 @@ cite them with `\cite`, `\citep`, `\citet`, `\citealp`, `\citeauthor`, `\citeyea
 arguments, one or more comma-separated keys. `\nocite{*}` cites nothing, and text after an
 unescaped `%` is a comment. `unmeasured`
 
-`lovell refs` looks up every cited entry online: one with a `doi` in Crossref, one with only an
-`eprint` (an arXiv id, optionally with `vN`) in arXiv, and skips the rest. A `doi` may be
-written as a `https://doi.org/` link. An entry fails when
-the source has no record of it, or when its `title` or `year` disagrees. Titles are compared
+`lovell refs` looks up every cited entry online: one with a `doi` in Crossref, then in DataCite
+when Crossref has no record; one with only an `eprint` (an arXiv id, optionally with `vN`) in
+arXiv; and skips the rest. An arXiv DOI (`10.48550/`) goes straight to DataCite, which registers
+it. A `doi` may be written as a `https://doi.org/` link. An entry fails when
+no source has a record of it, or when its `title` or `year` disagrees. Titles are compared
 ignoring case, braces, LaTeX commands, accents, punctuation and whitespace; the year only when
 the entry has one. A network failure exits 2 and is never a finding. `unmeasured`
 

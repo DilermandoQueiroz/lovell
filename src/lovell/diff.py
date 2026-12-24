@@ -2,6 +2,7 @@ import os
 import re
 import subprocess
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 
 DEFAULT_BASES = ("origin/HEAD", "origin/main", "main", "origin/master", "master")
@@ -110,20 +111,20 @@ def read_untracked(root: Path, path: str) -> FileChange:
     return FileChange(path=path, added=tuple(enumerate(lines, start=1)))
 
 
-def parse_inventory(raw: str) -> list[tuple[str, str | None]]:
+def parse_inventory(raw: str) -> list[tuple[str, str | None, int]]:
     fields = raw.split("\0")
     entries = []
     position = 0
     while position < len(fields) and fields[position].startswith(":"):
         status = fields[position].split()[-1]
         if status[0] == "R":
-            entries.append((fields[position + 2], fields[position + 1]))
+            entries.append((fields[position + 2], fields[position + 1], 1))
             position += 3
         elif status[0] == "C":
-            entries.append((fields[position + 2], None))
+            entries.append((fields[position + 2], None, 1))
             position += 3
         else:
-            entries.append((fields[position + 1], None))
+            entries.append((fields[position + 1], None, 2 if status[0] == "T" else 1))
             position += 2
     return entries
 
@@ -160,10 +161,14 @@ def parse(output: str) -> list[FileChange]:
     raw, _, patch = output.partition("\0\0")
     inventory = parse_inventory(raw + "\0")
     sections = split_sections(patch)
-    if len(sections) != len(inventory):
-        raise GitError(f"git diff gave {len(inventory)} paths but {len(sections)} patches")
+    expected = sum(patches for _, _, patches in inventory)
+    if len(sections) != expected:
+        raise GitError(f"git diff gave {len(sections)} patches where {expected} were expected")
+    remaining = iter(sections)
     changes = []
-    for (path, old_path), section in zip(inventory, sections, strict=True):
-        added, removed = parse_patch(section)
+    for path, old_path, patches in inventory:
+        parsed = [parse_patch(section) for section in islice(remaining, patches)]
+        added = tuple(line for lines, _ in parsed for line in lines)
+        removed = sum(count for _, count in parsed)
         changes.append(FileChange(path=path, added=added, removed=removed, old_path=old_path))
     return changes

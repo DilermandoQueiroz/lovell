@@ -126,12 +126,13 @@ results as a JSON object to the path in `LOVELL_METRICS`, and the record keeps t
 
 `uvx lovell review` sends the diff, and `paper/claims.toml` when present, to the `reviewer`
 command, a model other than the author, and prints its findings in the same format as
-`check`. lovell holds no API key.
+`check`. lovell holds no API key. The review exits 2 before the reviewer starts when that
+manifest leads outside the repository or to a file git ignores. `unmeasured`
 
 `uvx lovell refs` checks online that every reference the paper cites is real: an entry with a
-`doi` must exist in Crossref and one with an `eprint` in arXiv, with the title and year the
-`.bib` gives. It prints findings in the same format as `check` and exits 2, not 1, when the
-network fails. It is not part of `check`, which stays offline; run it in CI and before a pull
+`doi` must exist in Crossref or DataCite and one with an `eprint` in arXiv, with the title and
+year the `.bib` gives. It prints findings in the same format as `check` and exits 2, not 1, when
+the network fails. It is not part of `check`, which stays offline; run it in CI and before a pull
 request. `unmeasured`
 
 The research formats are in [`docs/formats.md`](docs/formats.md). Agents that read
