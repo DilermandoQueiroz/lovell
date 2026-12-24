@@ -168,10 +168,36 @@ def test_a_bib_that_a_tex_file_loads_comes_before_the_others(repo, source, text,
 
 
 def test_a_chapter_loads_its_bib_from_the_folder_of_the_main_file(repo):
-    write(repo, {"conf/main.tex": "\\input{../text/body}", "text/body.tex": "\\bibliography{mine}"})
-    write(repo, {"conf/mine.bib": "", "other/spare.bib": ""})
+    main_file = "\\documentclass{article}\n\\input{../text/body}"
+    write(repo, {"conf/main.tex": main_file, "text/body.tex": "\\bibliography{mine}"})
+    write(repo, {"conf/mine.bib": "", "other/mine.bib": "", "other/a.tex": "A\n"})
 
     assert layout.find(repo, Config())["bibliography"] == ["conf/mine.bib"]
+
+    write(repo, {"text/mine.bib": ""})
+    assert layout.find(repo, Config())["bibliography"] == ["conf/mine.bib", "text/mine.bib"]
+
+
+def test_a_document_loads_the_bib_beside_it_before_one_at_the_root(repo):
+    document = "\\documentclass{article}\n\\bibliography{refs}"
+    write(repo, {"tex/main.tex": document, "tex/refs.bib": "", "refs.bib": ""})
+
+    assert layout.find(repo, Config())["bibliography"] == ["tex/refs.bib"]
+
+
+@pytest.mark.parametrize(
+    ("policy", "text", "found"),
+    [
+        (Config(), "\\bibliography{mine}", ["text/mine.bib"]),
+        (Config(), "\\bibliography{references}", None),
+        (Config(), "Text.", None),
+        (Config(bibliography="text/mine.bib"), "\\bibliography{mine}", None),
+    ],
+)
+def test_a_default_bib_that_nothing_loads_does_not_hide_the_one_in_use(repo, policy, text, found):
+    write(repo, {"text/main.tex": text, "text/mine.bib": "", "text/references.bib": ""})
+
+    assert layout.find(repo, policy).get("bibliography") == found
 
 
 @pytest.mark.parametrize(
@@ -180,6 +206,7 @@ def test_a_chapter_loads_its_bib_from_the_folder_of_the_main_file(repo):
         ("Abstract.", "Prose \\cite{a}.", ["text"]),
         ("\\nocite{*}", "Prose.", ["text"]),
         ("% Prose \\cite{a}.", "Prose.", ["text"]),
+        ("\\newcommand{\\x}{\\cite{a}}\n\\begin{document}", "Prose.", ["text"]),
         ("Prose \\cite{a}.", "Prose \\cite{a}.", ["conf", "text"]),
         ("\\maketitle", "\\newcommand{\\x}{y}", ["conf", "text"]),
     ],
@@ -188,6 +215,13 @@ def test_the_paper_is_the_folder_with_the_cited_prose(repo, conf, text, papers):
     write(repo, {"conf/main.tex": conf, "text/body.tex": text})
 
     assert layout.find(repo, Config())["paper"] == papers
+
+
+def test_an_ignored_file_does_not_make_its_folder_the_paper(repo):
+    write(repo, {".gitignore": "build/\n", "conf/build/out.tex": "Prose \\cite{a}.\n"})
+    write(repo, {"conf/main.tex": "\\maketitle\n", "text/body.tex": "Prose.\n"})
+
+    assert layout.find(repo, Config())["paper"] == ["text"]
 
 
 SCAFFOLD = {

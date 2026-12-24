@@ -5,7 +5,7 @@ from posixpath import join, normpath
 
 from lovell.config import Config
 from lovell.diff import git
-from lovell.gates.citations import COMMENT, read_citations
+from lovell.gates.citations import CITATION, COMMENT
 from lovell.gates.figures import SUFFIXES
 
 EXPERIMENTS = {"experiment", "experiments", "exp", "exps", "expeditions", "studies", "trials"}
@@ -67,27 +67,31 @@ def typeset(root: Path, file: PurePosixPath) -> str:
 
 def loaded_libraries(root: Path, files: list[PurePosixPath]) -> set[str]:
     libraries = {str(file) for file in files if file.suffix == ".bib"}
-    sources = [file for file in files if file.suffix == ".tex"]
-    folders = {".", *(str(file.parent) for file in sources)}
+    sources = {file: typeset(root, file) for file in files if file.suffix == ".tex"}
+    documents = {file.parent for file, text in sources.items() if r"\documentclass" in text}
     loaded = set()
-    for source in sources:
-        for names in LIBRARIES.findall(typeset(root, source)):
-            for name in names.split(","):
-                library = f"{name.strip().removesuffix('.bib')}.bib"
-                beside = {normpath(join(source.parent, library))}
-                elsewhere = {normpath(join(folder, library)) for folder in folders}
-                loaded |= beside & libraries or elsewhere & libraries
-    return loaded
+    for source, text in sources.items():
+        names = [name.strip() for group in LIBRARIES.findall(text) for name in group.split(",")]
+        for name in names:
+            library = f"{name.removesuffix('.bib')}.bib"
+            beside, top = normpath(join(source.parent, library)), normpath(library)
+            if r"\documentclass" in text:
+                loaded.add(beside if beside in libraries else top)
+            else:
+                loaded |= {beside, top, *(normpath(join(d, library)) for d in documents)}
+    return loaded & libraries
 
 
 def prose(root: Path, files: list[PurePosixPath], folder: str) -> tuple[bool, bool]:
-    _, cited = read_citations(root, root / folder)
-    bodies = (
+    bodies = [
         typeset(root, file).rpartition(r"\begin{document}")[2]
         for file in files
         if file.suffix in TYPESET and file.is_relative_to(folder)
-    )
-    return bool(cited), any(PROSE.search(body) for body in bodies)
+    ]
+    keys = [
+        key.strip() for body in bodies for keys in CITATION.findall(body) for key in keys.split(",")
+    ]
+    return bool(set(keys) - {"", "*"}), any(PROSE.search(body) for body in bodies)
 
 
 def best(paths: list[str], signal: Callable[[str], bool | tuple[bool, bool]]) -> list[str]:
@@ -110,10 +114,11 @@ def find(root: Path, policy: Config) -> dict[str, list[str]]:
         found["paper"] = best(paper_folders(files), lambda folder: prose(root, files, folder))
     papers = found.get("paper", [])
     paper = Config(paper=papers[0]) if len(papers) == 1 else policy
-    if absent(paper.bibliography):
+    if absent(policy.bibliography):
         loaded = loaded_libraries(root, files)
         libraries = [str(file) for file in files if file.suffix == ".bib"]
-        found["bibliography"] = best(libraries, loaded.__contains__)
+        in_use = best(libraries, loaded.__contains__)
+        found["bibliography"] = [] if paper.bibliography in in_use else in_use
     if absent(paper.figures_dir):
         found["figures_dir"] = figure_folders(files)
     return {key: paths for key, paths in found.items() if paths}
