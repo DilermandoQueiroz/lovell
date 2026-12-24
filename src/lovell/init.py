@@ -42,6 +42,7 @@ PAPER = r"""\documentclass{article}
 \bibliography{references}
 \end{document}
 """
+PAPER_WORDS = {"claims": "claim", "citations": "natbib|references|bibliography"}
 CLAIMS = """# One [[claim]] per number the paper reports, cited in main.tex as \\claim{<id>}.
 # Each claim cites the ids of at least 3 clean runs from runs/ with distinct seeds,
 # and states the mean of a metric the runs wrote to $LOVELL_METRICS, rounded as written.
@@ -282,10 +283,14 @@ def list_agent_files(root: Path) -> None:
 
 def report_found(policy: config.Config, found: dict[str, list[str]]) -> None:
     for key, paths in found.items():
-        print(
-            f'found {", ".join(paths)} → set {key} = "{paths[0]}" in {config.FILENAME},'
-            f" or create {getattr(policy, key)} if it is something else"
-        )
+        default = getattr(policy, key)
+        if len(paths) == 1:
+            choice = f'set {key} = "{paths[0]}" in {config.FILENAME}'
+            other = f"or create {default} if it is something else"
+        else:
+            choice = f"set {key} to the right one in {config.FILENAME}"
+            other = f"or create {default} if none is"
+        print(f"found {', '.join(paths)} → {choice}, {other}")
     if found:
         print("then run lovell init --research again to write the rest")
 
@@ -293,20 +298,28 @@ def report_found(policy: config.Config, found: dict[str, list[str]]) -> None:
 def paper_template(policy: config.Config) -> str:
     library = PurePosixPath(policy.bibliography)
     cited = os.path.relpath(library.with_suffix(""), policy.paper)
-    text = PAPER.replace("claims.toml", PurePosixPath(policy.claims_manifest).name)
+    unread = [words for gate, words in PAPER_WORDS.items() if not getattr(policy, gate)]
+    lines = PAPER.splitlines(keepends=True)
+    text = "".join(line for line in lines if not any(re.search(words, line) for words in unread))
+    text = text.replace("claims.toml", PurePosixPath(policy.claims_manifest).name)
     return text.replace("references.bib", library.name).replace("{references}", f"{{{cited}}}")
 
 
 def scaffold(root: Path, policy: config.Config, found: dict[str, list[str]]) -> None:
-    if "experiments" not in found:
+    if policy.prereg and "experiments" not in found:
         readme = EXPERIMENTS_README.replace("SECTIONS", sections(policy))
         create(root, f"{policy.experiments}/README.md", readme)
     if "paper" in found:
         return
-    create(root, policy.claims_manifest, CLAIMS.replace("from runs/", f"from {policy.runs}/"))
-    if not any((root / policy.paper).rglob("*.tex")):
+    if policy.claims:
+        create(root, policy.claims_manifest, CLAIMS.replace("from runs/", f"from {policy.runs}/"))
+    figures_inside = policy.figures_dir == config.Config(paper=policy.paper).figures_dir
+    needs_paper = policy.claims or policy.citations or policy.terms
+    if (needs_paper or policy.figures and figures_inside) and not any(
+        (root / policy.paper).rglob("*.tex")
+    ):
         create(root, f"{policy.paper}/main.tex", paper_template(policy))
-    if "bibliography" not in found:
+    if policy.citations and "bibliography" not in found:
         create(root, policy.bibliography, "")
 
 
