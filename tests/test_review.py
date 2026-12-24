@@ -151,6 +151,32 @@ def test_a_manifest_that_leads_outside_stops_before_the_reviewer(
     assert not prompt.exists()
 
 
+def test_replacing_an_outside_link_with_a_regular_manifest_is_reviewed(repo, prompt, outside):
+    (repo / "paper").mkdir()
+    (repo / "paper/claims.toml").symlink_to(outside / "claims.toml")
+    git(repo, "add", "--all")
+    git(repo, "commit", "--quiet", "--message", "link")
+    git(repo, "branch", "--force", "main")
+    (repo / "paper/claims.toml").unlink()
+    write(repo, {"paper/claims.toml": "[[claim]]\n", "new.py": "n = 1\n"})
+
+    assert main(["review"]) == 0
+    text = prompt.read_text(encoding="utf-8")
+    assert "## paper/claims.toml\n\n[[claim]]\n" in text
+    assert "dummy text" not in text
+
+
+def test_replacing_a_regular_manifest_with_an_outside_link_stops(repo, capsys, prompt, outside):
+    commit(repo, {"paper/claims.toml": "[[claim]]\n"})
+    git(repo, "branch", "--force", "main")
+    (repo / "paper/claims.toml").unlink()
+    (repo / "paper/claims.toml").symlink_to(outside / "claims.toml")
+
+    assert main(["review"]) == 2
+    assert "paper/claims.toml leads outside the repository" in capsys.readouterr().err
+    assert not prompt.exists()
+
+
 @pytest.mark.parametrize("target", [".env", ":env", ".git/config"])
 @pytest.mark.parametrize("linked", [True, False])
 def test_a_manifest_read_from_a_file_git_keeps_out_stops_before_the_reviewer(
