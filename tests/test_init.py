@@ -8,9 +8,9 @@ from conftest import commit, git, write
 from test_lightness import CONTEXT_TOKEN_BUDGET, TOKENS_PER_WORD
 
 from lovell.cli import main
-from lovell.config import running_version
+from lovell.config import parse, running_version
 from lovell.diff import read
-from lovell.init import BLOCK, END, FULL_BLOCK, START
+from lovell.init import BLOCK, END, FULL_BLOCK, START, render_block
 
 ROOT = Path(__file__).parent.parent
 PIN = ".".join(running_version().split(".")[:2])
@@ -138,12 +138,25 @@ def test_research_init_writes_the_full_block(repo, capsys):
 def test_plain_init_keeps_the_research_block_when_the_policy_enables_a_research_gate(
     repo, capsys, gate
 ):
-    write(repo, {"lovell.toml": f"comments = true\n{gate} = true\n"})
+    policy = f"comments = true\n{gate} = true\n"
+    write(repo, {"lovell.toml": policy})
 
     main(["init"])
 
     agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
-    assert block_of(agents) == f"{START}\n{FULL_BLOCK}{END}"
+    assert "### Research" in agents
+    assert block_of(agents) == f"{START}\n{render_block(parse(policy.encode()))}{END}"
+
+
+@pytest.mark.parametrize("policy", ["comments = true\n", "comments = true\ncitations = true\n"])
+def test_research_init_writes_the_block_of_the_policy_that_exists(repo, capsys, policy):
+    write(repo, {"lovell.toml": policy, "paper/main.tex": "Text.\n"})
+
+    main(["init", "--research"])
+
+    agents = (repo / "AGENTS.md").read_text(encoding="utf-8")
+    assert block_of(agents) == f"{START}\n{render_block(parse(policy.encode()))}{END}"
+    assert main(["check"]) == 0
 
 
 def test_init_leaves_out_the_comments_rule_when_the_policy_turns_comments_off(repo, capsys):

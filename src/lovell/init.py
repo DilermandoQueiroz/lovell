@@ -12,9 +12,11 @@ from lovell import config, diff, layout
 START = "<!-- lovell:start -->"
 END = "<!-- lovell:end -->"
 BLOCK = files("lovell").joinpath("block.md").read_text(encoding="utf-8")
-RESEARCH_TEMPLATE = Template(
-    files("lovell").joinpath("block_research.md").read_text(encoding="utf-8")
+RESEARCH_HEADING, *RESEARCH_RULES = re.split(
+    r"<!-- (.+) -->\n",
+    files("lovell").joinpath("block_research.md").read_text(encoding="utf-8"),
 )
+RESEARCH_GATES = ("prereg", "claims", "citations", "figures")
 COMMENTS_RULE = "- Added code has no comments or docstrings; names and structure explain it.\n"
 PIN = ".".join(config.running_version().split(".")[:2])
 POLICY = f'lovell = "{PIN}"\ncomments = true\n'
@@ -96,7 +98,12 @@ def sections(policy: config.Config, space: str = " ") -> str:
 
 
 def research_block(policy: config.Config) -> str:
-    return RESEARCH_TEMPLATE.substitute(
+    rules = "".join(
+        rule
+        for gates, rule in zip(RESEARCH_RULES[::2], RESEARCH_RULES[1::2], strict=True)
+        if any(getattr(policy, gate) for gate in gates.split())
+    )
+    return Template(RESEARCH_HEADING + rules).substitute(
         experiments=policy.experiments,
         sections=sections(policy, "\n  "),
         runs=policy.runs,
@@ -105,16 +112,16 @@ def research_block(policy: config.Config) -> str:
     )
 
 
-FULL_BLOCK = f"{BLOCK}\n{research_block(config.Config())}"
-
-
 def uses_research(policy: config.Config) -> bool:
-    return policy.prereg or policy.claims or policy.citations or policy.figures
+    return any(getattr(policy, gate) for gate in RESEARCH_GATES)
 
 
-def render_block(policy: config.Config, research: bool = False) -> str:
+def render_block(policy: config.Config) -> str:
     block = BLOCK if policy.comments else BLOCK.replace(COMMENTS_RULE, "")
-    return f"{block}\n{research_block(policy)}" if research or uses_research(policy) else block
+    return f"{block}\n{research_block(policy)}" if uses_research(policy) else block
+
+
+FULL_BLOCK = render_block(config.Config(comments=True, **dict.fromkeys(RESEARCH_GATES, True)))
 
 
 def with_block(text: str, block: str) -> str:
@@ -315,7 +322,7 @@ def main(args: argparse.Namespace) -> int:
         effective = policy if policy is not None else config.parse(written.encode())
         agents = root / "AGENTS.md"
         text = agents.read_text(encoding="utf-8") if agents.exists() else ""
-        updated = with_block(text, render_block(effective, args.research))
+        updated = with_block(text, render_block(effective))
         found = layout.find(root, effective) if args.research else {}
     except (diff.GitError, BlockError, config.ConfigError) as error:
         print(f"lovell: {error}", file=sys.stderr)
