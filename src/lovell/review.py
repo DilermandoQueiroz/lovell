@@ -1,4 +1,5 @@
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from lovell import config, diff, report
 
 OK = "lovell review: ok"
 TAIL_LINES = 30
+PATCH_OPTIONS = ("--no-color", "--no-ext-diff", "--no-textconv")
 FINDING = re.compile(r"(?:(?P<path>\S+?)(?::(?P<line>\d+))? )?review: (?P<cause>.+?) → (?P<fix>.+)")
 
 
@@ -18,15 +20,29 @@ class ReviewError(Exception):
 
 
 def unified_diff(root: Path, changes: diff.Diff) -> str:
-    tracked = diff.git(root, "diff", "--no-color", "--no-ext-diff", changes.base)
+    tracked = diff.git(root, "diff", *PATCH_OPTIONS, changes.base)
     untracked = diff.git(root, "ls-files", "--others", "--exclude-standard", "-z").split("\0")
     patches = [tracked] + [new_file_patch(root, path) for path in untracked if path]
     return "".join(patches)
 
 
+def new_link_patch(path: str, target: str) -> str:
+    lines = target.split("\n")
+    return (
+        f"diff --git a/{path} b/{path}\nnew file mode 120000\n--- /dev/null\n+++ b/{path}\n"
+        f"@@ -0,0 +1,{len(lines)} @@\n"
+        + "".join(f"+{line}\n" for line in lines)
+        + "\\ No newline at end of file\n"
+    )
+
+
 def new_file_patch(root: Path, path: str) -> str:
+    if (root / path).is_symlink():
+        return new_link_patch(path, os.readlink(root / path))
+    if path.endswith("/"):
+        return ""
     result = subprocess.run(
-        ["git", "diff", "--no-color", "--no-ext-diff", "--no-index", "--", "/dev/null", path],
+        ["git", "diff", *PATCH_OPTIONS, "--no-index", "--", "/dev/null", path],
         cwd=root,
         capture_output=True,
         encoding="utf-8",
@@ -37,11 +53,36 @@ def new_file_patch(root: Path, path: str) -> str:
     return result.stdout
 
 
+def is_private(root: Path, path: Path) -> bool:
+    ignored = subprocess.run(
+        ["git", "check-ignore", "--quiet", "--", str(path)], cwd=root, capture_output=True
+    )
+    return ".git" in path.parts or ignored.returncode == 0
+
+
+def read_manifest(root: Path, manifest: str) -> str | None:
+    home = Path(os.path.realpath(root))
+    path = Path(os.path.realpath(root / manifest))
+    if not path.is_relative_to(home):
+        raise ReviewError(
+            f"{manifest} leads outside the repository, to {path}; "
+            "replace the link with a file in the repository"
+        )
+    if not path.is_file():
+        return None
+    if is_private(home, path.relative_to(home)):
+        raise ReviewError(
+            f"{manifest} is read from {path.relative_to(home)}, which git keeps out of the "
+            "repository; use a file that git does not ignore"
+        )
+    return path.read_text("utf-8", errors="replace")
+
+
 def build_prompt(root: Path, patch: str, manifest: str) -> str:
     sections = [resources.files("lovell").joinpath("review_prompt.md").read_text("utf-8")]
-    claims = root / manifest
-    if claims.is_file():
-        sections.append(f"## {manifest}\n\n{claims.read_text('utf-8', errors='replace')}")
+    claims = read_manifest(root, manifest)
+    if claims is not None:
+        sections.append(f"## {manifest}\n\n{claims}")
     sections.append(f"## Diff\n\n{patch}")
     return "\n".join(sections)
 
