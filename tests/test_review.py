@@ -151,12 +151,12 @@ def test_a_manifest_that_leads_outside_stops_before_the_reviewer(
     assert not prompt.exists()
 
 
-@pytest.mark.parametrize("target", [".env", ".git/config"])
+@pytest.mark.parametrize("target", [".env", ":env", ".git/config"])
 @pytest.mark.parametrize("linked", [True, False])
 def test_a_manifest_read_from_a_file_git_keeps_out_stops_before_the_reviewer(
     repo, capsys, prompt, target, linked
 ):
-    write(repo, {".gitignore": ".env\n", ".env": "dummy text ignored\n"})
+    write(repo, {".gitignore": "?env\n", ".env": "dummy ignored\n", ":env": "dummy ignored\n"})
     if linked:
         (repo / "paper").mkdir()
         (repo / "paper/claims.toml").symlink_to(repo / target)
@@ -175,6 +175,35 @@ def test_a_manifest_linked_inside_the_repository_is_sent(repo, prompt):
 
     assert main(["review"]) == 0
     assert "## paper/claims.toml\n\n[[claim]]\n" in prompt.read_text(encoding="utf-8")
+
+
+def test_a_manifest_in_a_submodule_follows_the_rules_of_the_submodule(repo, capsys, prompt):
+    paper = repo / "paper"
+    paper.mkdir()
+    git(paper, "init", "--quiet")
+    commit(paper, {".gitignore": ".env\n", "claims.toml": "[[claim]]\n"})
+    git(repo, "-c", "advice.addEmbeddedRepo=false", "add", "--all")
+    git(repo, "commit", "--quiet", "--message", "submodule")
+
+    assert main(["review"]) == 0
+    assert "## paper/claims.toml\n\n[[claim]]\n" in prompt.read_text(encoding="utf-8")
+
+    prompt.unlink()
+    write(paper, {".env": "dummy text ignored\n"})
+    (paper / "claims.toml").unlink()
+    (paper / "claims.toml").symlink_to(".env")
+    assert main(["review"]) == 2
+    assert "is read from paper/.env" in capsys.readouterr().err
+    assert not prompt.exists()
+
+
+def test_the_name_of_an_untracked_link_cannot_forge_diff_lines(repo, prompt):
+    (repo / "a\n+forged = 1").symlink_to("app.py")
+
+    assert main(["review"]) == 0
+    text = prompt.read_text(encoding="utf-8")
+    assert "\n+forged" not in text
+    assert '+++ "b/a\\n+forged = 1"\n' in text
 
 
 def test_an_untracked_link_is_sent_as_a_link_and_never_followed(repo, prompt, outside):

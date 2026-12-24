@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -26,10 +27,15 @@ def unified_diff(root: Path, changes: diff.Diff) -> str:
     return "".join(patches)
 
 
+def quoted(name: str) -> str:
+    return name if name.isprintable() and not set(name) & {'"', "\\"} else json.dumps(name)
+
+
 def new_link_patch(path: str, target: str) -> str:
+    old, new = quoted(f"a/{path}"), quoted(f"b/{path}")
     lines = target.split("\n")
     return (
-        f"diff --git a/{path} b/{path}\nnew file mode 120000\n--- /dev/null\n+++ b/{path}\n"
+        f"diff --git {old} {new}\nnew file mode 120000\n--- /dev/null\n+++ {new}\n"
         f"@@ -0,0 +1,{len(lines)} @@\n"
         + "".join(f"+{line}\n" for line in lines)
         + "\\ No newline at end of file\n"
@@ -53,11 +59,15 @@ def new_file_patch(root: Path, path: str) -> str:
     return result.stdout
 
 
-def is_private(root: Path, path: Path) -> bool:
+def is_private(home: Path, path: Path) -> bool:
+    if ".git" in path.relative_to(home).parts:
+        return True
     ignored = subprocess.run(
-        ["git", "check-ignore", "--quiet", "--", str(path)], cwd=root, capture_output=True
+        ["git", "check-ignore", "--quiet", "--", f"./{path.name}"],
+        cwd=path.parent,
+        capture_output=True,
     )
-    return ".git" in path.parts or ignored.returncode == 0
+    return ignored.returncode != 1
 
 
 def read_manifest(root: Path, manifest: str) -> str | None:
@@ -70,7 +80,7 @@ def read_manifest(root: Path, manifest: str) -> str | None:
         )
     if not path.is_file():
         return None
-    if is_private(home, path.relative_to(home)):
+    if is_private(home, path):
         raise ReviewError(
             f"{manifest} is read from {path.relative_to(home)}, which git keeps out of the "
             "repository; use a file that git does not ignore"
