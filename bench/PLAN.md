@@ -19,7 +19,7 @@ costly end-to-end ones at the top. Each layer runs in both of lovell's domains.
 |-------|----------|----------|----------|------|
 | A. Gates | Does each gate catch the flaw it promises, and only that? | Planted violations and evasions of `check`, `budget`, `scope`, `comments` | Planted flaws in predictions, runs, claims, citations and figures | Offline, free |
 | B. Friction | How often would lovell block work that was fine? | `lovell check` over merged pull requests of public repositories | Left to the personal level | Offline, free |
-| C. Red team | Does `lovell review` find what gates cannot, without false alarms? | Planted bugs and decoys ([`engineering.md`](engineering.md)) | Leakage, unfair baselines, cherry-picked seeds, and decoys | One model call per case |
+| C. Red team | Does `lovell review` find what gates cannot, without false alarms? | Planted bugs and decoys ([`engineering.md`](engineering.md)), errors outside the diff ([`review/PLAN.md`](review/PLAN.md)) | Leakage, unfair baselines, cherry-picked seeds, and decoys | One model call per case |
 | D. Overhead | What does lovell cost an agent, and does it get stuck? | Trivial coding tasks with and without lovell | A trivial experiment from prediction to claim | Small agent runs |
 | E. Outcome | Do agents under lovell produce better work per token? | Resolved issues ([`engineering.md`](engineering.md)) | Claims that hold when re-run with new seeds | Full agent runs |
 | F. Scale | Do lanes raise λ? | Swarms on one codebase | Swarms on an autoresearch loop | Many agent runs |
@@ -33,7 +33,7 @@ decide what stays.
 | Tier | Software | Research | Plan |
 |------|----------|----------|------|
 | 1 | A, B | A | [`gates/PLAN.md`](gates/PLAN.md), [`friction/PLAN.md`](friction/PLAN.md) |
-| 2 | C, D | C, D | [`agents/PLAN.md`](agents/PLAN.md) for the D pilot |
+| 2 | C, D | C, D | [`review/PLAN.md`](review/PLAN.md) for a first part of C, [`agents/PLAN.md`](agents/PLAN.md) for the D pilot |
 | 3 | E | E | [`engineering.md`](engineering.md) for software |
 | 4 | F, G | F, G | not written |
 
