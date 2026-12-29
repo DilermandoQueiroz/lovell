@@ -76,5 +76,6 @@ that did beat `bare`.
 
 - 2026-12-29, before any run. [`review/PLAN.md`](review/PLAN.md) preregisters a narrower study of
   layer C: whether `lovell review` misses errors outside the diff, and whether its prompt or its
-  effort is the cause. It has its own cases and arms. The tasks, arms and thresholds here do not
+  effort is the cause. It stopped after its first step: the review caught 16 of 16 planted
+  errors. It has its own cases and arms. The tasks, arms and thresholds here do not
   change, and this plan has still not been run.

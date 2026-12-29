@@ -1,6 +1,7 @@
 # Layer C: does the review look beyond the diff?
 
-**Status:** preregistered, not run. Issue [#62](https://github.com/DilermandoQueiroz/lovell/issues/62).
+**Status:** stopped after step 1 on 2026-12-29, by its own rule: today's review caught 16 of 16
+planted errors. See [`results/planted.md`](results/planted.md). Step 2 was not run. Issue [#62](https://github.com/DilermandoQueiroz/lovell/issues/62).
 
 ## Question
 
@@ -132,4 +133,5 @@ uv run python bench/review/marks.py
 
 ## Changes after registration
 
-None.
+- 2026-12-29, after step 1. No rule changed. The sample of step 2 was drawn while step 1 ran, and
+  none of its pull requests was reviewed. Its code is left out, since nothing ran with it.
