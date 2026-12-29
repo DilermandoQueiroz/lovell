@@ -74,4 +74,7 @@ that did beat `bare`.
 
 ## Changes after registration
 
-None.
+- 2026-12-29, before any run. [`review/PLAN.md`](review/PLAN.md) preregisters a narrower study of
+  layer C: whether `lovell review` misses errors outside the diff, and whether its prompt or its
+  effort is the cause. It has its own cases and arms. The tasks, arms and thresholds here do not
+  change, and this plan has still not been run.

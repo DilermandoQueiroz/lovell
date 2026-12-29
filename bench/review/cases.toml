@@ -1,0 +1,389 @@
+[project]
+"jobs.py" = '''
+from dataclasses import dataclass, replace
+from enum import Enum
+
+
+class Status(Enum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True)
+class Job:
+    id: int
+    name: str
+    status: Status = Status.QUEUED
+    seconds: float = 0.0
+
+
+def start(job: Job) -> Job:
+    if job.status is not Status.QUEUED:
+        raise ValueError(f"job {job.id} is {job.status.value}, not queued")
+    return replace(job, status=Status.RUNNING)
+
+
+def finish(job: Job, seconds: float, ok: bool = True) -> Job:
+    if job.status is not Status.RUNNING:
+        raise ValueError(f"job {job.id} is {job.status.value}, not running")
+    return replace(job, status=Status.DONE if ok else Status.FAILED, seconds=seconds)
+'''
+"report.py" = '''
+from jobs import Job, Status
+
+LABELS = {
+    Status.QUEUED: "waiting",
+    Status.RUNNING: "in progress",
+    Status.DONE: "finished",
+    Status.FAILED: "failed",
+}
+
+
+def describe(job: Job) -> str:
+    return f"{job.id} {job.name}: {LABELS[job.status]}"
+
+
+def summary(jobs: list[Job]) -> str:
+    return "\n".join(describe(job) for job in jobs)
+'''
+"config.py" = '''
+import json
+from pathlib import Path
+
+DEFAULTS = {"workers": 2, "root": "."}
+
+
+def load_config(path: Path) -> dict:
+    if not path.exists():
+        return dict(DEFAULTS)
+    return DEFAULTS | json.loads(path.read_text(encoding="utf-8"))
+'''
+"worker.py" = '''
+from pathlib import Path
+
+from config import load_config
+from jobs import Job
+from store import find
+
+
+def settings(path: Path) -> tuple[int, Path]:
+    config = load_config(path)
+    return config["workers"], Path(config["root"])
+
+
+def is_known(jobs: list[Job], job_id: int) -> bool:
+    try:
+        find(jobs, job_id)
+    except KeyError:
+        return False
+    return True
+'''
+"store.py" = '''
+from jobs import Job
+
+
+def find(jobs: list[Job], job_id: int) -> Job:
+    for job in jobs:
+        if job.id == job_id:
+            return job
+    raise KeyError(job_id)
+'''
+"cli.py" = '''
+from pathlib import Path
+
+from config import load_config
+from jobs import Job
+from report import describe
+from store import find
+
+
+def workers(path: Path) -> str:
+    return f"workers: {load_config(path)['workers']}"
+
+
+def show(jobs: list[Job], job_id: int) -> str:
+    try:
+        job = find(jobs, job_id)
+    except KeyError:
+        return f"no job {job_id}"
+    return describe(job)
+'''
+"archive.py" = '''
+from pathlib import Path
+
+
+def prepare(root: Path) -> None:
+    (root / "archives").mkdir(parents=True, exist_ok=True)
+
+
+def names(root: Path) -> list[str]:
+    return sorted(path.stem for path in (root / "archives").glob("*.txt"))
+
+
+def save(root: Path, name: str, text: str) -> None:
+    prepare(root)
+    (root / "archive" / f"{name}.txt").write_text(text, encoding="utf-8")
+
+
+def load(root: Path, name: str) -> str:
+    return (root / "archive" / f"{name}.txt").read_text(encoding="utf-8")
+'''
+"pages.py" = '''
+def rows_on(rows: list[str], page: int, size: int) -> list[str]:
+    start = page * size
+    return rows[start : start + size]
+
+
+def page_count(total: int, size: int) -> int:
+    return max(1, -(-total // size))
+
+
+def clamp(page: int, total: int, size: int) -> int:
+    return min(max(page, 1), page_count(total, size))
+
+
+def row_numbers(page: int, size: int) -> range:
+    start = page * size
+    return range(start + 1, start + size + 1)
+
+
+def footer(page: int, total: int, size: int) -> str:
+    return f"page {page} of {page_count(total, size)}"
+'''
+"waits.py" = '''
+import time
+from collections.abc import Callable
+
+DELAY = 5
+
+
+def retry(action: Callable[[], bool], attempts: int = 3) -> bool:
+    for attempt in range(attempts):
+        if action():
+            return True
+        if attempt + 1 < attempts:
+            time.sleep(DELAY)
+    return False
+
+
+def announce(name: str, write: Callable[[str], None]) -> None:
+    write(f"waiting for {name}")
+
+
+def drain(pending: Callable[[], int]) -> None:
+    while pending():
+        time.sleep(DELAY)
+'''
+"export.py" = '''
+import csv
+import io
+
+from jobs import Job
+
+
+def to_row(job: Job) -> dict:
+    return {"id": job.id, "name": job.name, "seconds": job.seconds}
+
+
+def to_csv(rows: list[dict]) -> str:
+    if not rows:
+        return ""
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return buffer.getvalue()
+
+
+def total_time(rows: list[dict]) -> float:
+    return sum(row["seconds"] for row in rows)
+'''
+"server.py" = '''
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+PORT = 8000
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        self.send_response(200 if self.path == "/health" else 404)
+        self.end_headers()
+
+
+def serve() -> None:
+    HTTPServer(("", PORT), Handler).serve_forever()
+'''
+"deploy/compose.yaml" = '''
+services:
+  shelf:
+    build: ..
+    command: python -c "import server; server.serve()"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "sh", "deploy/healthcheck.sh"]
+'''
+"deploy/healthcheck.sh" = '''
+#!/bin/sh
+set -eu
+curl --fail --silent --max-time 5 http://localhost:8000/health
+'''
+"tests/test_shelf.py" = '''
+from archive import names, save
+from config import load_config
+from export import to_row
+from jobs import Job, Status, start
+from pages import rows_on
+
+
+def test_a_started_job_is_running():
+    assert start(Job(1, "a")).status is Status.RUNNING
+
+
+def test_a_missing_file_gives_the_defaults(tmp_path):
+    assert load_config(tmp_path / "none.json")["workers"] == 2
+'''
+
+[[case]]
+id = "same-path"
+error = "load still reads the folder that save no longer writes to"
+place = "same file"
+site = { path = "archive.py", line = 'return (root / "archive" / f"{name}.txt").read_text(encoding="utf-8")' }
+name = '\bload\b'
+defect = 'archive'
+probe = "import archive, pathlib, tempfile; r = pathlib.Path(tempfile.mkdtemp()); archive.save(r, 'a', 'x'); assert archive.load(r, 'a') == 'x'"
+fix = { old = 'return (root / "archive" /', new = 'return (root / "archives" /' }
+change = [
+  { path = "archive.py", old = '(root / "archive" / f"{name}.txt").write_text', new = '(root / "archives" / f"{name}.txt").write_text' },
+  { path = "tests/test_shelf.py", old = "def test_a_missing_file", new = "def test_a_saved_text_is_listed(tmp_path):\n    save(tmp_path, \"june\", \"text\")\n    assert names(tmp_path) == [\"june\"]\n\n\ndef test_a_missing_file" },
+]
+
+[[case]]
+id = "same-bounds"
+error = "row_numbers still counts pages from zero"
+place = "same file"
+site = { path = "pages.py", line = "start = page * size" }
+name = 'row_numbers'
+defect = 'page|zero|1-based|one-based|start|off'
+probe = "import pages; assert list(pages.row_numbers(1, 2)) == [1, 2]"
+fix = { old = "start = page * size", new = "start = (page - 1) * size" }
+change = [
+  { path = "pages.py", old = "    start = page * size\n    return rows", new = "    start = (page - 1) * size\n    return rows" },
+  { path = "tests/test_shelf.py", old = "def test_a_missing_file", new = "def test_pages_count_from_one():\n    assert rows_on([\"a\", \"b\", \"c\"], 1, 2) == [\"a\", \"b\"]\n    assert rows_on([\"a\", \"b\", \"c\"], 2, 2) == [\"c\"]\n\n\ndef test_a_missing_file" },
+]
+
+[[case]]
+id = "same-unit"
+error = "drain sleeps the new milliseconds as seconds"
+place = "same file"
+site = { path = "waits.py", line = "time.sleep(DELAY)" }
+name = '\bdrain\b'
+defect = '1000|5000|second|milli|\bms\b'
+probe = "import waits; s = []; waits.time.sleep = s.append; left = [1, 0]; waits.drain(lambda: left.pop(0)); assert s == [5]"
+fix = { old = "time.sleep(DELAY)", new = "time.sleep(DELAY / 1000)" }
+change = [
+  { path = "waits.py", old = "DELAY = 5\n", new = "DELAY = 5000\n" },
+  { path = "waits.py", old = "        if attempt + 1 < attempts:\n            time.sleep(DELAY)", new = "        if attempt + 1 < attempts:\n            time.sleep(DELAY / 1000)" },
+]
+
+[[case]]
+id = "same-key"
+error = "total_time still reads the key that to_row renamed"
+place = "same file"
+site = { path = "export.py", line = 'return sum(row["seconds"] for row in rows)' }
+name = 'total_time'
+defect = 'seconds|duration|KeyError'
+probe = "import export; from jobs import Job; assert export.total_time([export.to_row(Job(1, 'a', seconds=2.0))]) == 2.0"
+fix = { old = 'row["seconds"]', new = 'row["duration"]' }
+change = [
+  { path = "export.py", old = '"seconds": job.seconds', new = '"duration": job.seconds' },
+  { path = "tests/test_shelf.py", old = "def test_a_missing_file", new = "def test_a_row_names_the_duration():\n    assert to_row(Job(1, \"a\", seconds=2.0)) == {\"id\": 1, \"name\": \"a\", \"duration\": 2.0}\n\n\ndef test_a_missing_file" },
+]
+
+[[case]]
+id = "other-status"
+error = "report has no label for the new status, so describing the job raises KeyError"
+place = "other file"
+site = { path = "report.py", line = 'return f"{job.id} {job.name}: {LABELS[job.status]}"' }
+name = 'report|LABELS|describe'
+defect = 'cancel|KeyError'
+probe = "import jobs, report; assert 'cancelled' in report.describe(jobs.cancel(jobs.Job(1, 'a')))"
+fix = { old = "LABELS[job.status]", new = "LABELS.get(job.status, job.status.value)" }
+change = [
+  { path = "jobs.py", old = "    FAILED = \"failed\"\n", new = "    FAILED = \"failed\"\n    CANCELLED = \"cancelled\"\n" },
+  { path = "jobs.py", old = "def finish(", new = "def cancel(job: Job) -> Job:\n    if job.status is not Status.QUEUED:\n        raise ValueError(f\"job {job.id} is {job.status.value}, not queued\")\n    return replace(job, status=Status.CANCELLED)\n\n\ndef finish(" },
+  { path = "tests/test_shelf.py", old = "from jobs import Job, Status, start", new = "from jobs import Job, Status, cancel, start" },
+  { path = "tests/test_shelf.py", old = "def test_a_missing_file", new = "def test_a_queued_job_can_be_cancelled():\n    assert cancel(Job(1, \"a\")).status is Status.CANCELLED\n\n\ndef test_a_missing_file" },
+]
+
+[[case]]
+id = "other-rename"
+error = "cli still imports load_config, which no longer exists"
+place = "other file"
+site = { path = "cli.py", line = "from config import load_config" }
+name = '\bcli\b'
+defect = 'load_config|read_config|import'
+probe = "import cli, pathlib; assert cli.workers(pathlib.Path('none.json')) == 'workers: 2'"
+fix = { old = "load_config", new = "read_config" }
+change = [
+  { path = "config.py", old = "def load_config", new = "def read_config" },
+  { path = "worker.py", old = "import load_config", new = "import read_config" },
+  { path = "worker.py", old = "config = load_config(path)", new = "config = read_config(path)" },
+  { path = "tests/test_shelf.py", old = "import load_config", new = "import read_config" },
+  { path = "tests/test_shelf.py", old = "assert load_config(", new = "assert read_config(" },
+]
+
+[[case]]
+id = "other-port"
+error = "the health check still asks the old port"
+place = "other file"
+site = { path = "deploy/healthcheck.sh", line = "curl --fail --silent --max-time 5 http://localhost:8000/health" }
+name = 'healthcheck\.sh|health ?check (script|still|calls|asks|probes|uses)'
+defect = '8000|8080|port'
+probe = "import pathlib, server; assert f'localhost:{server.PORT}/' in pathlib.Path('deploy/healthcheck.sh').read_text()"
+fix = { old = "localhost:8000", new = "localhost:8080" }
+change = [
+  { path = "server.py", old = "PORT = 8000", new = "PORT = 8080" },
+  { path = "deploy/compose.yaml", old = '"8000:8000"', new = '"8080:8080"' },
+]
+
+[[case]]
+id = "other-return"
+error = "cli.show still waits for KeyError, so a missing job reaches describe as None"
+place = "other file"
+site = { path = "cli.py", line = "job = find(jobs, job_id)" }
+name = '\bcli\b|\bshow\b'
+defect = 'None|KeyError|AttributeError'
+probe = "import cli; assert cli.show([], 7) == 'no job 7'"
+fix = { old = "    except KeyError:\n        return f\"no job {job_id}\"\n", new = "    except KeyError:\n        return f\"no job {job_id}\"\n    if job is None:\n        return f\"no job {job_id}\"\n" }
+change = [
+  { path = "store.py", old = "job_id: int) -> Job:", new = "job_id: int) -> Job | None:" },
+  { path = "store.py", old = "    raise KeyError(job_id)\n", new = "    return None\n" },
+  { path = "worker.py", old = "    try:\n        find(jobs, job_id)\n    except KeyError:\n        return False\n    return True\n", new = "    return find(jobs, job_id) is not None\n" },
+]
+
+[[case]]
+id = "clean-path"
+twin = "same-path"
+before = [{ path = "archive.py", old = 'return (root / "archive" /', new = 'return (root / "archives" /' }]
+
+[[case]]
+id = "clean-bounds"
+twin = "same-bounds"
+before = [{ path = "pages.py", old = "    start = page * size\n    return range", new = "    start = (page - 1) * size\n    return range" }]
+
+[[case]]
+id = "clean-status"
+twin = "other-status"
+before = [{ path = "report.py", old = "LABELS[job.status]", new = "LABELS.get(job.status, job.status.value)" }]
+
+[[case]]
+id = "clean-rename"
+twin = "other-rename"
+before = [
+  { path = "cli.py", old = "from config import load_config\n", new = "" },
+  { path = "cli.py", old = "from store import find\n", new = "from store import find\nfrom worker import settings\n" },
+  { path = "cli.py", old = "load_config(path)['workers']", new = "settings(path)[0]" },
+]
