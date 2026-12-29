@@ -127,11 +127,16 @@ work counts against the 20 points. A review stops after 20 minutes.
 ## Commands
 
 ```
-uv run python bench/review/reviews.py --week 27
-uv run python bench/review/marks.py
+uv run python bench/review/reviews.py --week 27 --out rows.jsonl
+uv run python bench/review/marks.py --rows rows.jsonl
 ```
 
 ## Changes after registration
 
+- 2026-12-29, after step 1. A review of this change found flaws that did not affect the result.
+  The runner now drops the findings of a review that failed and stops when it cannot read the
+  plan's usage; no review failed. The commands above name an output file, because the default one
+  holds the published reviews and is not run again. The bar's "at most 5 false alarms" per extra
+  bug holds when clean and buggy changes are equally common; it grows with the share of clean ones.
 - 2026-12-29, after step 1. No rule changed. The sample of step 2 was drawn while step 1 ran, and
   none of its pull requests was reviewed. Its code is left out, since nothing ran with it.

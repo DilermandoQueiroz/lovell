@@ -3,6 +3,7 @@ import os
 import re
 import subprocess
 import sys
+from importlib import resources
 
 import marks
 import pytest
@@ -165,6 +166,9 @@ def test_the_new_prompt_replaces_only_the_shipped_text(tmp_path):
     reviews.checkout(CASES["same-path"], tmp_path)
     patch = reviews.patch_of(tmp_path)
     shipped, new = (reviews.prompt_for(tmp_path, patch, arm) for arm in ("today", "read"))
+    assert shipped.startswith(
+        resources.files("lovell").joinpath("review_prompt.md").read_text("utf-8")
+    )
     assert new.startswith(reviews.PROMPT.read_text(encoding="utf-8"))
     assert shipped.partition("## Diff")[2] == new.partition("## Diff")[2]
     assert reviews.prompt_for(tmp_path, patch, "high") == shipped
@@ -183,11 +187,14 @@ def test_the_runner_stops_at_the_plan_limits():
     assert reviews.spent({"week": 10, "window": 20}, 25, 70) is None
     assert "week" in reviews.spent({"week": 25, "window": 20}, 25, 70)
     assert "5-hour" in reviews.spent({"week": 10, "window": 70}, 25, 70)
+    assert "does not say" in reviews.spent({}, 25, 70)
     assert "limit" in reviews.spent({"reached": "primary"}, 25, 70)
 
 
 FAKE = """#!{python}
-import json, pathlib, sys
+import json, os, pathlib, sys
+thread = f"t{{os.getpid()}}"
+effort = sys.argv[-1] if "--effort" in sys.argv else None
 prompt = sys.stdin.read()
 source = pathlib.Path("archive.py").read_text()
 def say(kind, **payload):
@@ -195,15 +202,15 @@ def say(kind, **payload):
 item = {{"type": "CommandExecution", "command": ["cat archive.py"]}}
 usage = {{"input_tokens": 9, "cached_input_tokens": 4, "output_tokens": 1}}
 limits = {{"primary": {{"used_percent": 3.0}}, "secondary": {{"used_percent": {week}}}}}
-pathlib.Path({logs!r}, "rollout-t1.jsonl").write_text("\\n".join([
+pathlib.Path({logs!r}, f"rollout-{{thread}}.jsonl").write_text("\\n".join([
     say("session_meta", cli_version="0"),
-    say("turn_context", model="m", effort=None),
+    say("turn_context", model="m", effort=effort),
     say("event_msg", type="item_completed", item=item),
     say("response_item", type="custom_tool_call_output", output=source),
     say("event_msg", type="token_count", info={{"total_token_usage": usage}}, rate_limits=limits),
 ]))
 answer = "archive.py:21 review: load reads archive → read archives"
-print(json.dumps({{"type": "thread.started", "thread_id": "t1"}}))
+print(json.dumps({{"type": "thread.started", "thread_id": thread}}))
 message = {{"type": "agent_message", "text": answer}}
 print(json.dumps({{"type": "item.completed", "item": message}}))
 """
@@ -230,6 +237,7 @@ def test_a_run_records_what_codex_answered_and_opened(tmp_path, monkeypatch):
     for row in rows:
         assert row["opened"] == row["full"] == ["archive.py"]
         assert row["saw_error"] is True
+        assert row["effort"] == reviews.ARMS[row["arm"]]["effort"]
         assert row["plan"] == {"window": 3.0, "week": 5.0, "reached": None}
         assert marks.mark(row, CASES["same-path"])["caught"]
     assert "| same-path | 1/1 caught | 1/1 caught | 1/1 caught |" in marks.planted_report(
@@ -237,6 +245,15 @@ def test_a_run_records_what_codex_answered_and_opened(tmp_path, monkeypatch):
     )
     assert reviews.main(args) == 0
     assert len(reviews.records(out)) == 3
+
+
+def test_a_failed_review_reports_no_findings_and_no_cost(tmp_path, monkeypatch):
+    args, out = fake_codex(tmp_path, monkeypatch, week=5.0)
+    monkeypatch.setattr(reviews, "TIMEOUT", 0)
+    assert reviews.main(args) == 3
+    [row] = reviews.records(out)
+    assert row["findings"] == [] and "timed out" in row["error"]
+    assert "| 1 | 1 | 1 | 0.0 | 0.0 | n/a | n/a | n/a | n/a |" in marks.planted_report([row], CASES)
 
 
 def test_a_run_stops_when_the_week_reaches_the_limit(tmp_path, monkeypatch):

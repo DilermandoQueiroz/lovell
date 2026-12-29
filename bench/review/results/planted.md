@@ -42,15 +42,19 @@ down to 63% if the two reviews of a case count as one.
 ## What the reviews did
 
 - **They looked.** All 72 reviews ran at least one command, and in all 48 reviews of a planted
-  change the output held the line with the error. `today` opened no file in 2 of its 24 reviews,
+  change the log shows the line with the error, printed from its own file. `today` opened no file in 2 of its 24 reviews,
   both of `other-rename`: it searched for the old name, saw the old caller and reported it.
 - **False alarms.** `clean-status` alone drew findings: 5 in 6 reviews, across all arms. All 5 are
   one remark, that the new test never tries to cancel a job that is not queued. The remark is
   true, and the shipped prompt asks for it. The rule still counts it, because it was fixed first.
-- **The list of opened files is not evidence.** In 3 of its 24 reviews `read` listed 5 to 11 files
+- **The list of opened files is not evidence.** In 3 of its 24 reviews `read` listed 7 to 11 files
   more than the log shows it printed. In `same-key` it listed 12, after printing 2 and searching the rest.
 - **Cost.** 2.71 million tokens, 83% of them cached input. The weekly use of the plan went from 8%
   after the first review to 14% after the last, with any other work on the plan included.
+
+A second pass over the logs, one command at a time, checked these counts. It found one review
+where the recorded rule counts two files as opened that were only searched (`other-return`,
+`read`). The agent that ran the study also read every finding: each scored catch describes the planted error.
 
 ## Against the prediction
 

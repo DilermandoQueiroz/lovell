@@ -250,7 +250,8 @@ def one(root: Path, arm: str, logs: Path) -> dict:
     patch = patch_of(root)
     result = ask_codex(root, prompt_for(root, patch, arm), arm, logs)
     log = result["log"]
-    findings, unread = findings_in(result["answer"])
+    failure = result["failure"]
+    findings, unread = ([], None) if failure else findings_in(result["answer"])
     return {
         "arm": arm,
         "commit": lovell_commit(),
@@ -259,7 +260,7 @@ def one(root: Path, arm: str, logs: Path) -> dict:
         "effort": log.get("effort"),
         "findings": findings,
         "claimed": next(iter(OPENED.findall(result["answer"])), None),
-        "error": result["failure"] or unread,
+        "error": failure or unread,
         "commands": len(log["commands"]),
         **exposure(texts_in(root), patch, log),
         "outputs": log["outputs"],
@@ -293,9 +294,11 @@ def append(path: Path, record: dict) -> None:
 def spent(plan: dict, week: float, window: float) -> str | None:
     if plan.get("reached"):
         return f"Codex reports the limit {plan['reached']}"
-    if plan.get("week", 0) >= week:
+    if "week" not in plan or "window" not in plan:
+        return "the log does not say how much of the plan is used"
+    if plan["week"] >= week:
         return f"the week is at {plan['week']}%, the stop is {week}%"
-    if plan.get("window", 0) >= window:
+    if plan["window"] >= window:
         return f"the 5-hour window is at {plan['window']}%, the stop is {window}%"
     return None
 

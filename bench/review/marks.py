@@ -106,18 +106,21 @@ def count(result: dict, signed: bool = False) -> str:
     return f"{form.format(result['mean'])} [{low}, {high}]"
 
 
+def amount(value: float | None, form: str = ",.0f") -> str:
+    return "n/a" if value is None else format(value, form)
+
+
 def cost(rows: list[dict], arm: str) -> dict:
     mine = [row for row in rows if row["arm"] == arm]
     tokens = [row["tokens"] for row in mine if row["tokens"]]
-    cached = mean([item["cached_input_tokens"] for item in tokens])
     return {
         "reviews": len(mine),
         "unreadable": sum(1 for row in mine if row["error"]),
         "opened none": sum(1 for row in mine if not row["opened"]),
         "opened": mean([len(row["opened"]) for row in mine]),
         "commands": mean([row["commands"] for row in mine]),
-        "fresh": mean([item["input_tokens"] for item in tokens]) - cached if tokens else None,
-        "cached": cached,
+        "fresh": mean([item["input_tokens"] - item["cached_input_tokens"] for item in tokens]),
+        "cached": mean([item["cached_input_tokens"] for item in tokens]),
         "output": mean([item["output_tokens"] for item in tokens]),
         "seconds": mean([row["seconds"] for row in mine if row["seconds"] is not None]),
     }
@@ -134,8 +137,9 @@ def cost_table(rows: list[dict]) -> list[str]:
         if item["reviews"]:
             lines.append(
                 f"| {arm} | {item['reviews']} | {item['unreadable']} | {item['opened none']} "
-                f"| {item['opened']:.1f} | {item['commands']:.1f} | {item['fresh']:,.0f} "
-                f"| {item['cached']:,.0f} | {item['output']:,.0f} | {item['seconds']:.0f} |"
+                f"| {item['opened']:.1f} | {item['commands']:.1f} | {amount(item['fresh'])} "
+                f"| {amount(item['cached'])} | {amount(item['output'])} "
+                f"| {amount(item['seconds'])} |"
             )
     return lines
 
